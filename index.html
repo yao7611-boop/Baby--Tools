@@ -6,22 +6,11 @@
   <title>假日帶幼兒去哪裡</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: #fffbf2;
-      color: #1f2937;
-      padding: 16px;
-      padding-bottom: 48px;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; background: #fffbf2; color: #1f2937; padding: 16px; padding-bottom: 48px; }
     .wrap { max-width: 1020px; margin: 0 auto; }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     h1 { font-size: 1.25rem; color: #d97706; }
-    button, a.btn {
-      font-family: inherit; font-size: 0.8rem; font-weight: 700;
-      border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 10px;
-      background: #fff; color: #1f2937; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
+    button, a.btn { font-family: inherit; font-size: 0.8rem; font-weight: 700; border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 10px; background: #fff; color: #1f2937; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
     button.active { background: #d97706; color: #fff; border-color: #d97706; }
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
     .hidden { display: none; }
@@ -42,15 +31,15 @@
   <div class="top">
     <h1>🎈 假日帶幼兒去哪裡</h1>
     <div class="row" style="margin:0;">
-      <button onclick="showBucket()">❤️ 口袋名單 (<span id="bCount">0</span>)</button>
-      <button onclick="addQuickSpot()">＋ 快速加景點</button>
+      <button type="button" onclick="showBucket()">❤️ 口袋名單 (<span id="bCount">0</span>)</button>
+      <button type="button" onclick="addQuickSpot()">＋ 快速加景點</button>
     </div>
   </div>
 
   <div class="tabs">
-    <button id="t-weather" class="active" onclick="goTab('weather')">🌤️ 天氣與景點</button>
-    <button id="t-centers" onclick="goTab('centers')">🧸 桃園・新北親子館</button>
-    <button id="t-rest" onclick="goTab('rest')">🪑 兒童餐椅餐廳</button>
+    <button type="button" id="t-weather" class="active" onclick="goTab('weather')">🌤️ 天氣與景點</button>
+    <button type="button" id="t-centers" onclick="goTab('centers')">🧸 桃園・新北親子館</button>
+    <button type="button" id="t-rest" onclick="goTab('rest')">🪑 兒童餐椅餐廳</button>
   </div>
 
   <div id="p-weather">
@@ -89,8 +78,8 @@
     <div class="box row" style="justify-content:space-between;align-items:center;">
       <span>桃園・新北親子館課程</span>
       <div class="row" style="margin:0;">
-        <a class="btn" href="https://babycare.tycg.gov.tw/" target="_blank">桃園育兒資源網</a>
-        <a class="btn" href="https://lovebaby.sw.ntpc.gov.tw/" target="_blank">新北育兒資訊網</a>
+        <a class="btn" href="https://babycare.tycg.gov.tw/" target="_blank" rel="noopener">桃園育兒資源網</a>
+        <a class="btn" href="https://lovebaby.sw.ntpc.gov.tw/" target="_blank" rel="noopener">新北育兒資訊網</a>
       </div>
     </div>
     <div id="centerGrid" class="grid"></div>
@@ -115,3 +104,131 @@
     { id: "s3", name: "風禾公園", city: "桃園市", area: "桃園區", indoor: false, desc: "大草皮可野餐，適合幼兒放電。" },
     { id: "s4", name: "Xpark", city: "桃園市", area: "中壢區", indoor: true, desc: "全室內推車友善，適合看海洋生物。" },
     { id: "s5", name: "林口扶輪公園", city: "新北市", area: "林口區", indoor: false, desc: "有幼兒設施與草地，推車好推。" },
+    { id: "s6", name: "林口三井 OUTLET", city: "新北市", area: "林口區", indoor: true, desc: "雨天備案，哺乳室與餐椅友善。" },
+    { id: "s7", name: "新北大都會公園", city: "新北市", area: "三重區", indoor: false, desc: "大型共融遊戲場與寬廣空間。" },
+    { id: "s8", name: "國立臺灣科學教育館", city: "台北市", area: "士林區", indoor: true, desc: "室內親子展與探索空間。" }
+  ];
+
+  const CENTERS = [
+    { title: "寶寶感統爬爬與律動", place: "桃園市・龜山親子館", date: "週六 10:00", url: "https://babycare.tycg.gov.tw/" },
+    { title: "小小手指謠派對", place: "桃園市・桃園親子館", date: "週日 14:00", url: "https://babycare.tycg.gov.tw/" },
+    { title: "假日親子五感探索", place: "新北市・林口文化親子館", date: "週六 14:30", url: "https://lovebaby.sw.ntpc.gov.tw/" },
+    { title: "幼兒繪本說故事", place: "新北市・新莊親子館", date: "週日 10:30", url: "https://lovebaby.sw.ntpc.gov.tw/" }
+  ];
+
+  const RESTS = [
+    { id: "r1", name: "海底撈火鍋", city: "連鎖", chair: true, note: "提供兒童餐椅、食物剪與蒸蛋。" },
+    { id: "r2", name: "鼎泰豐", city: "連鎖", chair: true, note: "提供兒童餐椅與推車友善動線。" },
+    { id: "r3", name: "黑毛屋", city: "連鎖", chair: true, note: "提供兒童餐椅與兒童餐點。" },
+    { id: "r4", name: "NICE to MEET U 桃園店", city: "桃園市", chair: true, note: "親子友善空間與寶寶餐。" },
+    { id: "r5", name: "象園咖啡 內湖店", city: "台北市", chair: true, note: "有兒童餐椅與戶外空間。" }
+  ];
+
+  let customSpots = [];
+  let savedList = [];
+  try { customSpots = JSON.parse(localStorage.getItem("min_spots") || "[]"); } catch (e) {}
+  try { savedList = JSON.parse(localStorage.getItem("min_saved") || "[]"); } catch (e) {}
+
+  function allSpots() { return customSpots.concat(SPOTS); }
+  function updateCount() { document.getElementById("bCount").textContent = savedList.length; }
+
+  function toggleSave(id, label) {
+    const idx = savedList.findIndex(x => x.id === id);
+    if (idx >= 0) savedList.splice(idx, 1);
+    else savedList.push({ id, label });
+    try { localStorage.setItem("min_saved", JSON.stringify(savedList)); } catch (e) {}
+    updateCount();
+    drawSpots();
+    drawRest();
+  }
+
+  function showBucket() {
+    if (!savedList.length) { alert("口袋名單目前是空的"); return; }
+    alert("【口袋名單】\n" + savedList.map((x, i) => (i + 1) + ". " + x.label).join("\n"));
+  }
+
+  function addQuickSpot() {
+    const name = prompt("請輸入景點名稱：");
+    if (!name) return;
+    const city = prompt("縣市（桃園市 / 新北市 / 台北市）：", "桃園市") || "桃園市";
+    customSpots.unshift({ id: "c" + Date.now(), name: name.trim(), city: city.trim(), area: "自訂", indoor: true, desc: "自行新增景點" });
+    try { localStorage.setItem("min_spots", JSON.stringify(customSpots)); } catch (e) {}
+    goTab("weather");
+    drawSpots();
+  }
+
+  function goTab(name) {
+    ["weather", "centers", "rest"].forEach(k => {
+      document.getElementById("p-" + k).classList.toggle("hidden", k !== name);
+      document.getElementById("t-" + k).classList.toggle("active", k === name);
+    });
+  }
+
+  function mapLink(q) {
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  }
+
+  function drawSpots() {
+    const kw = (document.getElementById("sKey").value || "").trim().toLowerCase();
+    const city = document.getElementById("sCity").value;
+    const ind = document.getElementById("sIndoor").value;
+    const list = allSpots().filter(s => {
+      if (kw && !(s.name + s.city + s.area + s.desc).toLowerCase().includes(kw)) return false;
+      if (city !== "all" && s.city !== city) return false;
+      if (ind === "in" && !s.indoor) return false;
+      if (ind === "out" && s.indoor) return false;
+      return true;
+    });
+    document.getElementById("spotGrid").innerHTML = list.map(s => {
+      const isSaved = savedList.some(x => x.id === s.id);
+      return `<div class="card"><div><span class="tag">${s.city}・${s.area}</span> <span>${s.indoor ? "🏠 室內" : "☀️ 戶外"}</span><h3>${s.name}</h3><p>${s.desc}</p></div><div class="foot"><a class="btn" href="${mapLink(s.city + " " + s.name)}" target="_blank" rel="noopener">🧭 導航</a><button type="button" onclick="toggleSave('${s.id}','${s.name.replace(/'/g, "")}')">${isSaved ? "❤️ 已加" : "🤍 加入"}</button></div></div>`;
+    }).join("");
+  }
+
+  function drawCenters() {
+    document.getElementById("centerGrid").innerHTML = CENTERS.map(c =>
+      `<div class="card"><div><span class="tag">${c.place}</span><h3>${c.title}</h3><p>📅 ${c.date}</p></div><div class="foot"><a class="btn" href="${mapLink(c.place)}" target="_blank" rel="noopener">🧭 導航</a><a class="btn" href="${c.url}" target="_blank" rel="noopener">預約官網 →</a></div></div>`
+    ).join("");
+  }
+
+  function drawRest() {
+    const kw = (document.getElementById("rKey").value || "").trim().toLowerCase();
+    const ch = document.getElementById("rChair").value;
+    const list = RESTS.filter(r => {
+      if (kw && !(r.name + r.city + r.note).toLowerCase().includes(kw)) return false;
+      if (ch === "yes" && !r.chair) return false;
+      return true;
+    });
+    document.getElementById("restGrid").innerHTML = list.map(r => {
+      const isSaved = savedList.some(x => x.id === r.id);
+      return `<div class="card"><div><span class="tag">${r.city}</span> <span>🪑 有兒童餐椅</span><h3>${r.name}</h3><p>${r.note}</p></div><div class="foot"><a class="btn" href="${mapLink(r.name + (r.city === "連鎖" ? "" : " " + r.city))}" target="_blank" rel="noopener">🧭 導航</a><button type="button" onclick="toggleSave('${r.id}','${r.name.replace(/'/g, "")}')">${isSaved ? "❤️ 已加" : "🤍 加入"}</button></div></div>`;
+    }).join("");
+  }
+
+  function loadWeather() {
+    const [lat, lon] = document.getElementById("wCity").value.split(",");
+    const el = document.getElementById("wResult");
+    el.textContent = "更新天氣中...";
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7`)
+      .then(r => r.json())
+      .then(d => {
+        const out = [];
+        for (let i = 0; i < d.daily.time.length && out.length < 2; i++) {
+          const wd = new Date(d.daily.time[i] + "T00:00:00").getDay();
+          if (wd === 6 || wd === 0) {
+            out.push(`${d.daily.time[i]}（${wd === 6 ? "六" : "日"}）：${Math.round(d.daily.temperature_2m_min[i])}–${Math.round(d.daily.temperature_2m_max[i])}°C，降雨 ${d.daily.precipitation_probability_max[i] ?? 0}%`);
+          }
+        }
+        el.innerHTML = out.join(" ｜ ") || "近期週末預報更新中";
+      })
+      .catch(() => { el.textContent = "天氣暫時無法載入（不影響下方景點與餐廳使用）"; });
+  }
+
+  updateCount();
+  drawSpots();
+  drawCenters();
+  drawRest();
+  loadWeather();
+</script>
+</body>
+</html>
