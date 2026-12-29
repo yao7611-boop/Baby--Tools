@@ -1,9 +1,10 @@
 import json
 import re
+import sys
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 OUTPUT_PATH = Path("events.json")
 
@@ -157,78 +158,173 @@ def scrape_moc_free_events() -> list[dict]:
     return results
 
 
-def scrape_taoyuan(page, target_districts=None) -> list[dict]:
-    results = []
-    url = "https://babycare.tycg.gov.tw/"
-    print(f"[桃園] 前往 {url}")
-    page.goto(url, wait_until="networkidle", timeout=30000)
-    page.wait_for_timeout(1500)
+SCHEDULE_PATH = Path("schedule.json")
+TPE = timezone(timedelta(hours=8))
+TY_URL = "https://babycare.tycg.gov.tw/#/parent-child-apply"
+NT_URL = "https://lovebaby.sw.ntpc.gov.tw/#/course-signupcourse"
+TY_PREFIXES = ("桃園", "龜山", "蘆竹")
+NT_DISTRICTS = ("林口區", "新莊區", "泰山區", "板橋區")
+FREE_PLAY = re.compile(r"自由(入館|活動|探索)|館場遊戲區|場館遊戲區")
 
-    cards = page.locator(".activity-card, .event-item").all()
-    for idx, card in enumerate(cards):
+
+def weekend_days(now: datetime) -> list[str]:
+    """接下來 7 天內的週六、週日（含今天）。"""
+    days = [now.date() + timedelta(days=i) for i in range(7)]
+    return [d.isoformat() for d in days if d.weekday() >= 5]
+
+
+def ty_age(text: str) -> tuple[int, int]:
+    """'0歲-學齡前'、'0歲-1歲11個月'、'2歲-3歲' -> 月齡"""
+    def months(part: str, default: int) -> int:
+        if "學齡前" in part:
+            return 83
+        y, m = re.search(r"(\d+)歲", part), re.search(r"(\d+)個月", part)
+        return (int(y[1]) * 12 if y else 0) + (int(m[1]) if m else 0) if (y or m) else default
+    lo, _, hi = text.replace(" ", "").partition("-")
+    return months(lo, 0), months(hi, 83)
+
+
+def js_click(locator) -> None:
+    # 直接觸發 click，不受網站的教學遮罩或捲動位置影響
+    locator.evaluate("e => e.click()")
+
+
+def parse_ty_card(text: str, href: str, day: str) -> list | None:
+    lines = [x.strip() for x in text.splitlines() if x.strip()]
+    time_i = next((i for i, x in enumerate(lines) if re.search(r"^\W*\d\d:\d\d-\d\d:\d\d$", x)), None)
+    venue = next((x for x in reversed(lines) if re.search(r"(親子館|育兒資源站)$", x)), "")
+    if not time_i or not venue:
+        return None
+    start, end = re.findall(r"\d\d:\d\d", lines[time_i])
+    lo, hi = ty_age(lines[time_i + 1]) if time_i + 1 < len(lines) else (0, 83)
+    left = re.search(r"剩餘人數[：:]\s*(\d+)", text)
+    title = lines[0]
+    if FREE_PLAY.search(title):
+        title = "自由入館"
+    return [re.sub(r"^\W+", "", venue), day, start, end, title, lo, hi, int(left[1]) if left else 0, href.rsplit("/", 1)[-1]]
+
+
+def scrape_taoyuan(context, days: list[str]) -> dict:
+    sessions, centers = [], {}
+    for day in days:
+        page = context.new_page()
+        page.goto(TY_URL, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_selector('a[href*="class-detail/"]', state="attached", timeout=60000)
+        page.wait_for_timeout(2000)
+        toggle = page.get_by_role("button", name="切換為卡片檢視")
+        if toggle.count():
+            js_click(toggle.first)
+        before = page.evaluate(HREFS)
+        js_click(page.get_by_role("button", name=day, exact=True).first)
         try:
-            title = card.locator(".title, h3").inner_text().strip()
-            venue = card.locator(".venue, .center-name").inner_text().strip()
-            date_text = card.locator(".date").inner_text().strip()
-            age_text = card.locator(".age").inner_text().strip() if card.locator(".age").count() else "0-6歲"
-            link = card.locator("a").first.get_attribute("href") or url
-
-            if target_districts and not any(d in venue for d in target_districts):
+            page.wait_for_function("b => { const h = (" + HREFS + ")(); return h && h !== b; }", arg=before, timeout=30000)
+        except PlaywrightTimeout:
+            # 今天的場次本來就在畫面上，不會變；其他日期沒變代表沒有場次
+            if day != datetime.now(TPE).date().isoformat():
+                print(f"[桃園] {day} 沒有場次")
+                page.close()
                 continue
+        page.wait_for_timeout(2000)
+        cards = page.evaluate("""() => [...document.querySelectorAll('a[href*="class-detail/"]')]
+            .map(a => [a.parentElement.innerText, a.getAttribute('href')])""")
+        rows = [r for r in (parse_ty_card(t, h, day) for t, h in cards) if r and r[0].startswith(TY_PREFIXES)]
+        if cards and not rows:
+            raise RuntimeError(f"{day} 有 {len(cards)} 張卡片但都無法解析，官網可能改版")
+        if rows:
+            # 抽查一場的日期，避免把別天的場次當成這天
+            check = context.new_page()
+            check.goto("https://babycare.tycg.gov.tw/#/class-detail/" + rows[0][8], timeout=60000)
+            check.get_by_text(day).first.wait_for(state="attached", timeout=30000)
+            check.close()
+        sessions += rows
+        print(f"[桃園] {day}：{len(rows)} 場")
+        page.close()
+    for r in sessions:
+        centers[r[0]] = {"district": r[0][:2] + "區"}
+    return {"centers": centers, "sessions": sessions}
 
-            results.append(normalize_event({
-                "id": f"ty-{idx}-{date_text}",
-                "title": title,
-                "city": "桃園市",
-                "district": next((d for d in (target_districts or []) if d in venue), ""),
-                "venue": venue,
-                "date": date_text[:10],
-                "category": "親子館課程",
-                "age_text": age_text,
-                "booking_url": link if link.startswith("http") else f"{url.rstrip('/')}/{link.lstrip('/')}",
-            }))
-        except Exception as e:
-            print(f"[桃園] 解析單筆略過: {e}")
 
-    return results
+HREFS = """() => [...document.querySelectorAll('a[href*="class-detail/"]')].map(a => a.getAttribute('href')).join()"""
 
 
-def scrape_new_taipei(page, target_districts=None) -> list[dict]:
-    results = []
-    url = "https://lovebaby.sw.ntpc.gov.tw/"
-    print(f"[新北] 前往 {url}")
-    page.goto(url, wait_until="networkidle", timeout=30000)
-    page.wait_for_timeout(1500)
+def parse_nt_card(label: str, text: str, center: str) -> list | None:
+    head = re.match(r"(\d{4}-\d\d-\d\d)日\s*(.+?)，\d\d:\d\d 開始", label)
+    span = re.search(r"(\d\d:\d\d)\s*~\s*(\d\d:\d\d)", text)
+    if not head or not span or "活動取消" in text:
+        return None
+    age = re.search(r"(\d+)\s*~\s*(\d+)\s*個月", text)
+    left = re.search(r"正取\s*(\d+)", text)
+    title = re.sub(r"[\U0001F000-\U0001FAFF]", "", head[2]).strip()
+    if "自由探索" in title:
+        title = "親子自由探索"
+    return [center, head[1], span[1], span[2], title, int(age[1]) if age else 0, int(age[2]) if age else 83, int(left[1]) if left else 0]
 
-    cards = page.locator(".course-item, .activity-list li").all()
-    for idx, card in enumerate(cards):
+
+def scrape_new_taipei(context, days: list[str]) -> dict:
+    sessions, centers = [], {}
+    for district in NT_DISTRICTS:
+        page = context.new_page()
+        page.goto(NT_URL, wait_until="domcontentloaded", timeout=60000)
+        page.get_by_role("combobox").first.wait_for(state="attached", timeout=60000)
+        page.wait_for_timeout(1500)
+        js_click(page.get_by_role("combobox").first)
+        js_click(page.get_by_role("option", name=district).first)
+        page.get_by_role("radio").first.wait_for(state="attached", timeout=30000)
+        names = [n.strip() for n in page.get_by_role("radio").all_inner_texts()]
+        page.close()
+        for name in names:
+            # 每館開新分頁，避免讀到上一館的資料
+            page = context.new_page()
+            try:
+                page.goto(NT_URL, wait_until="domcontentloaded", timeout=60000)
+                page.get_by_role("combobox").first.wait_for(state="attached", timeout=60000)
+                page.wait_for_timeout(1000)
+                js_click(page.get_by_role("combobox").first)
+                js_click(page.get_by_role("option", name=district).first)
+                radio = page.get_by_role("radio", name=name, exact=True)
+                radio.wait_for(state="attached", timeout=30000)
+                js_click(radio)
+                page.wait_for_url(re.compile(r"course-signupcourse/\d+/\w+"), timeout=30000)
+                page_id = page.url.split("course-signupcourse/")[1]
+                center = name + "親子館"
+                centers[center] = {"district": district, "page": page_id}
+                page.wait_for_selector('[aria-label*="查看課程詳情"]', state="attached", timeout=30000)
+                page.wait_for_timeout(1500)
+                cards = page.evaluate("""() => [...document.querySelectorAll('[aria-label*="查看課程詳情"]')]
+                    .map(e => [e.getAttribute('aria-label'), e.innerText])""")
+                rows = [r for r in (parse_nt_card(l, t, center) for l, t in cards) if r and r[1] in days]
+                sessions += rows
+                print(f"[新北] {center}：{len(rows)} 場")
+            except PlaywrightTimeout:
+                print(f"[新北] {name} 沒有讀到場次，略過")
+            finally:
+                page.close()
+    return {"centers": centers, "sessions": sessions}
+
+
+def update_schedule(browser) -> list[str]:
+    """更新 schedule.json。某市失敗時保留該市舊資料，並回傳失敗的城市。"""
+    now = datetime.now(TPE)
+    days = weekend_days(now)
+    try:
+        data = json.loads(SCHEDULE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        data = {}
+    failed = []
+    for city, fn in (("桃園市", scrape_taoyuan), ("新北市", scrape_new_taipei)):
+        context = browser.new_context(locale="zh-TW", timezone_id="Asia/Taipei", viewport={"width": 1280, "height": 900})
         try:
-            title = card.locator(".title, h3").inner_text().strip()
-            venue = card.locator(".place, .center").inner_text().strip()
-            date_text = card.locator(".date").inner_text().strip()
-            age_text = card.locator(".age").inner_text().strip() if card.locator(".age").count() else "0-6歲"
-            quota_text = card.locator(".quota, .status").inner_text().strip() if card.locator(".quota, .status").count() else "請見官網"
-            link = card.locator("a").first.get_attribute("href") or url
-
-            if target_districts and not any(d in venue for d in target_districts):
-                continue
-
-            results.append(normalize_event({
-                "id": f"ntpc-{idx}-{date_text}",
-                "title": title,
-                "city": "新北市",
-                "district": next((d for d in (target_districts or []) if d in venue), ""),
-                "venue": venue,
-                "date": date_text[:10],
-                "category": "親子館課程",
-                "age_text": age_text,
-                "quota_status": quota_text,
-                "booking_url": link if link.startswith("http") else f"{url.rstrip('/')}/{link.lstrip('/')}",
-            }))
+            result = fn(context, days)
+            if not result["sessions"]:
+                raise RuntimeError("一場都沒抓到")
+            data[city] = {"checkedAt": now.strftime("%Y-%m-%d %H:%M"), "days": days, **result}
         except Exception as e:
-            print(f"[新北] 解析單筆略過: {e}")
-
-    return results
+            failed.append(city)
+            print(f"[{city}] 抓取失敗，保留舊資料：{e}")
+        finally:
+            context.close()
+    SCHEDULE_PATH.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return failed
 
 
 def load_existing() -> list[dict]:
@@ -241,50 +337,24 @@ def load_existing() -> list[dict]:
 
 
 def main():
-    existing = load_existing()
-    old_ty = [e for e in existing if e.get("city") == "桃園市" and e.get("category") == "親子館課程"]
-    old_ntpc = [e for e in existing if e.get("city") == "新北市" and e.get("category") == "親子館課程"]
-    old_moc = [e for e in existing if str(e.get("id", "")).startswith("moc-")]
-
+    # 文化部免費活動 -> events.json
+    old_moc = [e for e in load_existing() if str(e.get("id", "")).startswith("moc-")]
     try:
-        new_moc = scrape_moc_free_events()
-        final_moc = new_moc if new_moc else old_moc
+        moc = scrape_moc_free_events() or old_moc
     except Exception as e:
         print(f"[文化部] 發生例外，保留舊資料: {e}")
-        final_moc = old_moc
+        moc = old_moc
+    moc.sort(key=lambda x: x.get("date", "9999-12-31"))
+    OUTPUT_PATH.write_text(json.dumps(moc, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[文化部] 共 {len(moc)} 筆")
 
-    ty_districts = ["龜山區", "桃園區", "蘆竹區"]
-    ntpc_districts = ["林口區", "新莊區", "泰山區", "板橋區"]
-
+    # 親子館場次 -> schedule.json
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        )
-        page = context.new_page()
-
-        try:
-            new_ty = scrape_taoyuan(page, target_districts=ty_districts)
-            final_ty = new_ty if new_ty else old_ty
-        except Exception as e:
-            print(f"[桃園] 抓取失敗，保留舊資料: {e}")
-            final_ty = old_ty
-
-        try:
-            new_ntpc = scrape_new_taipei(page, target_districts=ntpc_districts)
-            final_ntpc = new_ntpc if new_ntpc else old_ntpc
-        except Exception as e:
-            print(f"[新北] 抓取失敗，保留舊資料: {e}")
-            final_ntpc = old_ntpc
-
+        failed = update_schedule(browser)
         browser.close()
-
-    merged = sorted(final_moc + final_ty + final_ntpc, key=lambda x: x.get("date", "9999-12-31"))
-    OUTPUT_PATH.write_text(
-        json.dumps(merged, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    print(f"完成！共寫入 {len(merged)} 筆資料至 {OUTPUT_PATH}")
+    if failed:
+        sys.exit("抓取失敗：" + "、".join(failed))  # 讓 GitHub 標示紅燈
 
 
 if __name__ == "__main__":
