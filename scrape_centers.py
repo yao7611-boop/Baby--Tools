@@ -7,7 +7,6 @@ from playwright.sync_api import sync_playwright
 
 OUTPUT_PATH = Path("events.json")
 
-# 文化部開放資料親子活動 JSON 候選端點（依序嘗試，確保可用性）
 MOC_FAMILY_JSON_URLS = [
     "https://cloud.culture.tw/frontsite/trans/emapOpenDataAction.do?method=exportEmapJson&typeId=6",
     "https://opendata.culture.tw/frontsite/openData/json/4271490f-494a-4848-8d0a-1b7c1f9b0a1c",
@@ -95,7 +94,6 @@ def extract_city(text: str) -> str:
 
 
 def scrape_moc_free_events() -> list[dict]:
-    """抓取文化部開放資料中全台免費的親子展覽與說故事活動"""
     raw_items = None
     for url in MOC_FAMILY_JSON_URLS:
         try:
@@ -107,18 +105,16 @@ def scrape_moc_free_events() -> list[dict]:
                 data = json.loads(resp.read().decode("utf-8"))
                 if isinstance(data, list) and len(data) > 0:
                     raw_items = data
-                    print(f"[文化部] 成功取得原始資料 {len(data)} 筆（來源：{url}）")
+                    print(f"[文化部] 成功取得原始資料 {len(data)} 筆")
                     break
         except Exception as e:
             print(f"[文化部] 來源嘗試失敗 {url}: {e}")
 
     if not raw_items:
-        print("[文化部] 無法取得最新 JSON，略過本輪新增")
         return []
 
     today_str = datetime.now().strftime("%Y-%m-%d")
     results = []
-
     for idx, item in enumerate(raw_items):
         if not isinstance(item, dict):
             continue
@@ -158,13 +154,12 @@ def scrape_moc_free_events() -> list[dict]:
             "booking_url": link if link.startswith("http") else "https://cloud.culture.tw/",
         }))
 
-    print(f"[文化部] 篩選出全台免費親子展覽/說故事 {len(results)} 筆")
     return results
 
 
 def scrape_taoyuan(page, target_districts=None) -> list[dict]:
     results = []
-    url = "https://www.taoyuan-parent-child.tw/"
+    url = "https://babycare.tycg.gov.tw/"
     print(f"[桃園] 前往 {url}")
     page.goto(url, wait_until="networkidle", timeout=30000)
     page.wait_for_timeout(1500)
@@ -195,7 +190,6 @@ def scrape_taoyuan(page, target_districts=None) -> list[dict]:
         except Exception as e:
             print(f"[桃園] 解析單筆略過: {e}")
 
-    print(f"[桃園] 共取得 {len(results)} 筆")
     return results
 
 
@@ -234,7 +228,6 @@ def scrape_new_taipei(page, target_districts=None) -> list[dict]:
         except Exception as e:
             print(f"[新北] 解析單筆略過: {e}")
 
-    print(f"[新北] 共取得 {len(results)} 筆")
     return results
 
 
