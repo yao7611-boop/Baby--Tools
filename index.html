@@ -182,4 +182,659 @@
         <h1>🎈 假日帶幼兒去哪裡</h1>
         <div class="subtitle">天氣預報 × 桃園・新北親子館 × 兒童餐椅餐廳</div>
       </div>
-      <div class
+      <div class="btn-group">
+        <button class="btn-rose" onclick="openModal('bucketModal')">❤️ 口袋名單 <span id="bucketCount">0</span></button>
+        <button class="btn-sky" onclick="openModal('addEventModal')">＋ 新增景點</button>
+        <button class="btn-amber" onclick="openModal('addRestModal')">＋ 回報餐廳</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="weather" onclick="switchTab('weather')">🌤️ 天氣與週末景點</button>
+      <button class="tab-btn" data-tab="centers" onclick="switchTab('centers')">🧸 桃園・新北親子館</button>
+      <button class="tab-btn" data-tab="restaurants" onclick="switchTab('restaurants')">🪑 兒童餐椅餐廳</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: 天氣與景點 -->
+  <section id="tab-weather">
+    <div class="weather-box">
+      <div class="weather-head">
+        <div>
+          <div style="font-size:0.72rem;opacity:0.85;">Open-Meteo 即時預報（30 分鐘快取）</div>
+          <div style="font-size:1.15rem;font-weight:800;">本週末天氣雷達</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="weatherCity" onchange="fetchWeather(false)" style="width:auto;font-weight:700;">
+            <option value="taoyuan">桃園市（龜山／桃園區）</option>
+            <option value="newtaipei">新北市（林口／板橋／新莊）</option>
+            <option value="taipei">台北市</option>
+            <option value="taichung">台中市</option>
+            <option value="kaohsiung">高雄市</option>
+          </select>
+          <button class="btn-light" onclick="fetchWeather(true)">↻ 更新</button>
+        </div>
+      </div>
+      <div id="weatherCards" class="weather-grid">
+        <div class="weather-card">讀取中...</div>
+      </div>
+      <div id="weatherTip" class="weather-tip hidden"></div>
+    </div>
+
+    <div class="panel">
+      <div class="filters">
+        <input id="evSearch" type="text" placeholder="搜尋景點、地區（如：龜山、林口、公園）" oninput="renderEvents()" />
+        <select id="evCity" onchange="renderEvents()">
+          <option value="all">全部地區</option>
+          <option value="桃園市">桃園市</option>
+          <option value="新北市">新北市</option>
+          <option value="台北市">台北市</option>
+        </select>
+        <select id="evIndoor" onchange="renderEvents()">
+          <option value="all">室內＋戶外</option>
+          <option value="indoor">🏠 室內（雨天備案）</option>
+          <option value="outdoor">☀️ 戶外放電</option>
+        </select>
+        <select id="evPrice" onchange="renderEvents()">
+          <option value="all">免費＋付費</option>
+          <option value="free">🆓 免費優先</option>
+        </select>
+      </div>
+      <div class="chips">
+        <label class="chip-label"><input type="checkbox" id="evVisitedOnly" onchange="renderEvents()" /> ✓ 只看我去過的</label>
+        <label class="chip-label"><input type="checkbox" id="evUnvisitedOnly" onchange="renderEvents()" /> ✨ 只看還沒去過的</label>
+      </div>
+    </div>
+
+    <div class="count-bar">
+      <span>共 <strong id="evCount">0</strong> 個親子景點</span>
+    </div>
+    <div id="eventsGrid" class="grid"></div>
+  </section>
+
+  <!-- TAB 2: 親子館 -->
+  <section id="tab-centers" class="hidden">
+    <div class="panel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <div>
+          <strong>桃園市・新北市親子館週末課程</strong>
+          <div style="font-size:0.75rem;color:var(--muted);">資料來源：<span id="centerSource">內建範例資料</span></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <a class="btn-link badge b-amber" href="https://babycare.tycg.gov.tw/" target="_blank">🔗 桃園育兒資源網</a>
+          <a class="btn-link badge b-sky" href="https://lovebaby.sw.ntpc.gov.tw/" target="_blank">🔗 新北育兒資訊網</a>
+        </div>
+      </div>
+      <div class="filters">
+        <select id="centerCity" onchange="renderCenters()">
+          <option value="all">全部（桃園市＋新北市）</option>
+          <option value="桃園市">桃園市</option>
+          <option value="新北市">新北市</option>
+        </select>
+        <select id="centerAge" onchange="renderCenters()">
+          <option value="all">全部月齡（0-6歲）</option>
+          <option value="12">1 歲（12個月）</option>
+          <option value="18">1.5 歲（18個月）</option>
+          <option value="24">2 歲（24個月）</option>
+          <option value="36">3 歲以上</option>
+        </select>
+        <label class="chip-label" style="border-radius:10px;justify-content:center;">
+          <input type="checkbox" id="centerWeekendOnly" checked onchange="renderCenters()" /> 只看週六・週日
+        </label>
+      </div>
+    </div>
+    <div id="centersGrid" class="grid"></div>
+  </section>
+
+  <!-- TAB 3: 兒童餐椅餐廳 -->
+  <section id="tab-restaurants" class="hidden">
+    <div class="panel">
+      <div class="filters">
+        <input id="restSearch" type="text" placeholder="搜尋店名、料理或地區" oninput="renderRestaurants()" />
+        <select id="restCity" onchange="renderRestaurants()">
+          <option value="all">全部地區</option>
+          <option value="連鎖">全台連鎖</option>
+          <option value="桃園市">桃園市</option>
+          <option value="新北市">新北市</option>
+          <option value="台北市">台北市</option>
+        </select>
+        <select id="restChair" onchange="renderRestaurants()">
+          <option value="all">兒童餐椅：不限</option>
+          <option value="yes">✅ 有兒童餐椅</option>
+          <option value="belt">🔒 含安全帶／提籃</option>
+        </select>
+      </div>
+      <div class="chips">
+        <label class="chip-label"><input type="checkbox" id="fTableware" onchange="renderRestaurants()" /> 🍴 兒童餐具/食物剪</label>
+        <label class="chip-label"><input type="checkbox" id="fDiaper" onchange="renderRestaurants()" /> 🚼 尿布台/哺乳室</label>
+        <label class="chip-label"><input type="checkbox" id="fStroller" onchange="renderRestaurants()" /> 🛒 推車友善</label>
+        <label class="chip-label"><input type="checkbox" id="fPlay" onchange="renderRestaurants()" /> 🧸 遊戲區</label>
+      </div>
+    </div>
+    <div class="count-bar">
+      <span>共 <strong id="restCount">0</strong> 間符合條件的餐廳</span>
+    </div>
+    <div id="restGrid" class="grid"></div>
+  </section>
+</main>
+
+<!-- 口袋名單 & 備份 Modal -->
+<div id="bucketModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>❤️ 週末口袋名單</h3>
+      <button class="btn-light" onclick="closeModal('bucketModal')">關閉</button>
+    </div>
+    <div id="bucketList"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;">
+      <button class="btn-light" onclick="clearBucket()">全部清空</button>
+      <button class="btn-green" onclick="copyBucket()">📋 複製貼到 LINE</button>
+    </div>
+
+    <div class="backup-box">
+      <div style="font-size:0.85rem;font-weight:800;margin-bottom:6px;">🔄 同步資料給另一半（匯出／匯入）</div>
+      <p style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">將你新增的景點、餐廳、打卡紀錄與避雷筆記打包複製，貼到對方手機即可還原。</p>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button class="btn-sky" onclick="exportBackup()">📤 匯出備份文字</button>
+        <button class="btn-amber" onclick="importBackup()">📥 匯入並覆蓋</button>
+      </div>
+      <textarea id="backupText" rows="3" placeholder="匯出的備份碼會出現在這裡，或貼上對方傳來的備份碼後按「匯入並覆蓋」"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 筆記 Modal -->
+<div id="noteModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="noteModalTitle">📝 打卡與避雷筆記</h3>
+      <button class="btn-light" onclick="closeModal('noteModal')">關閉</button>
+    </div>
+    <form id="noteForm">
+      <div class="form-row">
+        <label><input type="checkbox" id="noteVisited" /> 我們去過這裡了</label>
+      </div>
+      <div class="form-row">
+        <label>實戰筆記（停車、排隊、餐椅狀況、避雷提醒）</label>
+        <textarea id="noteContent" rows="4" placeholder="例如：地下室很好停、假日 11:30 前到不用排隊、兒童餐椅沒有安全帶要自己帶推車..."></textarea>
+      </div>
+      <button type="submit" class="btn-amber" style="width:100%;justify-content:center;">儲存筆記</button>
+    </form>
+  </div>
+</div>
+
+<!-- 新增景點 Modal -->
+<div id="addEventModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>＋ 新增親子景點</h3>
+      <button class="btn-light" onclick="closeModal('addEventModal')">關閉</button>
+    </div>
+    <form id="addEventForm">
+      <div class="form-row"><label>景點名稱 *</label><input id="evNewTitle" type="text" required placeholder="例如：長庚養生文化村步道" /></div>
+      <div class="two-col form-row">
+        <div><label>縣市</label><select id="evNewCity"><option>桃園市</option><option>新北市</option><option>台北市</option></select></div>
+        <div><label>行政區</label><input id="evNewArea" type="text" placeholder="龜山區" /></div>
+      </div>
+      <div class="two-col form-row">
+        <div><label>室內/戶外</label><select id="evNewIndoor"><option value="true">🏠 室內</option><option value="false">☀️ 戶外</option></select></div>
+        <div><label>門票</label><select id="evNewPrice"><option>免費</option><option>付費</option></select></div>
+      </div>
+      <div class="form-row"><label>特色備註</label><input id="evNewDesc" type="text" placeholder="推車好推、有遮陽" /></div>
+      <button type="submit" class="btn-sky" style="width:100%;justify-content:center;">儲存景點</button>
+    </form>
+  </div>
+</div>
+
+<!-- 新增餐廳 Modal -->
+<div id="addRestModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>＋ 回報 / 新增友善餐廳</h3>
+      <button class="btn-light" onclick="closeModal('addRestModal')">關閉</button>
+    </div>
+    <form id="addRestForm">
+      <div class="form-row"><label>餐廳名稱 *</label><input id="newName" type="text" required placeholder="例如：我家牛排 林口A9店" /></div>
+      <div class="two-col form-row">
+        <div><label>縣市</label><select id="newCity"><option>桃園市</option><option>新北市</option><option>台北市</option><option>連鎖</option></select></div>
+        <div><label>區域 / 類型</label><input id="newArea" type="text" placeholder="龜山區・火鍋" /></div>
+      </div>
+      <div class="form-row"><label>兒童餐椅</label><select id="newChair"><option value="belt">含安全帶／提籃</option><option value="yes">有一般兒童餐椅</option><option value="no">無兒童餐椅</option></select></div>
+      <div class="chips" style="margin-bottom:10px;">
+        <label><input type="checkbox" id="newTableware" checked /> 餐具/剪刀</label>
+        <label><input type="checkbox" id="newDiaper" /> 尿布台</label>
+        <label><input type="checkbox" id="newStroller" checked /> 推車友善</label>
+        <label><input type="checkbox" id="newPlay" /> 遊戲區</label>
+      </div>
+      <div class="form-row"><label>備註</label><input id="newNote" type="text" placeholder="提供蒸蛋、好停車" /></div>
+      <button type="submit" class="btn-amber" style="width:100%;justify-content:center;">儲存加入</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const CITY_COORDS = {
+    taoyuan: { name: "桃園市", lat: 25.0478, lon: 121.3755 },
+    newtaipei: { name: "新北市", lat: 25.0772, lon: 121.3609 },
+    taipei: { name: "台北市", lat: 25.0330, lon: 121.5654 },
+    taichung: { name: "台中市", lat: 24.1477, lon: 120.6736 },
+    kaohsiung: { name: "高雄市", lat: 22.6273, lon: 120.3014 }
+  };
+
+  const DEFAULT_EVENTS = [
+    { id: "ev-ty3", title: "桃園市立圖書館新總館（兒童區）", city: "桃園市", area: "桃園區", indoor: true, price: "免費", age: "0-6歲", desc: "超大室內冷氣空間、繪本豐富、哺乳室與尿布台齊全。" },
+    { id: "ev-ty6", title: "Xpark 都會型水生公園", city: "桃園市", area: "中壢區", indoor: true, price: "付費", age: "0-6歲", desc: "全室內無障礙坡道推車好推，1-2歲看企鵝水母超專注。" },
+    { id: "ev-nt3", title: "新北大都會公園・熊猴森樂園", city: "新北市", area: "三重區", indoor: false, price: "免費", age: "1-6歲", desc: "全台最大堤坡滑梯樂園，另有幼幼專屬區。" },
+    { id: "ev-tp2", title: "國立臺灣科學教育館（科教館）", city: "台北市", area: "士林區", indoor: true, price: "付費", age: "1-6歲", desc: "雨天與大熱天最強室內備案，常有親子互動展。" },
+    { id: "ev-ty4", title: "風禾公園・滾輪溜滑梯與大草皮", city: "桃園市", area: "桃園區", indoor: false, price: "免費", age: "1-6歲", desc: "超寬廣草坪可野餐，也有小小孩沙坑與滑梯。" },
+    { id: "ev-nt2", title: "林口三井 OUTLET", city: "新北市", area: "林口區", indoor: true, price: "免費", age: "0-6歲", desc: "哺乳室設備極佳、餐廳多數有兒童椅，雨天首選。" },
+    { id: "ev-ty1", title: "大坪頂公園・共融式遊戲場", city: "桃園市", area: "龜山區", indoor: false, price: "免費", age: "1-6歲", desc: "有幼兒鞦韆、沙坑與平坦步道，推車好推。" },
+    { id: "ev-ty2", title: "龜山苗圃綠環境生態園區", city: "桃園市", area: "龜山區", indoor: false, price: "免費", age: "1-6歲", desc: "林蔭步道平坦，適合帶學步幼兒散步。" },
+    { id: "ev-ty5", title: "大園橫山書法藝術公園", city: "桃園市", area: "大園區", indoor: false, price: "免費", age: "1-6歲", desc: "環湖步道平坦推車友善，旁有藝術館室內休息。" },
+    { id: "ev-ty7", title: "埔心牧場", city: "桃園市", area: "楊梅區", indoor: false, price: "付費", age: "1-6歲", desc: "草地寬闊可看小動物、餵小羊。" },
+    { id: "ev-nt1", title: "林口扶輪公園・共融遊戲場", city: "新北市", area: "林口區", indoor: false, price: "免費", age: "1-6歲", desc: "有幼兒盪鞦韆、沙坑與遮陽草地。" },
+    { id: "ev-nt4", title: "新北市立美術館・兒童探索區", city: "新北市", area: "鶯歌區", indoor: true, price: "免費", age: "1-6歲", desc: "室內互動空間與戶外大草皮，電梯與親子廁所完善。" },
+    { id: "ev-nt5", title: "板橋 435 藝文特區", city: "新北市", area: "板橋區", indoor: true, price: "免費", age: "1-6歲", desc: "台灣玩具博物館、大沙坑與草地。" },
+    { id: "ev-nt6", title: "十三行博物館", city: "新北市", area: "八里區", indoor: true, price: "付費", age: "1-6歲", desc: "新北市民免費，有兒童考古體驗室。" },
+    { id: "ev-tp1", title: "臺北市立動物園", city: "台北市", area: "文山區", indoor: false, price: "付費", age: "1-6歲", desc: "看大象、企鵝與坐遊園車，設施成熟。" },
+    { id: "ev-tp3", title: "兒童新樂園", city: "台北市", area: "士林區", indoor: false, price: "付費", age: "2-6歲", desc: "旋轉木馬、小火車，一樓有室內遊戲區。" },
+    { id: "ev-tp4", title: "花博公園・舞蝶共融遊戲場", city: "台北市", area: "中山區", indoor: false, price: "免費", age: "1-6歲", desc: "圓山站旁交通方便，無障礙設施完善。" },
+    { id: "ev-tp5", title: "大安森林公園・兒童遊戲場", city: "台北市", area: "大安區", indoor: false, price: "免費", age: "1-6歲", desc: "樹蔭多、幼幼專屬滑梯與沙坑。" }
+  ];
+
+  const SAMPLE_CENTERS = [
+    { id: "ty-1", title: "寶寶感統爬爬與繪本律動", city: "桃園市", venue: "龜山親子館", date: "2027-01-02", time: "10:00-11:00", isWeekend: true, ageRange: "12-24個月", min_months: 12, max_months: 24, quotaStatus: "尚有名額", bookingUrl: "https://babycare.tycg.gov.tw/" },
+    { id: "ty-2", title: "小小手指謠與音樂派對", city: "桃園市", venue: "桃園親子館", date: "2027-01-03", time: "14:00-15:00", isWeekend: true, ageRange: "18-36個月", min_months: 18, max_months: 36, quotaStatus: "候補中", bookingUrl: "https://babycare.tycg.gov.tw/" },
+    { id: "ntpc-1", title: "假日親子黏土＆五感探索", city: "新北市", venue: "林口文化親子館", date: "2027-01-02", time: "14:30-15:30", isWeekend: true, ageRange: "18-36個月", min_months: 18, max_months: 36, quotaStatus: "尚有名額", bookingUrl: "https://lovebaby.sw.ntpc.gov.tw/" },
+    { id: "ntpc-2", title: "幼兒繪本劇場：一起去野餐", city: "新北市", venue: "新莊親子館", date: "2027-01-03", time: "10:30-11:30", isWeekend: true, ageRange: "0-6歲", min_months: 0, max_months: 72, quotaStatus: "尚有名額", bookingUrl: "https://lovebaby.sw.ntpc.gov.tw/" }
+  ];
+
+  const DEFAULT_RESTAURANTS = [
+    { id: "r1", name: "海底撈火鍋", city: "連鎖", area: "全台分店・火鍋", chairStatus: "belt", chairNote: "提供兒童餐椅，部分分店備嬰兒提籃", tableware: true, diaper: true, stroller: true, play: true, note: "可借食物剪與兒童餐具，提供蒸蛋。" },
+    { id: "r2", name: "黑毛屋", city: "連鎖", area: "全台分店・鍋物", chairStatus: "yes", chairNote: "提供兒童餐椅", tableware: true, diaper: true, stroller: true, play: false, note: "130cm 以下免費招待寶寶餐。" },
+    { id: "r3", name: "鼎泰豐", city: "連鎖", area: "全台分店・中式", chairStatus: "yes", chairNote: "提供兒童餐椅", tableware: true, diaper: true, stroller: true, play: false, note: "主動提供溫水清洗食物剪。" },
+    { id: "r4", name: "藏壽司／壽司郎", city: "連鎖", area: "全台分店・日式壽司", chairStatus: "yes", chairNote: "半開放包廂可加裝兒童椅", tableware: true, diaper: true, stroller: true, play: false, note: "有茶碗蒸、玉子燒、烏龍麵。" },
+    { id: "r5", name: "NICE to MEET U（桃園店）", city: "桃園市", area: "桃園區・咖啡輕食", chairStatus: "belt", chairNote: "提供寶寶專用座椅", tableware: true, diaper: true, stroller: true, play: true, note: "無毒爬行區與副食品寶寶粥。" },
+    { id: "r6", name: "糰子カフェ&ブランチ", city: "新北市", area: "樹林區・日式早午餐", chairStatus: "yes", chairNote: "空間寬敞備兒童餐椅", tableware: true, diaper: true, stroller: true, play: true, note: "有玩具區、兒童餐與尿布台。" },
+    { id: "r7", name: "象園咖啡（內湖店）", city: "台北市", area: "內湖區・義式", chairStatus: "yes", chairNote: "提供兒童餐椅", tableware: true, diaper: true, stroller: true, play: true, note: "入口有斜坡推車友善，對面碧湖公園。" }
+  ];
+
+  function safeGet(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (_) { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  let eventsData = safeGet("baby_ev_v5", safeGet("baby_ev_v4", DEFAULT_EVENTS));
+  let centersData = SAMPLE_CENTERS.slice();
+  let restaurants = safeGet("baby_rest_v5", safeGet("baby_rest_v4", DEFAULT_RESTAURANTS));
+  let bucket = safeGet("baby_bucket_v5", safeGet("baby_bucket_v4", []));
+  let userNotes = safeGet("baby_notes_v5", {}); // { id: { visited: bool, note: string } }
+  let activeNoteId = null;
+
+  function mapsUrl(query) {
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  }
+
+  function switchTab(tab) {
+    ["weather", "centers", "restaurants"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+  }
+  function openModal(id) {
+    if (id === "bucketModal") updateBucketUI();
+    document.getElementById(id).classList.remove("hidden");
+  }
+  function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+  function openNoteModal(id, title) {
+    activeNoteId = id;
+    const rec = userNotes[id] || { visited: false, note: "" };
+    document.getElementById("noteModalTitle").textContent = "📝 " + title;
+    document.getElementById("noteVisited").checked = !!rec.visited;
+    document.getElementById("noteContent").value = rec.note || "";
+    openModal("noteModal");
+  }
+
+  function toggleVisitedQuick(id) {
+    const rec = userNotes[id] || { visited: false, note: "" };
+    rec.visited = !rec.visited;
+    userNotes[id] = rec;
+    safeSet("baby_notes_v5", userNotes);
+    renderEvents(); renderCenters(); renderRestaurants();
+  }
+
+  document.getElementById("noteForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!activeNoteId) return;
+    userNotes[activeNoteId] = {
+      visited: document.getElementById("noteVisited").checked,
+      note: document.getElementById("noteContent").value.trim()
+    };
+    safeSet("baby_notes_v5", userNotes);
+    closeModal("noteModal");
+    renderEvents(); renderCenters(); renderRestaurants();
+  });
+
+  function exportBackup() {
+    const payload = {
+      v: 5,
+      eventsData,
+      restaurants,
+      bucket,
+      userNotes
+    };
+    const text = JSON.stringify(payload);
+    const box = document.getElementById("backupText");
+    box.value = text;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => alert("已複製備份文字，可直接貼到 LINE 傳給另一半！")).catch(() => {});
+    }
+  }
+
+  function importBackup() {
+    const raw = document.getElementById("backupText").value.trim();
+    if (!raw) { alert("請先貼上備份文字！"); return; }
+    try {
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.eventsData)) { eventsData = data.eventsData; safeSet("baby_ev_v5", eventsData); }
+      if (Array.isArray(data.restaurants)) { restaurants = data.restaurants; safeSet("baby_rest_v5", restaurants); }
+      if (Array.isArray(data.bucket)) { bucket = data.bucket; safeSet("baby_bucket_v5", bucket); }
+      if (data.userNotes && typeof data.userNotes === "object") { userNotes = data.userNotes; safeSet("baby_notes_v5", userNotes); }
+      updateBucketUI(); renderEvents(); renderCenters(); renderRestaurants();
+      alert("還原成功！");
+    } catch (_) {
+      alert("備份文字格式不正確，請確認有完整複製。");
+    }
+  }
+
+  function weatherEmoji(code) {
+    if (code === 0) return "☀️ 晴朗";
+    if (code <= 3) return "⛅ 多雲";
+    if (code <= 48) return "🌫️ 有霧";
+    if (code <= 67) return "🌧️ 有雨";
+    if (code <= 82) return "🌦️ 陣雨";
+    return "⛈️ 雷雨";
+  }
+
+  function showWeather(weekend, tipText) {
+    document.getElementById("weatherCards").innerHTML = weekend.map(d =>
+      `<div class="weather-card"><div><div style="font-size:0.75rem;opacity:0.9;">${d.date}（${d.label}）</div><div style="font-size:1.1rem;font-weight:800;">${weatherEmoji(d.code)}</div></div><div style="text-align:right;"><div style="font-size:1.15rem;font-weight:800;">${d.tmin}°–${d.tmax}°C</div><div style="font-size:0.75rem;opacity:0.9;">降雨 ${d.rain}%</div></div></div>`
+    ).join("");
+    const tip = document.getElementById("weatherTip");
+    tip.textContent = tipText;
+    tip.classList.remove("hidden");
+  }
+
+  function fetchWeather(force) {
+    const key = document.getElementById("weatherCity").value;
+    const info = CITY_COORDS[key];
+    const cacheKey = "baby_weather_" + key;
+    if (!force) {
+      const c = safeGet(cacheKey, null);
+      if (c && Date.now() - c.ts < 30 * 60 * 1000 && Array.isArray(c.weekend)) {
+        showWeather(c.weekend, c.tipText);
+        return;
+      }
+    }
+    document.getElementById("weatherCards").innerHTML = `<div class="weather-card">更新 ${info.name} 天氣中...</div>`;
+    document.getElementById("weatherTip").classList.add("hidden");
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${info.lat}&longitude=${info.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7`;
+
+    fetch(url, { signal: ctrl.signal })
+      .then(r => r.json())
+      .then(data => {
+        clearTimeout(timer);
+        const days = [];
+        for (let i = 0; i < data.daily.time.length; i++) {
+          const dStr = data.daily.time[i];
+          const wd = new Date(dStr + "T00:00:00").getDay();
+          if (wd === 6 || wd === 0) {
+            days.push({
+              date: dStr, label: wd === 6 ? "週六" : "週日",
+              code: data.daily.weather_code[i],
+              tmax: Math.round(data.daily.temperature_2m_max[i]),
+              tmin: Math.round(data.daily.temperature_2m_min[i]),
+              rain: data.daily.precipitation_probability_max[i] ?? 0
+            });
+          }
+        }
+        const weekend = days.slice(0, 2);
+        const tipText = weekend.some(d => d.rain >= 50)
+          ? "☔ 週末降雨機率較高，建議優先看室內景點或親子館！"
+          : "☀️ 週末天氣不錯，室內外都適合帶幼兒出門放電！";
+        safeSet(cacheKey, { ts: Date.now(), weekend, tipText });
+        showWeather(weekend, tipText);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        document.getElementById("weatherCards").innerHTML =
+          `<div class="weather-card"><span>天氣連線較慢，請稍後重試</span><button class="btn-light" onclick="fetchWeather(true)">重試</button></div>`;
+      });
+  }
+
+  function isInBucket(id) { return bucket.some(b => b.id === id); }
+  function toggleBucket(id, title, type, meta) {
+    const i = bucket.findIndex(b => b.id === id);
+    if (i >= 0) bucket.splice(i, 1); else bucket.push({ id, title, type, meta });
+    safeSet("baby_bucket_v5", bucket);
+    updateBucketUI();
+    renderEvents(); renderCenters(); renderRestaurants();
+  }
+  function updateBucketUI() {
+    document.getElementById("bucketCount").textContent = bucket.length;
+    const el = document.getElementById("bucketList");
+    el.innerHTML = bucket.length ? bucket.map(b =>
+      `<div class="bucket-item"><div><span class="badge b-amber">${b.type}</span><div style="font-weight:700;margin-top:3px;">${b.title}</div><div style="font-size:0.75rem;color:var(--muted);">${b.meta}</div></div><button class="btn-light" onclick="toggleBucket('${b.id}','','','')">移除</button></div>`
+    ).join("") : `<p style="color:var(--muted);text-align:center;padding:18px 0;">尚未收藏任何行程</p>`;
+  }
+  function clearBucket() { bucket = []; safeSet("baby_bucket_v5", []); updateBucketUI(); renderEvents(); renderCenters(); renderRestaurants(); }
+  function copyBucket() {
+    if (!bucket.length) return;
+    const txt = "【週末帶寶寶行程】\n" + bucket.map((b, i) => `${i + 1}. [${b.type}] ${b.title}（${b.meta}）`).join("\n");
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert("已複製，可直接貼到 LINE！"));
+  }
+
+  function escapeAttr(s) {
+    return String(s || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+  }
+
+  function renderEvents() {
+    const q = document.getElementById("evSearch").value.trim().toLowerCase();
+    const c = document.getElementById("evCity").value;
+    const ind = document.getElementById("evIndoor").value;
+    const pr = document.getElementById("evPrice").value;
+    const visOnly = document.getElementById("evVisitedOnly").checked;
+    const unvisOnly = document.getElementById("evUnvisitedOnly").checked;
+
+    const list = eventsData.filter(e => {
+      const rec = userNotes[e.id] || {};
+      if (q && !(e.title + e.city + e.area + e.desc + (rec.note || "")).toLowerCase().includes(q)) return false;
+      if (c !== "all" && e.city !== c) return false;
+      if (ind === "indoor" && !e.indoor) return false;
+      if (ind === "outdoor" && e.indoor) return false;
+      if (pr === "free" && e.price !== "免費") return false;
+      if (visOnly && !rec.visited) return false;
+      if (unvisOnly && rec.visited) return false;
+      return true;
+    });
+    document.getElementById("evCount").textContent = list.length;
+    document.getElementById("eventsGrid").innerHTML = list.map(e => {
+      const saved = isInBucket(e.id);
+      const rec = userNotes[e.id] || { visited: false, note: "" };
+      return `<article class="card ${rec.visited ? "visited" : ""}">
+        <div>
+          <div class="badges">
+            <span class="badge ${e.indoor ? "b-sky" : "b-green"}">${e.indoor ? "🏠 室內" : "☀️ 戶外"}</span>
+            <span class="badge b-gray">${e.city}・${e.area}</span>
+            ${rec.visited ? `<span class="badge b-green">✓ 去過</span>` : ""}
+          </div>
+          <h3>${e.title}</h3>
+          <p>${e.desc}</p>
+          ${rec.note ? `<div class="my-note"><strong>筆記：</strong>${rec.note}</div>` : ""}
+        </div>
+        <div>
+          <div class="card-actions">
+            <a class="btn-link btn-sky-soft" href="${mapsUrl(e.city + e.area + ' ' + e.title)}" target="_blank">🧭 導航</a>
+            <button class="${rec.visited ? "btn-green-soft" : "btn-light"}" onclick="toggleVisitedQuick('${e.id}')">${rec.visited ? "✓ 已去過" : "標記去過"}</button>
+            <button class="btn-light" onclick="openNoteModal('${e.id}','${escapeAttr(e.title)}')">📝 筆記</button>
+          </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">${e.age || "1-6歲"} ・ ${e.price}</span>
+            <button class="${saved ? "btn-amber" : "btn-rose"}" style="${saved ? "background:var(--rose);" : ""}" onclick="toggleBucket('${e.id}','${escapeAttr(e.title)}','景點','${escapeAttr(e.city + e.area)}')">${saved ? "❤️ 已收藏" : "🤍 加入"}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  function renderCenters() {
+    const city = document.getElementById("centerCity").value;
+    const age = document.getElementById("centerAge").value;
+    const wk = document.getElementById("centerWeekendOnly").checked;
+    const list = centersData.filter(c => {
+      if (city !== "all" && c.city !== city) return false;
+      if (wk && !c.isWeekend) return false;
+      if (age !== "all") { const m = Number(age); if (m < (c.min_months ?? 0) || m > (c.max_months ?? 72)) return false; }
+      return true;
+    });
+    document.getElementById("centersGrid").innerHTML = list.length ? list.map(c => {
+      const saved = isInBucket(c.id);
+      const rec = userNotes[c.id] || { visited: false, note: "" };
+      return `<article class="card ${rec.visited ? "visited" : ""}">
+        <div>
+          <div class="badges">
+            <span class="badge b-amber">${c.city}・${c.venue}</span>
+            <span class="badge b-green">${c.quotaStatus || "見官網"}</span>
+            ${rec.visited ? `<span class="badge b-green">✓ 去過</span>` : ""}
+          </div>
+          <h3>${c.title}</h3>
+          <p>📅 ${c.date} ${c.time || ""}</p>
+          <p>👶 ${c.ageRange || "0-6歲"}</p>
+          ${rec.note ? `<div class="my-note"><strong>筆記：</strong>${rec.note}</div>` : ""}
+        </div>
+        <div>
+          <div class="card-actions">
+            <a class="btn-link btn-sky-soft" href="${mapsUrl(c.city + ' ' + c.venue)}" target="_blank">🧭 導航</a>
+            <button class="btn-light" onclick="openNoteModal('${c.id}','${escapeAttr(c.title)}')">📝 筆記</button>
+          </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <a href="${c.bookingUrl || "https://babycare.tycg.gov.tw/"}" target="_blank" style="font-size:0.78rem;font-weight:700;color:var(--sky);text-decoration:none;">官方預約 →</a>
+            <button class="${saved ? "btn-amber" : "btn-rose"}" style="${saved ? "background:var(--rose);" : ""}" onclick="toggleBucket('${c.id}','${escapeAttr(c.title)}','親子館','${escapeAttr(c.venue + " " + c.date)}')">${saved ? "❤️ 已收藏" : "🤍 加入"}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("") : `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">目前篩選條件下無課程</div>`;
+  }
+
+  function renderRestaurants() {
+    const q = document.getElementById("restSearch").value.trim().toLowerCase();
+    const city = document.getElementById("restCity").value;
+    const chair = document.getElementById("restChair").value;
+    const reqT = document.getElementById("fTableware").checked;
+    const reqD = document.getElementById("fDiaper").checked;
+    const reqS = document.getElementById("fStroller").checked;
+    const reqP = document.getElementById("fPlay").checked;
+    const list = restaurants.filter(r => {
+      const rec = userNotes[r.id] || {};
+      if (q && !(r.name + r.city + r.area + r.note + r.chairNote + (rec.note || "")).toLowerCase().includes(q)) return false;
+      if (city !== "all" && r.city !== city) return false;
+      if (chair === "yes" && r.chairStatus === "no") return false;
+      if (chair === "belt" && r.chairStatus !== "belt") return false;
+      if (reqT && !r.tableware) return false;
+      if (reqD && !r.diaper) return false;
+      if (reqS && !r.stroller) return false;
+      if (reqP && !r.play) return false;
+      return true;
+    });
+    document.getElementById("restCount").textContent = list.length;
+    document.getElementById("restGrid").innerHTML = list.map(r => {
+      const saved = isInBucket(r.id);
+      const rec = userNotes[r.id] || { visited: false, note: "" };
+      const badge = r.chairStatus === "belt" ? `<span class="badge b-green">🪑 含安全帶/提籃</span>` : r.chairStatus === "yes" ? `<span class="badge b-amber">🪑 有兒童餐椅</span>` : `<span class="badge b-gray">無兒童餐椅</span>`;
+      const tags = [r.tableware && "🍴 餐具", r.diaper && "🚼 尿布台", r.stroller && "🛒 推車", r.play && "🧸 遊戲區"].filter(Boolean).map(t => `<span class="badge b-gray">${t}</span>`).join("");
+      return `<article class="card ${rec.visited ? "visited" : ""}">
+        <div>
+          <div class="badges"><span class="badge b-amber">${r.city}</span>${badge}${rec.visited ? `<span class="badge b-green">✓ 去過</span>` : ""}</div>
+          <h3>${r.name}</h3>
+          <p style="margin-bottom:6px;">${r.area}</p>
+          <div class="card-note"><strong>餐椅：</strong>${r.chairNote}</div>
+          <p style="margin-top:6px;">${r.note}</p>
+          <div class="badges" style="margin-top:8px;">${tags}</div>
+          ${rec.note ? `<div class="my-note"><strong>筆記：</strong>${rec.note}</div>` : ""}
+        </div>
+        <div>
+          <div class="card-actions">
+            <a class="btn-link btn-sky-soft" href="${mapsUrl(r.name + ' ' + (r.city === '連鎖' ? '' : r.city))}" target="_blank">🧭 導航</a>
+            <button class="${rec.visited ? "btn-green-soft" : "btn-light"}" onclick="toggleVisitedQuick('${r.id}')">${rec.visited ? "✓ 已去過" : "標記去過"}</button>
+            <button class="btn-light" onclick="openNoteModal('${r.id}','${escapeAttr(r.name)}')">📝 筆記</button>
+          </div>
+          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;">
+            <button class="${saved ? "btn-amber" : "btn-rose"}" style="${saved ? "background:var(--rose);" : ""}" onclick="toggleBucket('${r.id}','${escapeAttr(r.name)}','餐廳','${escapeAttr(r.city + " " + r.area)}')">${saved ? "❤️ 已收藏" : "🤍 加入"}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  document.getElementById("addEventForm").addEventListener("submit", e => {
+    e.preventDefault();
+    eventsData.unshift({
+      id: "ev-" + Date.now(),
+      title: document.getElementById("evNewTitle").value.trim(),
+      city: document.getElementById("evNewCity").value,
+      area: document.getElementById("evNewArea").value.trim() || "私房景點",
+      indoor: document.getElementById("evNewIndoor").value === "true",
+      price: document.getElementById("evNewPrice").value,
+      age: "1-6歲",
+      desc: document.getElementById("evNewDesc").value.trim() || "家長新增景點。"
+    });
+    safeSet("baby_ev_v5", eventsData);
+    e.target.reset(); closeModal("addEventModal"); switchTab("weather"); renderEvents();
+  });
+
+  document.getElementById("addRestForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const ch = document.getElementById("newChair").value;
+    restaurants.unshift({
+      id: "r-" + Date.now(),
+      name: document.getElementById("newName").value.trim(),
+      city: document.getElementById("newCity").value,
+      area: document.getElementById("newArea").value.trim() || "家長回報",
+      chairStatus: ch,
+      chairNote: ch === "belt" ? "含安全帶或提籃（家長回報）" : ch === "yes" ? "有兒童餐椅（家長回報）" : "無兒童餐椅（家長回報）",
+      tableware: document.getElementById("newTableware").checked,
+      diaper: document.getElementById("newDiaper").checked,
+      stroller: document.getElementById("newStroller").checked,
+      play: document.getElementById("newPlay").checked,
+      note: document.getElementById("newNote").value.trim() || "家長熱心分享。"
+    });
+    safeSet("baby_rest_v5", restaurants);
+    e.target.reset(); closeModal("addRestModal"); switchTab("restaurants"); renderRestaurants();
+  });
+
+  renderEvents();
+  renderCenters();
+  renderRestaurants();
+  updateBucketUI();
+  setTimeout(() => fetchWeather(false), 50);
+  setTimeout(() => {
+    fetch("./events.json").then(r => r.ok ? r.json() : null).then(j => {
+      if (Array.isArray(j) && j.length > 0) {
+        centersData = j;
+        document.getElementById("centerSource").textContent = "已連線 events.json";
+        renderCenters();
+      }
+    }).catch(() => {});
+  }, 150);
+</script>
+</body>
+</html>
