@@ -392,7 +392,11 @@
         // 1. 旅遊目的地資料庫 (國外 9 處 + 國內 8 處)
         // ==========================================
         // 目的地照片：維基共享資源的實景照，授權要求標註作者
-        const photoUrl = (p) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.file)}?width=960`;
+        // 直接連縮圖檔，不走會轉址、容易被限流的 Special:FilePath（hash 是檔名 md5 前兩碼）
+        const photoUrl = (p) => {
+            const name = encodeURIComponent(p.file.replaceAll(' ', '_'));
+            return `https://thumb.wikimedia.org/wikipedia/commons/thumb/${p.hash[0]}/${p.hash}/${name}/960px-${name}`;
+        };
         const photoPage = (p) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replaceAll(' ', '_'))}`;
         const photoCredit = (p) => `${p.spot}／${p.author}／${p.license}`;
 
@@ -405,7 +409,7 @@
                 scope: 'international',
                 tagline: '海景親子天堂・推車超友善',
                 travelTime: '飛行 1h 35m',
-                photo: { file: 'Okinawa Churaumi Aquarium.jpg', spot: '沖繩美麗海水族館', author: 'Derek Mawhinney', license: 'CC BY-SA 2.5' },
+                photo: { file: 'Okinawa Churaumi Aquarium.jpg', hash: '2b', spot: '沖繩美麗海水族館', author: 'Derek Mawhinney', license: 'CC BY-SA 2.5' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 98,
                 flight: {
@@ -445,7 +449,7 @@
                 scope: 'international',
                 tagline: '錦絲町/淺草親子首選・採買超便利',
                 travelTime: '飛行 3h 15m',
-                photo: { file: 'Sensoji 2023.jpg', spot: '淺草寺', author: 'Akonnchiroll', license: 'CC0' },
+                photo: { file: 'Sensoji 2023.jpg', hash: '43', spot: '淺草寺', author: 'Akonnchiroll', license: 'CC0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 94,
                 flight: {
@@ -485,7 +489,7 @@
                 scope: 'international',
                 tagline: '美食購物天堂・環球影城/海遊館',
                 travelTime: '飛行 2h 45m',
-                photo: { file: 'Osaka Dotonbori Ebisu Bridge.jpg', spot: '道頓堀戎橋', author: 'Type specimen', license: 'CC BY-SA 3.0' },
+                photo: { file: 'Osaka Dotonbori Ebisu Bridge.jpg', hash: 'f4', spot: '道頓堀戎橋', author: 'Type specimen', license: 'CC BY-SA 3.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 92,
                 flight: {
@@ -525,7 +529,7 @@
                 scope: 'international',
                 tagline: '機場離市區只要10分鐘・最省力日本行',
                 travelTime: '飛行 2h 20m',
-                photo: { file: 'Fukuoka Tower Before Sunset.jpg', spot: '福岡塔', author: 'Steffen Flor', license: 'CC BY-SA 4.0', position: '50% 18%' },
+                photo: { file: 'Fukuoka Tower Before Sunset.jpg', hash: 'b9', spot: '福岡塔', author: 'Steffen Flor', license: 'CC BY-SA 4.0', position: '50% 18%' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 97,
                 flight: {
@@ -565,7 +569,7 @@
                 scope: 'international',
                 tagline: '海雲台無敵海景・高CP值出國',
                 travelTime: '飛行 2h 25m',
-                photo: { file: 'Haeundae Beach May 2024.jpg', spot: '海雲台海水浴場', author: 'Brit in Seoul', license: 'CC BY-SA 4.0' },
+                photo: { file: 'Haeundae Beach May 2024.jpg', hash: 'ea', spot: '海雲台海水浴場', author: 'Brit in Seoul', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'short'],
                 babyScore: 88,
                 flight: {
@@ -605,7 +609,7 @@
                 scope: 'international',
                 tagline: '購物美食一次滿足・高質感親子飯店',
                 travelTime: '飛行 2h 30m',
-                photo: { file: '광화문 월대.jpg', spot: '景福宮光化門', author: '首爾觀光檔案館', license: 'KOGL Type 1' },
+                photo: { file: '광화문 월대.jpg', hash: '63', spot: '景福宮光化門', author: '首爾觀光檔案館', license: 'KOGL Type 1' },
                 tags: ['stroller', 'crib', 'short'],
                 babyScore: 84,
                 flight: {
@@ -646,7 +650,7 @@
                 scope: 'international',
                 tagline: '預算住五星級飯店・室內百貨吹冷氣',
                 travelTime: '飛行 3h 40m',
-                photo: { file: 'เจดีย์ประธานทรงปรางค์วัดอรุณ2.jpg', spot: '鄭王廟', author: 'Mastertongapollo', license: 'CC BY-SA 4.0' },
+                photo: { file: 'เจดีย์ประธานทรงปรางค์วัดอรุณ2.jpg', hash: '2a', spot: '鄭王廟', author: 'Mastertongapollo', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'nocoach'],
                 babyScore: 86,
                 flight: {
@@ -686,7 +690,7 @@
                 scope: 'international',
                 tagline: '遼闊公園與美食・超寬敞街道',
                 travelTime: '飛行 4h 00m',
-                photo: { file: 'Odori Park (15982613668).jpg', spot: '札幌大通公園', author: 'redlegsfan21', license: 'CC BY-SA 2.0' },
+                photo: { file: 'Odori Park (15982613668).jpg', hash: '6e', spot: '札幌大通公園', author: 'redlegsfan21', license: 'CC BY-SA 2.0' },
                 tags: ['stroller', 'crib'],
                 babyScore: 91,
                 flight: {
@@ -726,7 +730,7 @@
                 scope: 'international',
                 tagline: '海島度假村放空・預算超省',
                 travelTime: '飛行 2h 55m',
-                photo: { file: 'Mactan-beach.jpg', spot: '麥克坦島海灘', author: 'Lsj', license: 'CC BY-SA 3.0' },
+                photo: { file: 'Mactan-beach.jpg', hash: 'e8', spot: '麥克坦島海灘', author: 'Lsj', license: 'CC BY-SA 3.0' },
                 tags: ['crib', 'short', 'nocoach'],
                 babyScore: 80,
                 flight: {
@@ -768,7 +772,7 @@
                 scope: 'domestic',
                 tagline: '溫泉親子飯店天花板・免拉車微旅行',
                 travelTime: '車程 1h 00m',
-                photo: { file: '宜蘭 蘭陽博物館 I-lan LanYang Museum Taiwan.jpg', spot: '蘭陽博物館', author: 'Jerry Lai', license: 'CC BY-SA 2.0' },
+                photo: { file: '宜蘭 蘭陽博物館 I-lan LanYang Museum Taiwan.jpg', hash: 'd6', spot: '蘭陽博物館', author: 'Jerry Lai', license: 'CC BY-SA 2.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 99,
                 flight: {
@@ -821,7 +825,7 @@
                 scope: 'domestic',
                 tagline: '高鐵直達美食之都・室內親子設施多',
                 travelTime: '高鐵 1h 45m',
-                photo: { file: '20250718奇美博物館.jpg', spot: '奇美博物館', author: 'Adece033090', license: 'CC BY 4.0' },
+                photo: { file: '20250718奇美博物館.jpg', hash: '64', spot: '奇美博物館', author: 'Adece033090', license: 'CC BY 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 95,
                 flight: {
@@ -874,7 +878,7 @@
                 scope: 'domestic',
                 tagline: '天氣舒適・超大公園與質感飯店',
                 travelTime: '高鐵 50m',
-                photo: { file: 'National Taichung Theater aerial view 2019.jpg', spot: '臺中國家歌劇院', author: 'Wpcpey', license: 'CC BY 4.0' },
+                photo: { file: 'National Taichung Theater aerial view 2019.jpg', hash: '31', spot: '臺中國家歌劇院', author: 'Wpcpey', license: 'CC BY 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 94,
                 flight: {
@@ -927,7 +931,7 @@
                 scope: 'domestic',
                 tagline: '絕美湖光山色・環湖步道推車友善',
                 travelTime: '車程 2h 30m',
-                photo: { file: 'Sun Moon Lake from Cable Car, Nantou, Dec 2024.jpg', spot: '日月潭纜車俯瞰湖景', author: 'Ralff Nestor Nacor', license: 'CC BY-SA 4.0' },
+                photo: { file: 'Sun Moon Lake from Cable Car, Nantou, Dec 2024.jpg', hash: 'ad', spot: '日月潭纜車俯瞰湖景', author: 'Ralff Nestor Nacor', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib'],
                 babyScore: 89,
                 flight: {
@@ -977,7 +981,7 @@
                 scope: 'domestic',
                 tagline: '太平洋無敵海景・遠雄海洋公園',
                 travelTime: '火車 2h 10m',
-                photo: { file: 'Taiwan 2009 HuaLien City CiSingTan Bay FRD 8343.jpg', spot: '七星潭', author: 'Fred Hsu', license: 'CC BY-SA 3.0' },
+                photo: { file: 'Taiwan 2009 HuaLien City CiSingTan Bay FRD 8343.jpg', hash: 'cc', spot: '七星潭', author: 'Fred Hsu', license: 'CC BY-SA 3.0' },
                 tags: ['crib', 'stroller'],
                 babyScore: 90,
                 flight: {
@@ -1030,7 +1034,7 @@
                 scope: 'domestic',
                 tagline: '南國陽光與沙灘・屏東海生館必去',
                 travelTime: '高鐵+車程 3h 00m',
-                photo: { file: 'Eluanbi Lighthouse 20240918-3.jpg', spot: '鵝鑾鼻燈塔', author: 'Suicasmo', license: 'CC BY-SA 4.0' },
+                photo: { file: 'Eluanbi Lighthouse 20240918-3.jpg', hash: 'bf', spot: '鵝鑾鼻燈塔', author: 'Suicasmo', license: 'CC BY-SA 4.0' },
                 tags: ['crib', 'stroller'],
                 babyScore: 87,
                 flight: {
@@ -1083,7 +1087,7 @@
                 scope: 'domestic',
                 tagline: '超親民文青小城・故宮南院與火雞肉飯',
                 travelTime: '高鐵 1h 20m',
-                photo: { file: '檜意森活村--張利聰jpg.jpg', spot: '檜意森活村', author: 'Cpc3711', license: 'CC BY-SA 4.0' },
+                photo: { file: '檜意森活村--張利聰jpg.jpg', hash: '51', spot: '檜意森活村', author: 'Cpc3711', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 91,
                 flight: {
@@ -1136,7 +1140,7 @@
                 scope: 'domestic',
                 tagline: '零交通壓力・極致飯店宅度假',
                 travelTime: '車程 30m',
-                photo: { file: 'Interior of Xpark- 05.2024-06-11.jpg', spot: '桃園 Xpark 水族館', author: '阿道', license: 'CC BY-SA 4.0' },
+                photo: { file: 'Interior of Xpark- 05.2024-06-11.jpg', hash: '94', spot: '桃園 Xpark 水族館', author: '阿道', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 96,
                 flight: {
