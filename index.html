@@ -63,13 +63,18 @@
             <div class="text-xs font-medium text-sky-100 uppercase tracking-wider">Open-Meteo 即時預報</div>
             <h2 class="text-lg sm:text-xl font-black mt-0.5">本週末天氣雷達</h2>
           </div>
-          <select id="weatherCitySelect" onchange="fetchWeather()" class="bg-white/95 text-slate-800 text-sm font-bold px-3.5 py-2 rounded-xl outline-none shadow-sm">
-            <option value="taoyuan">桃園市（龜山／桃園區）</option>
-            <option value="newtaipei">新北市（林口／板橋／新莊）</option>
-            <option value="taipei">台北市</option>
-            <option value="taichung">台中市</option>
-            <option value="kaohsiung">高雄市</option>
-          </select>
+          <div class="flex items-center gap-2">
+            <select id="weatherCitySelect" onchange="fetchWeather()" class="bg-white/95 text-slate-800 text-sm font-bold px-3.5 py-2 rounded-xl outline-none shadow-sm">
+              <option value="taoyuan">桃園市（龜山／桃園區）</option>
+              <option value="newtaipei">新北市（林口／板橋／新莊）</option>
+              <option value="taipei">台北市</option>
+              <option value="taichung">台中市</option>
+              <option value="kaohsiung">高雄市</option>
+            </select>
+            <button onclick="fetchWeather(true)" title="強制重新整理天氣" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+              ↻ 更新
+            </button>
+          </div>
         </div>
 
         <div id="weatherCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -230,4 +235,131 @@
 
   <!-- Modal: 新增景點 -->
   <div id="addEventModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50 p-4">
-    <div class="bg-
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-slate-800">＋ 新增親子景點 / 放電好去處</h2>
+        <button onclick="closeAddEventModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form id="addEventForm" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">景點名稱 *</label>
+          <input required id="evNewTitle" type="text" placeholder="例如：長庚養生文化村步道" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-sky-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">縣市</label>
+            <select id="evNewCity" class="w-full px-3 py-2 border rounded-xl bg-white">
+              <option value="桃園市">桃園市</option>
+              <option value="新北市">新北市</option>
+              <option value="台北市">台北市</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">行政區</label>
+            <input id="evNewArea" type="text" placeholder="例如：龜山區" class="w-full px-3 py-2 border rounded-xl outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">室內/戶外</label>
+            <select id="evNewIndoor" class="w-full px-2 py-2 border rounded-xl bg-white text-xs">
+              <option value="true">🏠 室內</option>
+              <option value="false">☀️ 戶外</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">門票</label>
+            <select id="evNewPrice" class="w-full px-2 py-2 border rounded-xl bg-white text-xs">
+              <option value="免費">🆓 免費</option>
+              <option value="付費">🎫 付費</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">適合年齡</label>
+            <input id="evNewAge" type="text" value="1-6歲" class="w-full px-2 py-2 border rounded-xl outline-none text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <input type="checkbox" id="evNewThreads" /> 標記為 Threads 熱門討論景點
+          </label>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">特色與推車/停車備註</label>
+          <input id="evNewDesc" type="text" placeholder="例如：有草地跟沙坑，推車好推、好停車" class="w-full px-3 py-2 border rounded-xl outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddEventModal()" class="px-4 py-2 rounded-xl border text-slate-600">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold">儲存景點</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: 新增 / 回報餐廳 -->
+  <div id="addRestModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black text-slate-800">回報 / 新增親子友善餐廳</h2>
+        <button onclick="closeAddRestModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form id="addRestForm" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">餐廳名稱 *</label>
+          <input required id="newName" type="text" placeholder="例如：我家牛排 林口A9店" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-amber-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">縣市</label>
+            <select id="newCity" class="w-full px-3 py-2 border rounded-xl bg-white">
+              <option value="桃園市">桃園市</option>
+              <option value="新北市">新北市</option>
+              <option value="台北市">台北市</option>
+              <option value="連鎖">連鎖</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">區域 / 類型</label>
+            <input id="newArea" type="text" placeholder="例如：龜山區・火鍋" class="w-full px-3 py-2 border rounded-xl outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">兒童餐椅狀況</label>
+          <select id="newChair" class="w-full px-3 py-2 border rounded-xl bg-white">
+            <option value="belt">有兒童餐椅（含安全帶／提籃）</option>
+            <option value="yes">有提供一般兒童餐椅</option>
+            <option value="no">無兒童餐椅</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+          <label class="flex items-center gap-1.5"><input type="checkbox" id="newTableware" checked /> 兒童餐具/食物剪</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" id="newDiaper" /> 尿布台/哺乳室</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" id="newStroller" checked /> 推車友善</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" id="newPlay" /> 有遊戲區</label>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">備註</label>
+          <input id="newNote" type="text" placeholder="例如：提供蒸蛋、門口有坡道" class="w-full px-3 py-2 border rounded-xl outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddRestModal()" class="px-4 py-2 rounded-xl border text-slate-600">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold">儲存加入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CITY_COORDS = {
+      taoyuan: { name: "桃園市", lat: 25.0478, lon: 121.3755 },
+      newtaipei: { name: "新北市", lat: 25.0772, lon: 121.3609 },
+      taipei: { name: "台北市", lat: 25.0330, lon: 121.5654 },
+      taichung: { name: "台中市", lat: 24.1477, lon: 120.6736 },
+      kaohsiung: { name: "高雄市", lat: 22.6273, lon: 120.3014 }
+    };
+
+    const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000;
+
+    const DEFAULT_EVENTS = [
+      { id: "ev-ty3", title: "桃園市立圖書館新總館（兒童區）", city: "桃園市", area: "桃園區", indoor: true, price: "免費", age: "0-6歲", hotThreads: true, threadsTag: "Threads熱議：免費最強雨天吹冷氣聖地", desc: "超大室內冷氣空間、繪本豐富、哺乳室與尿布台齊全，爸媽大推雨天首選。" },
+      { id: "ev-ty6", title: "Xpark 都會型水生公園", city: "
