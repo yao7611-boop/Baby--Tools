@@ -1,0 +1,46 @@
+name: Update Airport MRT Timetable
+
+on:
+  schedule:
+    # 台灣時間每天 03:17 = UTC 19:17
+    - cron: "17 19 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mrt/scrape_mrt.py"
+      - ".github/workflows/update-mrt.yml"
+
+permissions:
+  contents: write
+
+concurrency: update-mrt
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Run scraper
+        run: python mrt/scrape_mrt.py
+
+      - name: Commit and push updated data
+        if: always() # 某天失敗時，仍存下成功的日期
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f mrt/timetable.json ] && git add mrt/timetable.json
+          git diff --cached --quiet || { git commit -m "chore: update airport MRT timetable"; git pull --rebase; git push; }

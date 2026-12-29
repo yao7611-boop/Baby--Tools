@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>機捷下一班</title>
+  <meta name="description" content="離你最近的機捷站，下一班車還有幾分鐘" />
+  <meta name="theme-color" content="#6A2C9C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="機捷下一班" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" href="icon-192.png" />
+  <style>
+    :root { --ground: #6a2c9c; --ink: #fff; --soft: #ffffffcc; --fast: #ffd84d; --well: #ffffff1f; }
+    @media (prefers-color-scheme: dark) { :root { --ground: #2e1548; } }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100dvh; background: var(--ground); color: var(--ink); line-height: 1.4;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      padding: calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); }
+    main { max-width: 560px; margin: 0 auto; }
+    .bar { display: flex; gap: 8px; }
+    select, button { font: inherit; font-weight: 600; color: var(--ink); background: var(--well); border: 0; border-radius: 22px; height: 44px; }
+    select { flex: 1; min-width: 0; padding: 0 16px; font-size: 16px; }
+    option { color: #1a1a1a; background: #fff; }
+    button { padding: 0 16px; cursor: pointer; font-size: 15px; white-space: nowrap; }
+    button[aria-pressed="true"] { background: #fff; color: #5a2388; }
+    :focus-visible { outline: 3px solid var(--fast); outline-offset: 2px; }
+    h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; margin: 24px 0 0; }
+    h1 span { background: #fff; color: #5a2388; border-radius: 20px; padding: 3px 12px; font-size: 17px; }
+    #note { color: var(--soft); font-size: 14px; min-height: 20px; margin-top: 6px; }
+    #ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 24px; margin-top: 20px; }
+    h2 { font-size: 16px; font-weight: 400; color: var(--soft); }
+    .left { font-size: 46px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .left small { font-size: 17px; font-weight: 600; margin: 0 3px; }
+    .left.word { font-size: 28px; line-height: 53px; }
+    .now { font-weight: 600; font-size: 15px; }
+    ul { list-style: none; padding: 0; margin-top: 18px; }
+    li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 15px; }
+    time { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .kind { color: var(--soft); font-size: 14px; }
+    .fast { color: var(--fast); }
+    .ends { margin-top: 14px; font-size: 13px; color: var(--soft); }
+    footer { margin-top: 28px; font-size: 13px; color: var(--soft); }
+    a { color: inherit; }
+    @media (max-width: 350px) { .left { font-size: 38px; } #ways { gap: 14px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <select id="station" aria-label="選擇車站"></select>
+    <button id="near" type="button">最近車站</button>
+  </div>
+  <h1><span id="code"></span><b id="name"></b></h1>
+  <p id="note" role="status"></p>
+  <div id="ways"></div>
+  <footer>依時刻表倒數，不含誤點，請預留時間。資料：<a id="source" target="_blank" rel="noopener">桃園捷運各站時刻表</a></footer>
+</main>
+<script>
+const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const STATIONS = [
+  ["A1", "台北車站", 25.0488, 121.5137], ["A2", "三重", 25.0553, 121.4831], ["A3", "新北產業園區", 25.0617, 121.4589], ["A4", "新莊副都心", 25.0592, 121.4456],
+  ["A5", "泰山", 25.0532, 121.4403], ["A6", "泰山貴和", 25.0332, 121.4226], ["A7", "體育大學", 25.0412, 121.3854], ["A8", "長庚醫院", 25.0605, 121.3707],
+  ["A9", "林口", 25.0662, 121.3616], ["A10", "山鼻", 25.0808, 121.2848], ["A11", "坑口", 25.0865, 121.2664], ["A12", "機場第一航廈", 25.0811, 121.2370],
+  ["A13", "機場第二航廈", 25.0768, 121.2316], ["A14a", "機場旅館", 25.0700, 121.2216], ["A15", "大園", 25.0560, 121.2105], ["A16", "橫山", 25.0367, 121.2156],
+  ["A17", "領航", 25.0242, 121.2210], ["A18", "高鐵桃園站", 25.0137, 121.2141], ["A19", "桃園體育園區", 25.0020, 121.2035], ["A20", "興南", 24.9802, 121.2163],
+  ["A21", "環北", 24.9672, 121.2211], ["A22", "老街溪", 24.9584, 121.2195],
+];
+const WAYS = { n: "往台北車站", s: "往老街溪" };
+const KINDS = { n: ["普通車", "直達車", "直達車", "跳站車", "只到機場"], s: ["普通車", "直達到機場", "直達到環北", "跳站車", "只到機場"] };
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+let data = null, code = store.get("mrt-station"), auto = store.get("mrt-auto") !== "0", message = "", loadedAt = 0;
+if (!STATIONS.some(s => s[0] === code)) code = "A1";
+
+// 營運日從台灣時間凌晨 3 點起算，午夜後的末班車仍屬前一天
+const dayNumber = now => Math.floor((now + 5 * HOUR) / DAY);
+const dateOf = n => new Date(n * DAY).toISOString().slice(0, 10);
+const isWeekend = n => [0, 6].includes(new Date(n * DAY).getUTCDay());
+const hm = ms => new Date(ms + 8 * HOUR).toISOString().slice(11, 16);
+
+function tableFor(n) { // 沒有當天班表時，用最近一個同類型（平日或週末）的日子，並註明
+  const key = data.days[dateOf(n)];
+  if (key) return { table: data.tables[key], exact: true };
+  const like = Object.keys(data.days).sort().reverse().find(d => isWeekend(Date.parse(d) / DAY) === isWeekend(n));
+  return { table: like && data.tables[data.days[like]], exact: false };
+}
+function trains(n, way) {
+  const { table, exact } = tableFor(n), base = n * DAY - 8 * HOUR;
+  return { exact, list: (table?.[code]?.[way] ?? "").split(" ").filter(Boolean).map(x => { const [m, kind] = x.split(":").map(Number); return { at: base + m * MIN, kind }; }) };
+}
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const kind = (way, x) => el("span", "kind" + (x.kind === 1 || x.kind === 2 ? " fast" : ""), KINDS[way][x.kind]);
+
+let drawn = "";
+function draw() {
+  const now = Date.now(), n = dayNumber(now), station = STATIONS.find(s => s[0] === code);
+  const parts = data ? ["n", "s"].map(way => { const { list, exact } = trains(n, way); return { way, list, exact, next: list.filter(x => x.at > now) }; }).filter(p => p.list.length) : [];
+  // 只有換班、換站時才重畫；每秒只改倒數文字
+  const key = JSON.stringify([code, auto, message, n, !!data, parts.map(p => p.next.length)]);
+  if (key !== drawn) {
+    drawn = key;
+    $("station").value = code; $("code").textContent = code; $("name").textContent = station[1];
+    $("near").setAttribute("aria-pressed", auto);
+    $("source").href = "https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/timetable-" + code;
+    $("note").textContent = [message, parts.some(p => !p.exact) ? "今天的班表還沒更新，先用最近的同類型班表" : ""].filter(Boolean).join("；");
+    $("ways").replaceChildren(...parts.map(({ way, list, next }) => {
+      const box = el("section", "", el("h2", "", WAYS[way] + (next.length ? "還有" : "")));
+      if (next.length) {
+        const left = el("div", "left"); left.dataset.at = next[0].at;
+        const line = el("div", "now", el("time", "", hm(next[0].at)), " "); line.append(kind(way, next[0]));
+        box.append(left, line, el("ul", "", ...next.slice(1, 7).map(x => el("li", "", el("time", "", hm(x.at)), kind(way, x)))));
+      } else {
+        const first = trains(n + 1, way).list[0];
+        box.append(el("div", "left word", "收班了"), el("div", "now", first ? "下次首班 " + hm(first.at) : ""));
+      }
+      const last = list[list.length - 1];
+      box.append(el("p", "ends", `今天首班 ${hm(list[0].at)}，末班 ${hm(last.at)}${last.kind === 4 ? "（只到機場）" : ""}`));
+      return box;
+    }));
+  }
+  for (const left of document.querySelectorAll("[data-at]")) {
+    const s = Math.max(0, Math.ceil((left.dataset.at - now) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    left.replaceChildren(...(h ? [String(h), el("small", "", "時"), String(m), el("small", "", "分")] : m ? [String(m), el("small", "", "分"), el("small", "", String(s % 60).padStart(2, "0") + " 秒")] : [String(s), el("small", "", "秒")]));
+  }
+}
+async function load() {
+  try {
+    const r = await fetch("timetable.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json(); loadedAt = Date.now(); if (message.startsWith("班表")) message = "";
+  } catch { if (!data) message = "班表載入失敗，請檢查網路後重新打開"; }
+  draw();
+}
+function locate() {
+  if (!auto) return;
+  if (!navigator.geolocation) { auto = false; message = "這支手機無法定位，請自己選車站"; return draw(); }
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    if (!auto) return;
+    const far = s => Math.hypot(s[2] - coords.latitude, (s[3] - coords.longitude) * 0.906) * 111;
+    const best = STATIONS.reduce((a, b) => (far(b) < far(a) ? b : a));
+    code = best[0]; store.set("mrt-station", code);
+    message = far(best) >= 2 ? `離你最近的站，直線約 ${Math.round(far(best))} 公里` : "離你最近的站"; draw();
+  }, () => { message = "沒有取得位置，先顯示上次的車站"; draw(); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+}
+$("station").append(...STATIONS.map(s => new Option(s[0] + " " + s[1], s[0])));
+$("station").onchange = e => { code = e.target.value; auto = false; message = ""; store.set("mrt-station", code); store.set("mrt-auto", "0"); draw(); };
+$("near").onclick = () => { auto = true; message = "定位中…"; store.set("mrt-auto", "1"); draw(); locate(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { draw(); locate(); if (Date.now() - loadedAt > HOUR) load(); } });
+draw(); load(); locate(); setInterval(draw, 1000);
+</script>
+</body>
+</html>
