@@ -254,8 +254,12 @@
         <input id="evSearch" type="text" placeholder="搜尋景點、地區（如：龜山、林口、公園）" oninput="onSearch(event, renderEvents)" oncompositionend="onSearch({}, renderEvents)" />
         <select id="evCity" onchange="renderEvents()">
           <option value="all">全部地區</option>
-          <option value="桃園市">桃園市</option>
-          <option value="新北市">新北市</option>
+          <option value="桃園市">桃園市（全部）</option>
+          <option value="桃園市|龜山區">　龜山區</option>
+          <option value="桃園市|桃園區">　桃園區</option>
+          <option value="新北市">新北市（全部）</option>
+          <option value="新北市|林口區">　林口區</option>
+          <option value="新北市|新莊區">　新莊區</option>
           <option value="台北市">台北市</option>
         </select>
         <select id="evIndoor" onchange="renderEvents()">
@@ -275,17 +279,269 @@
     </div>
 
     <div class="count-bar">
-      <span>共 <strong id="evCount">18</strong> 個親子景點</span>
+      <span>共 <strong id="evCount">28</strong> 個親子景點</span><span>出發前先確認開放時間</span>
     </div>
     <div id="eventsGrid" class="grid"><article class="card ">
         <div>
           <div class="badges">
             <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">桃園市・龜山區</span>
+            
+            
+          </div>
+          <h3>台塑企業文物館</h3>
+          <p>在長庚大學內，有大卡車、汽車駕駛和海洋體感互動。可借嬰兒車，6 樓有哺乳室，B1 和 5 樓有尿布台。9:00–17:00，週一休。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://ganglaishare.com/fpg-museum-family-trip/" target="_blank" rel="noopener">📄 2026/08 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B0%E5%A1%91%E4%BC%81%E6%A5%AD%E6%96%87%E7%89%A9%E9%A4%A8%20%E6%A1%83%E5%9C%92%E5%B8%82%E9%BE%9C%E5%B1%B1%E5%8D%80%E6%96%87%E5%8C%96%E4%B8%80%E8%B7%AF259%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n1')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n1')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">年齡未標示 ・ 免費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n1')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">新北市・林口區</span>
+            
+            
+          </div>
+          <h3>林口李科永紀念圖書館</h3>
+          <p>兒童專屬圖書館，2 層樓用書牆坡道取代電梯，有戶外曬讀庭。開放時間請看官網。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://ganglaishare.com/linkou-kids-attractions/" target="_blank" rel="noopener">📄 2026/09 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%20%E6%9E%97%E5%8F%A3%E6%9D%8E%E7%A7%91%E6%B0%B8%E7%B4%80%E5%BF%B5%E5%9C%96%E6%9B%B8%E9%A4%A8" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n2')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n2')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">年齡未標示 ・ 免費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n2')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">新北市・林口區</span>
+            
+            
+          </div>
+          <h3>林口國家檔案館</h3>
+          <p>有「阿凱將小屋」兒童體驗室和咖啡廳，戶外園區很大。只開週二到週六 9:00–17:00，週日、週一、國定假日和連假都休館。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://ganglaishare.com/linkou-kids-attractions/" target="_blank" rel="noopener">📄 2026/09 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9E%97%E5%8F%A3%E5%9C%8B%E5%AE%B6%E6%AA%94%E6%A1%88%E9%A4%A8%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E6%AA%94%E6%A1%88%E9%A4%A8%E8%B7%AF1%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n3')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n3')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">年齡未標示 ・ 免費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n3')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">新北市・林口區</span>
+            
+            
+          </div>
+          <h3>Little Planet 林口三井二館</h3>
+          <p>在 2 樓，光影互動沙盒和投影球池，以 30 或 60 分鐘計費。設施偏適合 2 歲以上，未滿 2 歲先問現場。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://ganglaishare.com/linkou-little-planet/" target="_blank" rel="noopener">📄 2026/01 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=Little%20Planet%20%E6%9E%97%E5%8F%A3%E4%B8%89%E4%BA%95%E4%BA%8C%E9%A4%A8%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E6%9E%97%E5%8F%A3%E4%B8%89%E4%BA%95OUTLET%E4%BA%8C%E9%A4%A8" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n4')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n4')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">約2-10歲 ・ 付費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n4')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">新北市・新莊區</span>
+            
+            
+          </div>
+          <h3>享樂園 ENJOY in JOY（宏匯廣場）</h3>
+          <p>在 4、5 樓，有球池、沙池、旋轉木馬、家家酒，不限時。非會員兒童約 599–650 元、大人 150 元，要穿襪子。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://mstryit.com/enjoyinjoy/" target="_blank" rel="noopener">📄 2026/10 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BA%AB%E6%A8%82%E5%9C%92%20ENJOY%20in%20JOY%EF%BC%88%E5%AE%8F%E5%8C%AF%E5%BB%A3%E5%A0%B4%EF%BC%89%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%96%B0%E8%8E%8A%E5%8D%80%E6%96%B0%E5%8C%97%E5%A4%A7%E9%81%93%E5%9B%9B%E6%AE%B53%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n5')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n5')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">約2-8歲 ・ 付費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n5')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
             <span class="badge b-gray">桃園市・桃園區</span>
+            
+            
+          </div>
+          <h3>Stay 樂待親子 桃園水岸店</h3>
+          <p>在 3 樓，有球池、溜滑梯和陪玩姐姐。大人和滿 1 歲小孩都是 359 元／3 小時，要先預約、穿襪子。週三休，營業時間請電洽 03-326-8038。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://youyoutrip88.com/stay/" target="_blank" rel="noopener">📄 2026/08 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=Stay%20%E6%A8%82%E5%BE%85%E8%A6%AA%E5%AD%90%20%E6%A1%83%E5%9C%92%E6%B0%B4%E5%B2%B8%E5%BA%97%20%E6%A1%83%E5%9C%92%E5%B8%82%E6%A1%83%E5%9C%92%E5%8D%80%E7%B6%93%E5%9C%8B%E4%BA%8C%E8%B7%AF85%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n6')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n6')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">1歲以上 ・ 付費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n6')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">桃園市・桃園區</span>
+            
+            
+          </div>
+          <h3>桃園軌道願景館</h3>
+          <p>可以搭室內小火車、玩軌道積木（45 分鐘一場，名額有限，早點到）。週二到週日 10:00–16:30。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://vocus.cc/article/6a1465a9fd89780001a0e85f" target="_blank" rel="noopener">📄 2026/05 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A1%83%E5%9C%92%E8%BB%8C%E9%81%93%E9%A1%98%E6%99%AF%E9%A4%A8%20%E6%A1%83%E5%9C%92%E5%B8%82%E6%A1%83%E5%9C%92%E5%8D%80%E8%90%AC%E5%A3%BD%E8%B7%AF%E4%B8%89%E6%AE%B5245%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n7')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n7')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">學齡前可 ・ 免費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n7')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">桃園市・桃園區</span>
+            
+            
+          </div>
+          <h3>桃園市土地公文化館</h3>
+          <p>有兒童互動空間、布袋戲和戲服體驗，地下室可停車。週二到週日 9:00–17:00，週一休，國定假日先確認。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://playgrowtw.com/place/tao-yuan-shi-tu-di-gong-wen-hua-guan-taoyuan" target="_blank" rel="noopener">📄 2026/07 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A1%83%E5%9C%92%E5%B8%82%E5%9C%9F%E5%9C%B0%E5%85%AC%E6%96%87%E5%8C%96%E9%A4%A8%20%E6%A1%83%E5%9C%92%E5%B8%82%E6%A1%83%E5%9C%92%E5%8D%80%E4%B8%89%E6%B0%91%E8%B7%AF%E4%B8%80%E6%AE%B5100%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n8')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n8')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">約3-8歲 ・ 免費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n8')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">桃園市・中壢區</span>
+            
+            
+          </div>
+          <h3>巧虎夢想樂園</h3>
+          <p>和 Xpark 相鄰，有大球池和體驗城。假日兒童 650 元（含舞台 900 元），大人陪同 200 元。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://www.kkday.com/zh-tw/blog/177796/asia-taiwan-taoyuan-indoor-mustgo" target="_blank" rel="noopener">📄 2026/11 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B7%A7%E8%99%8E%E5%A4%A2%E6%83%B3%E6%A8%82%E5%9C%92%20%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E6%98%A5%E5%BE%B7%E8%B7%AF103%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n9')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n9')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">1-12歲 ・ 付費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n9')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">桃園市・中壢區</span>
+            
+            
+          </div>
+          <h3>桃園市兒童美術館</h3>
+          <p>18 歲以下免費，大人 100 元。有互動展和親子閱讀空間。9:30–17:00，週二休。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://sec.ventures/indoor-family-attractions-taiwan-2026/" target="_blank" rel="noopener">📄 2026/03 網路紀錄 →</a></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A1%83%E5%9C%92%E5%B8%82%E5%85%92%E7%AB%A5%E7%BE%8E%E8%A1%93%E9%A4%A8%20%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E9%AB%98%E9%90%B5%E5%8D%97%E8%B7%AF%E4%BA%8C%E6%AE%B590%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('ev-n10')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('ev-n10')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;">
+            <span style="font-size:0.75rem;color:var(--muted);">年齡未標示 ・ 付費</span>
+            <button class="btn-rose" onclick="toggleBucket('ev-n10')">🤍 加入</button>
+          </div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges">
+            <span class="badge b-sky">🏠 室內</span>
+            <span class="badge b-gray">桃園市・桃園區</span>
+            
             
           </div>
           <h3>桃園市立圖書館新總館（兒童區）</h3>
-          <p>超大室內冷氣空間、繪本豐富、哺乳室與尿布台齊全。</p>
+          <p>有親子閱讀區和玩具租借，樓下有書店和星巴克，地下可停車。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-gray" style="text-decoration:none;" href="https://bunnyann.tw/taoyuan-library2023/" target="_blank" rel="noopener">📄 網路紀錄，日期不明 →</a></div>
           
         </div>
         <div>
@@ -306,9 +562,11 @@
             <span class="badge b-sky">🏠 室內</span>
             <span class="badge b-gray">桃園市・中壢區</span>
             
+            
           </div>
           <h3>Xpark 都會型水生公園</h3>
-          <p>全室內無障礙坡道推車好推，1-2歲看企鵝水母超專注。</p>
+          <p>全室內水族館，看企鵝和水母。4 歲以下免門票，大人 600 元。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://tw.trip.com/blog/taoyuan-indoor-attractions/" target="_blank" rel="noopener">📄 2026/06 網路紀錄 →</a></div>
           
         </div>
         <div>
@@ -329,9 +587,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">新北市・三重區</span>
             
+            
           </div>
           <h3>新北大都會公園・熊猴森樂園</h3>
-          <p>全台最大堤坡滑梯樂園，另有幼幼專屬區。</p>
+          <p>長堤坡上的滑梯樂園，空間很大。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-gray" style="text-decoration:none;" href="https://travel.yam.com/place/2431" target="_blank" rel="noopener">📄 網路紀錄，日期不明 →</a></div>
           
         </div>
         <div>
@@ -352,9 +612,11 @@
             <span class="badge b-sky">🏠 室內</span>
             <span class="badge b-gray">台北市・士林區</span>
             
+            
           </div>
           <h3>國立臺灣科學教育館（科教館）</h3>
           <p>雨天與大熱天最強室內備案，常有親子互動展。</p>
+          <div class="badges" style="margin-top:6px;"><span class="badge b-gray">尚未查證</span></div>
           
         </div>
         <div>
@@ -375,9 +637,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">桃園市・桃園區</span>
             
+            
           </div>
           <h3>風禾公園・滾輪溜滑梯與大草皮</h3>
-          <p>超寬廣草坪可野餐，也有小小孩沙坑與滑梯。</p>
+          <p>有滾輪溜滑梯和大草皮的戶外公園，24 小時開放。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://vocus.cc/article/6b0bf829fd8978000199ba3a" target="_blank" rel="noopener">📄 2026/11 網路紀錄 →</a></div>
           
         </div>
         <div>
@@ -398,9 +662,11 @@
             <span class="badge b-sky">🏠 室內</span>
             <span class="badge b-gray">新北市・林口區</span>
             
+            
           </div>
           <h3>林口三井 OUTLET</h3>
-          <p>哺乳室設備極佳、餐廳多數有兒童椅，雨天首選。</p>
+          <p>有嬰兒車租借、兒童廁所和哺集乳室，雨天好逛。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-gray" style="text-decoration:none;" href="https://uptogo.com.tw/?p=1455482" target="_blank" rel="noopener">📄 網路紀錄，日期不明 →</a></div>
           
         </div>
         <div>
@@ -420,10 +686,12 @@
           <div class="badges">
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">桃園市・龜山區</span>
+            <span class="badge b-amber">🚧 改建工程</span>
             
           </div>
           <h3>大坪頂公園・共融式遊戲場</h3>
-          <p>有幼兒鞦韆、沙坑與平坦步道，推車好推。</p>
+          <p>市府公告改建，原訂 2027 年完工，去之前先確認有沒有封閉。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://udn.com/news/story/7314/9146914" target="_blank" rel="noopener">📄 2025/11 網路紀錄 →</a></div>
           
         </div>
         <div>
@@ -444,9 +712,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">桃園市・龜山區</span>
             
+            
           </div>
           <h3>龜山苗圃綠環境生態園區</h3>
-          <p>林蔭步道平坦，適合帶學步幼兒散步。</p>
+          <p>苗圃綠地，適合親近自然、看植物。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-gray" style="text-decoration:none;" href="https://n.yam.com/Article/20240210252589" target="_blank" rel="noopener">📄 2024/02 網路紀錄，較舊 →</a></div>
           
         </div>
         <div>
@@ -467,9 +737,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">桃園市・大園區</span>
             
+            
           </div>
           <h3>大園橫山書法藝術公園</h3>
           <p>環湖步道平坦推車友善，旁有藝術館室內休息。</p>
+          <div class="badges" style="margin-top:6px;"><span class="badge b-gray">尚未查證</span></div>
           
         </div>
         <div>
@@ -490,9 +762,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">桃園市・楊梅區</span>
             
+            
           </div>
           <h3>埔心牧場</h3>
-          <p>草地寬闊可看小動物、餵小羊。</p>
+          <p>草地寬闊，可以近距離餵梅花鹿、水豚和草泥馬。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://sec.ventures/%E6%A1%83%E5%9C%92%E8%A6%AA%E5%AD%90%E6%99%AF%E9%BB%9E/" target="_blank" rel="noopener">📄 2026/03 網路紀錄 →</a></div>
           
         </div>
         <div>
@@ -513,9 +787,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">新北市・林口區</span>
             
+            
           </div>
           <h3>林口扶輪公園・共融遊戲場</h3>
           <p>有幼兒盪鞦韆、沙坑與遮陽草地。</p>
+          <div class="badges" style="margin-top:6px;"><span class="badge b-gray">尚未查證</span></div>
           
         </div>
         <div>
@@ -536,9 +812,11 @@
             <span class="badge b-sky">🏠 室內</span>
             <span class="badge b-gray">新北市・鶯歌區</span>
             
+            
           </div>
           <h3>新北市立美術館・兒童探索區</h3>
-          <p>室內互動空間與戶外大草皮，電梯與親子廁所完善。</p>
+          <p>有展覽和不定期親子活動，10:00–18:00。平常要買票，票價與休館日請看官網。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://city.gvm.com.tw/article/133618" target="_blank" rel="noopener">📄 2026/10 網路紀錄 →</a></div>
           
         </div>
         <div>
@@ -549,7 +827,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-nt4')">🤍 加入</button>
           </div>
         </div>
@@ -559,9 +837,11 @@
             <span class="badge b-sky">🏠 室內</span>
             <span class="badge b-gray">新北市・板橋區</span>
             
+            
           </div>
           <h3>板橋 435 藝文特區</h3>
-          <p>台灣玩具博物館、大沙坑與草地。</p>
+          <p>園區免費，有大沙池和濕地故事館。台灣玩具博物館門票 50 元。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://supertaste.tvbs.com.tw/pack/333778" target="_blank" rel="noopener">📄 2025/11 網路紀錄 →</a></div>
           
         </div>
         <div>
@@ -582,9 +862,11 @@
             <span class="badge b-sky">🏠 室內</span>
             <span class="badge b-gray">新北市・八里區</span>
             
+            
           </div>
           <h3>十三行博物館</h3>
-          <p>新北市民免費，有兒童考古體驗室。</p>
+          <p>考古主題博物館，入館要門票，新北市民優惠請看官網。</p>
+          <div class="badges" style="margin-top:6px;"><a class="badge b-sky" style="text-decoration:none;" href="https://udn.com/news/story/7266/9442488" target="_blank" rel="noopener">📄 2026/04 網路紀錄 →</a></div>
           
         </div>
         <div>
@@ -605,9 +887,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">台北市・文山區</span>
             
+            
           </div>
           <h3>臺北市立動物園</h3>
           <p>看大象、企鵝與坐遊園車，設施成熟。</p>
+          <div class="badges" style="margin-top:6px;"><span class="badge b-gray">尚未查證</span></div>
           
         </div>
         <div>
@@ -628,9 +912,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">台北市・士林區</span>
             
+            
           </div>
           <h3>兒童新樂園</h3>
           <p>旋轉木馬、小火車，一樓有室內遊戲區。</p>
+          <div class="badges" style="margin-top:6px;"><span class="badge b-gray">尚未查證</span></div>
           
         </div>
         <div>
@@ -651,9 +937,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">台北市・中山區</span>
             
+            
           </div>
           <h3>花博公園・舞蝶共融遊戲場</h3>
           <p>圓山站旁交通方便，無障礙設施完善。</p>
+          <div class="badges" style="margin-top:6px;"><span class="badge b-gray">尚未查證</span></div>
           
         </div>
         <div>
@@ -674,9 +962,11 @@
             <span class="badge b-green">☀️ 戶外</span>
             <span class="badge b-gray">台北市・大安區</span>
             
+            
           </div>
           <h3>大安森林公園・兒童遊戲場</h3>
           <p>樹蔭多、幼幼專屬滑梯與沙坑。</p>
+          <div class="badges" style="margin-top:6px;"><span class="badge b-gray">尚未查證</span></div>
           
         </div>
         <div>
@@ -1434,21 +1724,32 @@
     kaohsiung: { name: "高雄市", lat: 22.6273, lon: 120.3014 }
   };
 
+  // src = 查證來源，on = 該篇日期；沒有 src 的尚未查證
   const DEFAULT_EVENTS = [
-    { id: "ev-ty3", title: "桃園市立圖書館新總館（兒童區）", city: "桃園市", area: "桃園區", indoor: true, price: "免費", age: "0-6歲", desc: "超大室內冷氣空間、繪本豐富、哺乳室與尿布台齊全。" },
-    { id: "ev-ty6", title: "Xpark 都會型水生公園", city: "桃園市", area: "中壢區", indoor: true, price: "付費", age: "0-6歲", desc: "全室內無障礙坡道推車好推，1-2歲看企鵝水母超專注。" },
-    { id: "ev-nt3", title: "新北大都會公園・熊猴森樂園", city: "新北市", area: "三重區", indoor: false, price: "免費", age: "1-6歲", desc: "全台最大堤坡滑梯樂園，另有幼幼專屬區。" },
+    {"id": "ev-n1", "title": "台塑企業文物館", "city": "桃園市", "area": "龜山區", "indoor": true, "price": "免費", "age": "年齡未標示", "desc": "在長庚大學內，有大卡車、汽車駕駛和海洋體感互動。可借嬰兒車，6 樓有哺乳室，B1 和 5 樓有尿布台。9:00–17:00，週一休。", "src": "https://ganglaishare.com/fpg-museum-family-trip/", "on": "2026-08", "addr": "桃園市龜山區文化一路259號"},
+    {"id": "ev-n2", "title": "林口李科永紀念圖書館", "city": "新北市", "area": "林口區", "indoor": true, "price": "免費", "age": "年齡未標示", "desc": "兒童專屬圖書館，2 層樓用書牆坡道取代電梯，有戶外曬讀庭。開放時間請看官網。", "src": "https://ganglaishare.com/linkou-kids-attractions/", "on": "2026-09"},
+    {"id": "ev-n3", "title": "林口國家檔案館", "city": "新北市", "area": "林口區", "indoor": true, "price": "免費", "age": "年齡未標示", "desc": "有「阿凱將小屋」兒童體驗室和咖啡廳，戶外園區很大。只開週二到週六 9:00–17:00，週日、週一、國定假日和連假都休館。", "src": "https://ganglaishare.com/linkou-kids-attractions/", "on": "2026-09", "addr": "新北市林口區檔案館路1號"},
+    {"id": "ev-n4", "title": "Little Planet 林口三井二館", "city": "新北市", "area": "林口區", "indoor": true, "price": "付費", "age": "約2-10歲", "desc": "在 2 樓，光影互動沙盒和投影球池，以 30 或 60 分鐘計費。設施偏適合 2 歲以上，未滿 2 歲先問現場。", "src": "https://ganglaishare.com/linkou-little-planet/", "on": "2026-01", "addr": "新北市林口區林口三井OUTLET二館"},
+    {"id": "ev-n5", "title": "享樂園 ENJOY in JOY（宏匯廣場）", "city": "新北市", "area": "新莊區", "indoor": true, "price": "付費", "age": "約2-8歲", "desc": "在 4、5 樓，有球池、沙池、旋轉木馬、家家酒，不限時。非會員兒童約 599–650 元、大人 150 元，要穿襪子。", "src": "https://mstryit.com/enjoyinjoy/", "on": "2026-10", "addr": "新北市新莊區新北大道四段3號"},
+    {"id": "ev-n6", "title": "Stay 樂待親子 桃園水岸店", "city": "桃園市", "area": "桃園區", "indoor": true, "price": "付費", "age": "1歲以上", "desc": "在 3 樓，有球池、溜滑梯和陪玩姐姐。大人和滿 1 歲小孩都是 359 元／3 小時，要先預約、穿襪子。週三休，營業時間請電洽 03-326-8038。", "src": "https://youyoutrip88.com/stay/", "on": "2026-08", "addr": "桃園市桃園區經國二路85號"},
+    {"id": "ev-n7", "title": "桃園軌道願景館", "city": "桃園市", "area": "桃園區", "indoor": true, "price": "免費", "age": "學齡前可", "desc": "可以搭室內小火車、玩軌道積木（45 分鐘一場，名額有限，早點到）。週二到週日 10:00–16:30。", "src": "https://vocus.cc/article/6a1465a9fd89780001a0e85f", "on": "2026-05", "addr": "桃園市桃園區萬壽路三段245號"},
+    {"id": "ev-n8", "title": "桃園市土地公文化館", "city": "桃園市", "area": "桃園區", "indoor": true, "price": "免費", "age": "約3-8歲", "desc": "有兒童互動空間、布袋戲和戲服體驗，地下室可停車。週二到週日 9:00–17:00，週一休，國定假日先確認。", "src": "https://playgrowtw.com/place/tao-yuan-shi-tu-di-gong-wen-hua-guan-taoyuan", "on": "2026-07", "addr": "桃園市桃園區三民路一段100號"},
+    {"id": "ev-n9", "title": "巧虎夢想樂園", "city": "桃園市", "area": "中壢區", "indoor": true, "price": "付費", "age": "1-12歲", "desc": "和 Xpark 相鄰，有大球池和體驗城。假日兒童 650 元（含舞台 900 元），大人陪同 200 元。", "src": "https://www.kkday.com/zh-tw/blog/177796/asia-taiwan-taoyuan-indoor-mustgo", "on": "2026-11", "addr": "桃園市中壢區春德路103號"},
+    {"id": "ev-n10", "title": "桃園市兒童美術館", "city": "桃園市", "area": "中壢區", "indoor": true, "price": "付費", "age": "年齡未標示", "desc": "18 歲以下免費，大人 100 元。有互動展和親子閱讀空間。9:30–17:00，週二休。", "src": "https://sec.ventures/indoor-family-attractions-taiwan-2026/", "on": "2026-03", "addr": "桃園市中壢區高鐵南路二段90號"},
+    { id: "ev-ty3", title: "桃園市立圖書館新總館（兒童區）", city: "桃園市", area: "桃園區", indoor: true, price: "免費", age: "0-6歲", desc: "有親子閱讀區和玩具租借，樓下有書店和星巴克，地下可停車。", src: "https://bunnyann.tw/taoyuan-library2023/", on: "" },
+    { id: "ev-ty6", title: "Xpark 都會型水生公園", city: "桃園市", area: "中壢區", indoor: true, price: "付費", age: "0-6歲", desc: "全室內水族館，看企鵝和水母。4 歲以下免門票，大人 600 元。", src: "https://tw.trip.com/blog/taoyuan-indoor-attractions/", on: "2026-06" },
+    { id: "ev-nt3", title: "新北大都會公園・熊猴森樂園", city: "新北市", area: "三重區", indoor: false, price: "免費", age: "1-6歲", desc: "長堤坡上的滑梯樂園，空間很大。", src: "https://travel.yam.com/place/2431", on: "" },
     { id: "ev-tp2", title: "國立臺灣科學教育館（科教館）", city: "台北市", area: "士林區", indoor: true, price: "付費", age: "1-6歲", desc: "雨天與大熱天最強室內備案，常有親子互動展。" },
-    { id: "ev-ty4", title: "風禾公園・滾輪溜滑梯與大草皮", city: "桃園市", area: "桃園區", indoor: false, price: "免費", age: "1-6歲", desc: "超寬廣草坪可野餐，也有小小孩沙坑與滑梯。" },
-    { id: "ev-nt2", title: "林口三井 OUTLET", city: "新北市", area: "林口區", indoor: true, price: "免費", age: "0-6歲", desc: "哺乳室設備極佳、餐廳多數有兒童椅，雨天首選。" },
-    { id: "ev-ty1", title: "大坪頂公園・共融式遊戲場", city: "桃園市", area: "龜山區", indoor: false, price: "免費", age: "1-6歲", desc: "有幼兒鞦韆、沙坑與平坦步道，推車好推。" },
-    { id: "ev-ty2", title: "龜山苗圃綠環境生態園區", city: "桃園市", area: "龜山區", indoor: false, price: "免費", age: "1-6歲", desc: "林蔭步道平坦，適合帶學步幼兒散步。" },
+    { id: "ev-ty4", title: "風禾公園・滾輪溜滑梯與大草皮", city: "桃園市", area: "桃園區", indoor: false, price: "免費", age: "1-6歲", desc: "有滾輪溜滑梯和大草皮的戶外公園，24 小時開放。", src: "https://vocus.cc/article/6b0bf829fd8978000199ba3a", on: "2026-11" },
+    { id: "ev-nt2", title: "林口三井 OUTLET", city: "新北市", area: "林口區", indoor: true, price: "免費", age: "0-6歲", desc: "有嬰兒車租借、兒童廁所和哺集乳室，雨天好逛。", src: "https://uptogo.com.tw/?p=1455482", on: "" },
+    { id: "ev-ty1", title: "大坪頂公園・共融式遊戲場", city: "桃園市", area: "龜山區", indoor: false, price: "免費", age: "1-6歲", desc: "市府公告改建，原訂 2027 年完工，去之前先確認有沒有封閉。", src: "https://udn.com/news/story/7314/9146914", on: "2025-11", warn: "改建工程" },
+    { id: "ev-ty2", title: "龜山苗圃綠環境生態園區", city: "桃園市", area: "龜山區", indoor: false, price: "免費", age: "1-6歲", desc: "苗圃綠地，適合親近自然、看植物。", src: "https://n.yam.com/Article/20240210252589", on: "2024-02" },
     { id: "ev-ty5", title: "大園橫山書法藝術公園", city: "桃園市", area: "大園區", indoor: false, price: "免費", age: "1-6歲", desc: "環湖步道平坦推車友善，旁有藝術館室內休息。" },
-    { id: "ev-ty7", title: "埔心牧場", city: "桃園市", area: "楊梅區", indoor: false, price: "付費", age: "1-6歲", desc: "草地寬闊可看小動物、餵小羊。" },
+    { id: "ev-ty7", title: "埔心牧場", city: "桃園市", area: "楊梅區", indoor: false, price: "付費", age: "1-6歲", desc: "草地寬闊，可以近距離餵梅花鹿、水豚和草泥馬。", src: "https://sec.ventures/%E6%A1%83%E5%9C%92%E8%A6%AA%E5%AD%90%E6%99%AF%E9%BB%9E/", on: "2026-03" },
     { id: "ev-nt1", title: "林口扶輪公園・共融遊戲場", city: "新北市", area: "林口區", indoor: false, price: "免費", age: "1-6歲", desc: "有幼兒盪鞦韆、沙坑與遮陽草地。" },
-    { id: "ev-nt4", title: "新北市立美術館・兒童探索區", city: "新北市", area: "鶯歌區", indoor: true, price: "免費", age: "1-6歲", desc: "室內互動空間與戶外大草皮，電梯與親子廁所完善。" },
-    { id: "ev-nt5", title: "板橋 435 藝文特區", city: "新北市", area: "板橋區", indoor: true, price: "免費", age: "1-6歲", desc: "台灣玩具博物館、大沙坑與草地。" },
-    { id: "ev-nt6", title: "十三行博物館", city: "新北市", area: "八里區", indoor: true, price: "付費", age: "1-6歲", desc: "新北市民免費，有兒童考古體驗室。" },
+    { id: "ev-nt4", title: "新北市立美術館・兒童探索區", city: "新北市", area: "鶯歌區", indoor: true, price: "付費", age: "1-6歲", desc: "有展覽和不定期親子活動，10:00–18:00。平常要買票，票價與休館日請看官網。", src: "https://city.gvm.com.tw/article/133618", on: "2026-10" },
+    { id: "ev-nt5", title: "板橋 435 藝文特區", city: "新北市", area: "板橋區", indoor: true, price: "免費", age: "1-6歲", desc: "園區免費，有大沙池和濕地故事館。台灣玩具博物館門票 50 元。", src: "https://supertaste.tvbs.com.tw/pack/333778", on: "2025-11" },
+    { id: "ev-nt6", title: "十三行博物館", city: "新北市", area: "八里區", indoor: true, price: "付費", age: "1-6歲", desc: "考古主題博物館，入館要門票，新北市民優惠請看官網。", src: "https://udn.com/news/story/7266/9442488", on: "2026-04" },
     { id: "ev-tp1", title: "臺北市立動物園", city: "台北市", area: "文山區", indoor: false, price: "付費", age: "1-6歲", desc: "看大象、企鵝與坐遊園車，設施成熟。" },
     { id: "ev-tp3", title: "兒童新樂園", city: "台北市", area: "士林區", indoor: false, price: "付費", age: "2-6歲", desc: "旋轉木馬、小火車，一樓有室內遊戲區。" },
     { id: "ev-tp4", title: "花博公園・舞蝶共融遊戲場", city: "台北市", area: "中山區", indoor: false, price: "免費", age: "1-6歲", desc: "圓山站旁交通方便，無障礙設施完善。" },
@@ -1947,12 +2248,13 @@
 
   function renderEvents() {
     const q = $("evSearch").value.trim().toLowerCase();
-    const c = $("evCity").value, ind = $("evIndoor").value, pr = $("evPrice").value;
+    const [c, area] = $("evCity").value.split("|"), ind = $("evIndoor").value, pr = $("evPrice").value;
     const visOnly = $("evVisitedOnly").checked, unvisOnly = $("evUnvisitedOnly").checked;
     const list = allEvents().filter(e => {
       const rec = recOf(e.id);
       if (q && !(e.title + e.city + e.area + e.desc + rec.note).toLowerCase().includes(q)) return false;
       if (c !== "all" && e.city !== c) return false;
+      if (area && e.area !== area) return false;
       if (ind === "indoor" && !e.indoor) return false;
       if (ind === "outdoor" && e.indoor) return false;
       if (pr === "free" && e.price !== "免費") return false;
@@ -1968,14 +2270,16 @@
           <div class="badges">
             <span class="badge ${e.indoor ? "b-sky" : "b-green"}">${e.indoor ? "🏠 室內" : "☀️ 戶外"}</span>
             <span class="badge b-gray">${esc(e.city)}・${esc(e.area)}</span>
+            ${e.warn ? `<span class="badge b-amber">🚧 ${esc(e.warn)}</span>` : ""}
             ${visitedBadge(rec)}
           </div>
           <h3>${esc(e.title)}</h3>
           <p>${esc(e.desc)}</p>
+          <div class="badges" style="margin-top:6px;">${proof(e)}</div>
           ${noteBox(rec)}
         </div>
         <div>
-          ${actions(e.id, e.city + (e.area === "私房景點" ? "" : e.area) + " " + e.title.split("・")[0])}
+          ${actions(e.id, e.addr ? e.title + " " + e.addr : e.city + (e.area === "私房景點" ? "" : e.area) + " " + e.title.split("・")[0])}
           <div class="card-foot" style="margin-top:8px;">
             <span style="font-size:0.75rem;color:var(--muted);">${esc(e.age || "1-6歲")} ・ ${esc(e.price)}</span>
             ${saveBtn(e.id)}
