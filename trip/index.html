@@ -345,7 +345,7 @@
                 <!-- 住宿選擇 -->
                 <div>
                     <h4 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-hotel text-sunset-500"></i>可以選的飯店
+                        <i class="fa-solid fa-hotel text-sunset-500"></i>高評分飯店（8.5 分以上）
                     </h4>
                     <div id="modalHotels" class="space-y-2"></div>
                     <p id="modalHotelNote" class="text-[11px] text-slate-500 mt-2"></p>
@@ -405,8 +405,11 @@
                     note: '早去午回不紅眼，最適合寶寶作息'
                 },
                 hotel: {
-                    name: '沖繩逸之彩飯店 / 沖繩海灘塔飯店 The Beach Tower Okinawa',
-                    area: '那霸新都心 / 美國村',
+                    options: [
+                        { name: '沖繩逸之彩溫泉度假飯店', score: 4.4, source: '樂天旅遊', scale: 5 },
+                        { name: 'JR九州飯店 Blossom 那霸', score: 8.7, source: 'HotelPlanner' }
+                    ],
+                    area: '那霸國際通周邊',
                     pricePerNight: 4800,
                     highlights: ['附嬰兒床/澡盆', '奶瓶消毒鍋', '近單軌電梯', '大空間可攤推車']
                 },
@@ -443,7 +446,9 @@
                     note: '松山飛羽田最省時，機場進市區僅30分'
                 },
                 hotel: {
-                    name: '東京錦絲町樂天都市飯店',
+                    options: [
+                        { name: '東京錦糸町樂天城市飯店', score: 8.7, source: 'KAYAK' }
+                    ],
                     area: '錦絲町（JR/半藏門線直通）',
                     pricePerNight: 5600,
                     highlights: ['可預約嬰兒床', '對面就是阿卡將本鋪', '地鐵電梯完善', '超商就在樓下']
@@ -481,7 +486,9 @@
                     note: '早去午回節奏輕鬆，寶寶午睡剛好在飛機上'
                 },
                 hotel: {
-                    name: '大阪難波東方飯店 / 美滿如家 MIMARU',
+                    options: [
+                        { name: 'MIMARU 大阪 難波 STATION', score: 9.6, source: 'Hotels.com' }
+                    ],
                     area: '難波 / 心齋橋',
                     pricePerNight: 5200,
                     highlights: ['公寓式房型附小廚房', '嬰兒床與澡盆', '洗烘衣機', '推車直達南海電鐵']
@@ -519,7 +526,10 @@
                     note: '飛行時間短，機場搭計程車進博多僅台幣350元'
                 },
                 hotel: {
-                    name: '博多都飯店 / 福岡三井花園飯店',
+                    options: [
+                        { name: '博多都飯店', score: 9.6, source: 'Expedia 集團' },
+                        { name: '福岡祇園三井花園飯店', score: 9.1, source: 'Trip.com' }
+                    ],
                     area: '博多車站直通',
                     pricePerNight: 4600,
                     highlights: ['直通地鐵與車站', '頂樓溫泉浴池', '嬰兒備品齊全', '免拉車']
@@ -557,7 +567,10 @@
                     note: '機票價格極具優勢，輕鬆省下大筆預算'
                 },
                 hotel: {
-                    name: '海雲台新羅舒泰飯店 / L7 Haeundae',
+                    options: [
+                        { name: '新羅舒泰 釜山海雲台', score: 9.0, source: 'Trip.com' },
+                        { name: 'L7 海雲台', score: 9.3, source: 'Trip.com' }
+                    ],
                     area: '海雲台沙灘旁',
                     pricePerNight: 3900,
                     highlights: ['步行2分到沙灘', '無障礙推車坡道', '可借嬰兒床', '高樓層海景']
@@ -595,7 +608,10 @@
                     note: '松山直飛金浦機場，進市區更快速'
                 },
                 hotel: {
-                    name: '首爾明洞 L7 飯店 / 弘大美居大使',
+                    options: [
+                        { name: 'L7 明洞', score: 9.0, source: 'Hotels.com' },
+                        { name: 'L7 弘大', score: 8.8, source: 'Hotels.com' }
+                    ],
                     area: '明洞 / 弘大',
                     pricePerNight: 4300,
                     highlights: ['機場巴士直達門口', '提供嬰兒床', '附近多藥局超商', '購物超近']
@@ -633,7 +649,9 @@
                     note: '免簽證隨時出發，午去晚回不趕車'
                 },
                 hotel: {
-                    name: 'Grande Centre Point Terminal 21 曼谷',
+                    options: [
+                        { name: 'Grande Centre Point Terminal 21', score: 9.1, source: 'KAYAK' }
+                    ],
                     area: 'Terminal 21 / 暹羅區',
                     pricePerNight: 3600,
                     highlights: ['五星級大空間', '親子戲水池', '嬰兒床澡盆免費', '直通冷氣百貨']
@@ -671,7 +689,9 @@
                     note: '直飛新千歲機場，機場內就能逛整天'
                 },
                 hotel: {
-                    name: '札幌十字飯店 / JR塔日航飯店',
+                    options: [
+                        { name: '札幌 Cross 飯店', score: 8.7, source: 'KAYAK' }
+                    ],
                     area: '札幌車站 / 大通公園',
                     pricePerNight: 5800,
                     highlights: ['地下街連通不怕雪雨', '附嬰兒床/床圍', '高樓景觀', '大浴場']
@@ -709,7 +729,10 @@
                     note: '飛行不到3小時即可抵達度假勝地'
                 },
                 hotel: {
-                    name: '宿霧麥丹島香格里拉 / Plantation Bay Resort and Spa',
+                    options: [
+                        { name: '宿霧麥丹島香格里拉', score: 9.1, source: 'Trip.com' },
+                        { name: 'Plantation Bay Resort and Spa', score: 9.2, source: 'Hotels.com' }
+                    ],
                     area: '馬克坦島海濱',
                     pricePerNight: 5400,
                     highlights: ['私人平緩沙灘', '兒童戲水池', '嬰兒床免費預約', '全包式放空']
@@ -749,7 +772,11 @@
                     note: '國內交通 1 歲嬰兒免費'
                 },
                 hotel: {
-                    name: '礁溪長榮鳳凰 / 寒沐酒店 / 蘭城晶英',
+                    options: [
+                        { name: '礁溪寒沐酒店', score: 9.0, source: 'Agoda' },
+                        { name: '蘭城晶英酒店', score: 9.0, source: 'Agoda' },
+                        { name: '礁溪山形閣', score: 9.3, source: 'Agoda' }
+                    ],
                     area: '宜蘭礁溪鄉',
                     pricePerNight: 7200,
                     highlights: ['房內獨立溫泉池', '寶寶消毒鍋/澡盆/嬰兒床', '超大室內遊戲室', '親子戲水池']
@@ -773,9 +800,9 @@
                     transport: 210, transportLabel: '國道客運（台北－礁溪來回）',
                     area: '礁溪火車站、湯圍溝周邊',
                     hotels: [
-                        { name: '58度溫泉湯苑會館', price: 1542, note: '近礁溪火車站，房內有溫泉浴池' },
-                        { name: '福岡1號溫泉飯店', price: 2052, note: '離湯圍溝公園約 100 公尺' },
-                        { name: '悠宅SPA養生會館', price: 2344, note: '礁溪市區' }
+                        { name: '亞諾溫泉行旅', price: 1731, score: 8.5, source: 'KAYAK', note: '礁溪市區', approx: true },
+                        { name: 'NO.9溫泉旅店', price: 3057, score: 8.7, source: 'KAYAK', note: '近礁溪寒沐酒店' },
+                        { name: '綠動湯泉原宿', price: 2983, score: 8.8, source: 'KAYAK', note: '礁溪市區' }
                     ],
                     firstDay: '客運到礁溪 → 逛礁溪街上吃小吃 → 入住休息',
                     lastDay: '礁溪溫泉公園草地放風 → 吃蔥油餅當午餐 → 搭客運返家'
@@ -799,7 +826,10 @@
                     note: '1歲寶寶不佔位免費搭乘高鐵'
                 },
                 hotel: {
-                    name: '台南和逸飯店 西門館 / 晶英酒店',
+                    options: [
+                        { name: '和逸飯店 台南西門館', score: 8.8, source: 'Agoda' },
+                        { name: '台南晶英酒店', score: 9.2, source: 'Agoda' }
+                    ],
                     area: '中西區',
                     pricePerNight: 5200,
                     highlights: ['卡通主題房', '500坪戶外遊戲區', '嬰兒床/床圍/澡盆', '步行至新光三越']
@@ -823,9 +853,9 @@
                     transport: 1000, transportLabel: '國道客運（台北－台南來回）',
                     area: '台南火車站、中西區',
                     hotels: [
-                        { name: '路徒行旅 台南成大館', price: 1638, note: '台南火車站周邊' },
-                        { name: '富驛時尚酒店台南民生路館', price: 1242, note: '中西區民生路' },
-                        { name: '台南府城商旅', price: 1781, note: '台南市區' }
+                        { name: '台南長悅旅棧', price: 1200, score: 8.8, source: 'Agoda', note: '火車站周邊，6 歲以下不佔床免費', approx: true },
+                        { name: '天下南隅', price: 1700, score: 9.3, source: 'Agoda', note: '火車站周邊，3 歲以下不佔床免費', approx: true },
+                        { name: '台南大飯店', price: 1852, score: 8.6, source: 'KAYAK', note: '台南火車站前', approx: true }
                     ],
                     firstDay: '抵達台南 → 臺南公園推車散步 → 國華街早點吃晚餐',
                     lastDay: '林百貨與孔廟周邊散步 → 吃碗牛肉湯 → 搭客運返家'
@@ -849,7 +879,11 @@
                     note: '1歲寶寶不佔位免費'
                 },
                 hotel: {
-                    name: '台中勤美洲際酒店 / 台中林酒店 / 台中金典酒店',
+                    options: [
+                        { name: '台中林酒店', score: 8.8, source: 'Agoda' },
+                        { name: '台中鳳凰酒店', score: 8.9, source: 'Agoda' },
+                        { name: '台中勤美洲際酒店', score: 9.0, source: 'Agoda' }
+                    ],
                     area: '勤美草悟道 / 七期',
                     pricePerNight: 4600,
                     highlights: ['附設星際樂園遊戲室', '嬰兒備品齊全', '鄰近綠園道', '推車平緩']
@@ -873,9 +907,9 @@
                     transport: 600, transportLabel: '國道客運（台北－台中來回）',
                     area: '台中火車站周邊',
                     hotels: [
-                        { name: '53 行館', price: 1399, note: '台中火車站走路約 2 分' },
-                        { name: '葉綠宿站前館-川閱', price: 1595, note: '台中火車站前' },
-                        { name: '新驛旅店 台中車站店', price: 1700, note: '車站走路約 2 分，有奶瓶消毒鍋', approx: true }
+                        { name: '新驛旅店 台中車站店', price: 1700, score: 9.0, source: 'KAYAK', note: '車站走路約 2 分，有奶瓶消毒鍋', approx: true },
+                        { name: '53 行館', price: 1399, score: 8.6, source: 'KAYAK', note: '台中火車站走路約 2 分' },
+                        { name: '悅樂旅店 台中站前', price: 1600, score: 8.8, source: 'Agoda', note: '台中火車站前', approx: true }
                     ],
                     firstDay: '抵達台中 → 草悟道推車散步、草地野餐 → 入住休息',
                     lastDay: '臺中公園湖心亭散步 → 宮原眼科周邊走走 → 搭客運返家'
@@ -899,7 +933,9 @@
                     note: '寶寶可安心睡安全座椅'
                 },
                 hotel: {
-                    name: '日月潭雲品溫泉酒店',
+                    options: [
+                        { name: '雲品溫泉酒店日月潭', score: 9.1, source: 'Agoda' }
+                    ],
                     area: '日月潭北岸',
                     pricePerNight: 11500,
                     highlights: ['頂級湖景房', '專屬親子遊戲室與球池', '嬰兒備品全套提供', '溫泉美人湯']
@@ -923,9 +959,9 @@
                     transport: 1000, transportLabel: '國道客運（台北－日月潭來回）',
                     area: '日月潭',
                     hotels: [
-                        { name: '日月潭晶澤分館', price: 1497, note: '日月潭' },
-                        { name: '日月潭湧泉民宿', price: 1351, note: '日月潭' },
-                        { name: '嘎巴暮暮會館', price: 2100, note: '伊達邵公車站走路約 1 分', approx: true }
+                        { name: '日月潭湧泉民宿', price: 1351, score: 9.1, source: 'KAYAK', note: '日月潭' },
+                        { name: '喜莯民宿', price: 2267, score: 9.8, source: 'KAYAK', note: '伊達邵，3 歲以下不佔床免費', approx: true },
+                        { name: '澄園渡假旅店', price: 2401, score: 9.1, source: 'KAYAK', note: '日月潭' }
                     ],
                     firstDay: '抵達日月潭 → 向山遊客中心看湖景 → 入住休息',
                     lastDay: '文武廟看湖景 → 買伴手禮 → 搭客運返家'
@@ -949,8 +985,11 @@
                     note: '不佔位嬰兒免費'
                 },
                 hotel: {
-                    name: '花蓮遠雄悅來 / 煙波花蓮太魯閣',
-                    area: '壽豐 / 新城海濱',
+                    options: [
+                        { name: '遠雄悅來大飯店', score: 8.8, source: 'Agoda' },
+                        { name: '捷絲旅 花蓮中正館', score: 8.8, source: 'Agoda' }
+                    ],
+                    area: '壽豐 / 花蓮市區',
                     pricePerNight: 5500,
                     highlights: ['無敵海景泳池', '室內親子遊戲區', '附嬰兒床/澡盆', '飯店接駁']
                 },
@@ -973,9 +1012,9 @@
                     transport: 750, transportLabel: '台鐵區間車（台北－花蓮來回）',
                     area: '花蓮火車站周邊與市區',
                     hotels: [
-                        { name: '承億文旅 花蓮山知道', price: 1500, note: '花蓮火車站走路約 5 分', approx: true },
-                        { name: '快樂翅膀民宿', price: 1554, note: '花蓮民宿' },
-                        { name: '麗翔酒店連鎖花蓮館', price: 1980, note: '花蓮市區' }
+                        { name: '花蓮站前 心旅驛站', price: 1500, score: 9.1, source: 'KAYAK', note: '花蓮火車站前，有電梯', approx: true },
+                        { name: '女王萬歲民宿', price: 1901, score: 9.3, source: 'KAYAK', note: '花蓮民宿' },
+                        { name: '承億文旅 花蓮山知道', price: 1533, score: 8.6, source: 'KAYAK', note: '車站走路約 5 分，5 歲以下不佔床免費', approx: true }
                     ],
                     firstDay: '抵達花蓮 → 北濱公園看海散步 → 早點吃晚餐',
                     lastDay: '七星潭看海、聽浪 → 買麻糬 → 搭火車返家'
@@ -999,7 +1038,11 @@
                     note: '寶寶免費搭乘高鐵'
                 },
                 hotel: {
-                    name: '墾丁凱撒 / 夏都沙灘酒店 / H會館',
+                    options: [
+                        { name: '墾丁凱撒大飯店', score: 8.8, source: 'Agoda' },
+                        { name: '墾丁夏都沙灘酒店', score: 8.7, source: 'Agoda' },
+                        { name: '墾丁H會館', score: 8.7, source: 'Agoda' }
+                    ],
                     area: '墾丁大街 / 船帆石',
                     pricePerNight: 5800,
                     highlights: ['直通私人沙灘', '兒童戲水池', '嬰兒床與消毒鍋', '庭園造景']
@@ -1023,9 +1066,8 @@
                     transport: 2000, transportLabel: '國道客運到高雄 + 墾丁客運（來回）',
                     area: '墾丁',
                     hotels: [
-                        { name: '墾丁戀海126風情旅棧', price: 1801, note: '墾丁' },
-                        { name: '墾丁船帆石龍園居風情渡假民宿', price: 1711, note: '船帆石' },
-                        { name: '墾丁亞曼達會館', price: 1800, note: '墾丁，有室內泳池', approx: true }
+                        { name: '紅舍旅店', price: 1256, score: 8.9, source: 'KAYAK', note: '近南灣海灘', approx: true },
+                        { name: '墾丁亞曼達會館', price: 2728, score: 9.0, source: 'KAYAK', note: '墾丁，有室內泳池', approx: true }
                     ],
                     firstDay: '抵達恆春 → 恆春老街吃小吃 → 入住休息',
                     lastDay: '南灣沙灘玩沙 → 吃完午餐搭車返家'
@@ -1049,7 +1091,10 @@
                     note: '1歲寶寶不佔位免費'
                 },
                 hotel: {
-                    name: '嘉義承億文旅 桃城茶樣子 / 耐斯王子',
+                    options: [
+                        { name: '承億文旅 桃城茶樣子', score: 8.7, source: 'Agoda' },
+                        { name: '嘉義智選假日酒店', score: 9.1, source: 'Agoda' }
+                    ],
                     area: '嘉義市區',
                     pricePerNight: 3600,
                     highlights: ['頂樓無邊際泳池', '附嬰兒床澡盆', 'CP值極高', '市區美食近']
@@ -1073,8 +1118,9 @@
                     transport: 900, transportLabel: '國道客運（台北－嘉義來回）',
                     area: '嘉義火車站周邊',
                     hotels: [
-                        { name: '葉綠宿漫漫回嘉', price: 1340, note: '車站走路約 7–9 分，嬰兒床、澡盆可預約', crib: true, approx: true },
-                        { name: '雀客藏居 嘉義仁愛', price: 1550, note: '車站走路約 3 分，有嬰兒床、消毒鍋、遊戲室', crib: true, approx: true }
+                        { name: '福泰桔子商旅 嘉義文化店', price: 1700, score: 8.9, source: 'Agoda', note: '文化路夜市旁，車站走路約 12 分', approx: true },
+                        { name: '蘭桂坊花園酒店', price: 1884, score: 8.8, source: 'KAYAK', note: '文化路夜市內，車站走路約 15 分', approx: true },
+                        { name: '雀客藏居 嘉義仁愛', price: 2200, score: 9.0, source: 'Agoda', note: '車站走路約 2 分，有嬰兒床、消毒鍋、遊戲室', crib: true, approx: true }
                     ],
                     firstDay: '抵達嘉義 → 北門驛看老車站 → 入住休息',
                     lastDay: '嘉義文化公園放風 → 吃火雞肉飯 → 搭客運返家'
@@ -1083,7 +1129,7 @@
             },
             {
                 id: 'taipei_staycation',
-                name: '台北/桃園星級微旅行',
+                name: '桃園星級微旅行',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '零交通壓力・極致飯店宅度假',
@@ -1098,8 +1144,10 @@
                     note: '零交通疲勞感'
                 },
                 hotel: {
-                    name: '桃園和逸飯店 COZZI Blu / 台北萬豪',
-                    area: '青埔高鐵特區 / 大直',
+                    options: [
+                        { name: '和逸飯店 桃園館 COZZI Blu', score: 9.0, source: 'Agoda' }
+                    ],
+                    area: '青埔高鐵特區',
                     pricePerNight: 5600,
                     highlights: ['直通 Xpark 水族館', '海洋風親子房', '嬰兒備品完善', '連通商場不怕雨']
                 },
@@ -1122,9 +1170,8 @@
                     transport: 200, transportLabel: '台鐵區間車 + 公車',
                     area: '桃園／中壢火車站周邊',
                     hotels: [
-                        { name: '城市商旅桃園車站館', price: 1494, note: '桃園火車站附近' },
-                        { name: '綺樂文旅 桃園館', price: 2180, note: '離桃園火車站約 170 公尺' },
-                        { name: '福容徠旅 中壢', price: 2200, note: '中壢站走路約 4 分，有親子遊戲室', approx: true }
+                        { name: '怡和飯店', price: 1947, score: 8.7, source: 'KAYAK', note: '桃園市區', approx: true },
+                        { name: '綺樂文旅 桃園館', price: 2180, score: 8.5, source: 'KAYAK', note: '離桃園火車站約 170 公尺' }
                     ],
                     firstDay: '桃園火車站出發 → 虎頭山公園散步 → 入住休息',
                     lastDay: '青埔橫山書法公園或大草地放風 → 華泰名品城吹冷氣 → 返家'
@@ -1168,11 +1215,17 @@
         // ==========================================
         // 3. 核心預算拆分計算引擎
         // ==========================================
+        // 只推薦高評分飯店：換算成 10 分制後，低於門檻或沒有評分的都不會出現
+        const MIN_HOTEL_SCORE = 8.5;
+        const score10 = (h) => (h.score || 0) * (10 / (h.scale || 10));
+        const highRated = (list) => list.filter(h => score10(h) >= MIN_HOTEL_SCORE);
+        const scoreLabel = (h) => `★ ${h.score.toFixed(1)}${h.scale === 5 ? '/5' : ''}`;
+
         // 省錢版：大眾運輸 + 平日一般雙人房 + 小吃與免費景點（國內限定）
         const SAVER = { localPerAdult: 450, localPerBaby: 100, friendlyPenalty: 10 };
 
         function toSaverPlan(dest) {
-            const v = dest.saver;
+            const v = { ...dest.saver, hotels: highRated(dest.saver.hotels) };
             return {
                 ...dest,
                 isSaver: true,
@@ -1289,7 +1342,7 @@
         }
 
         // 省錢版有逐間房價；標準版只有名稱
-        const getHotelOptions = (dest) => dest.hotelOptions || dest.hotel.name.split(' / ').map(name => ({ name }));
+        const getHotelOptions = (dest) => dest.hotelOptions || highRated(dest.hotel.options);
 
         // 比價連結：帶入目的地、日期與人數
         function buildLinks(dest) {
@@ -1480,9 +1533,9 @@
                                 </span>
                                 <span class="text-xs font-black text-sunset-700">${formatTWD(cost.hotelTotal)}</span>
                             </div>
-                            <p class="text-xs font-bold text-slate-800">${item.hotel.name}</p>
+                            <p class="text-xs font-bold text-slate-800">${item.isSaver ? `${item.hotel.name} <span class="text-amber-600">${scoreLabel(item.hotelOptions[0])}</span>` : getHotelOptions(item).map(h => `${h.name} <span class="text-amber-600">${scoreLabel(h)}</span>`).join("、")}</p>
                             <p class="text-[11px] text-slate-600 mt-0.5">地區：${item.hotel.area}・均價 ${formatTWD(item.hotel.pricePerNight)}/晚</p>
-                            ${item.hotelOptions ? `<p class="text-[11px] text-slate-500 mt-1">也可以選：${item.hotelOptions.slice(1).map(h => `${h.name}（${h.approx ? '約 ' : ''}${formatTWD(h.price)}）`).join('、')}</p>` : ''}
+                            ${item.hotelOptions ? `<p class="text-[11px] text-slate-500 mt-1">也可以選：${item.hotelOptions.slice(1).map(h => `${h.name} ${scoreLabel(h)}（${h.approx ? '約 ' : ''}${formatTWD(h.price)}）`).join('、')}</p>` : ''}
                             <div class="flex flex-wrap gap-1 mt-2">
                                 ${item.hotel.highlights.slice(0, 3).map(h => `<span class="text-[10px] font-bold bg-white text-sunset-700 border border-sunset-200 px-2 py-0.5 rounded-full">${h}</span>`).join('')}
                             </div>
@@ -1490,7 +1543,7 @@
 
                         <!-- 標籤 -->
                         <div class="flex flex-wrap gap-1.5 mt-auto pt-1">
-                            ${item.tags.map(t => `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">#${item.isSaver && t === 'crib' ? (item.hotelOptions[0].crib ? '嬰兒床可預約' : '嬰兒床需先問') : (tagLabels[t] || t)}</span>`).join('')}
+                            ${item.tags.map(t => `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">#${item.isSaver && t === 'crib' ? (item.hotelOptions.some(h => h.crib) ? '部分飯店有嬰兒床' : '嬰兒床需先問') : (tagLabels[t] || t)}</span>`).join('')}
                         </div>
 
                         <!-- 動作按鈕 -->
@@ -1538,7 +1591,7 @@
                     <td class="py-2.5 px-4 text-right font-bold text-slate-800">${amount}</td>
                 </tr>`).join('')}
                 <tr>
-                    <td class="py-2.5 px-4 text-slate-600">住宿：${dest.hotel.name}（${cost.roomsNeeded}間 × ${cost.nights}晚・寶寶不佔床免費）</td>
+                    <td class="py-2.5 px-4 text-slate-600">住宿：${getHotelOptions(dest)[0].name}${dest.isSaver ? '' : '等級'}（${cost.roomsNeeded}間 × ${cost.nights}晚・寶寶不佔床免費）</td>
                     <td class="py-2.5 px-4 text-right font-bold text-slate-800">${formatTWD(cost.hotelTotal)}</td>
                 </tr>
                 <tr>
@@ -1553,6 +1606,7 @@
                 <div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl p-3">
                     <div class="min-w-0">
                         <p class="text-sm font-bold text-slate-800">${h.name}</p>
+                        <p class="text-xs font-bold text-amber-600 mt-0.5">${scoreLabel(h)}<span class="font-normal text-slate-500">（${h.source}）</span></p>
                         ${h.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${h.note}</p>` : ''}
                         ${h.price ? `<p class="text-xs font-bold text-sunset-700 mt-0.5">${h.approx ? '約 ' : ''}${formatTWD(h.price)}／晚</p>` : ''}
                     </div>
@@ -1560,9 +1614,9 @@
                        class="shrink-0 text-xs font-bold px-3 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white transition">查房價</a>
                 </div>
             `).join('');
-            document.getElementById('modalHotelNote').textContent = dest.hotelOptions
+            document.getElementById('modalHotelNote').textContent = `只列 ${MIN_HOTEL_SCORE} 分以上（滿分 10）的飯店，評分為 2026/12/29 查到的資料。` + (dest.hotelOptions
                 ? `總花費用第一間計算。${HOTEL_PRICE_NOTE}`
-                : `總花費用均價 ${formatTWD(dest.hotel.pricePerNight)}／晚估算，各飯店實際房價請點「查房價」。`;
+                : `總花費用均價 ${formatTWD(dest.hotel.pricePerNight)}／晚估算，各飯店實際房價請點「查房價」。`);
 
             // 填充行程建議
             const note = document.getElementById('modalItineraryNote');
