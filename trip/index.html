@@ -309,7 +309,7 @@
         <div class="modal-animate bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
             <!-- Modal 頂部圖片與標題 -->
             <div id="modalHeader" class="relative h-48 sm:h-56 bg-slate-800 flex-shrink-0">
-                <img id="modalImage" src="" alt="" class="w-full h-full object-cover opacity-85" onerror="this.onerror=null;this.src='https://placehold.co/800x400/0284c7/ffffff?text=BudgetTrip'">
+                <img id="modalImage" src="" alt="" class="w-full h-full object-cover opacity-85" onerror="retryPhoto(this)">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent"></div>
                 <a id="modalPhotoCredit" target="_blank" rel="noopener noreferrer" class="absolute top-4 left-4 max-w-[70%] truncate text-[10px] px-2 py-1 rounded-full bg-black/50 text-white"></a>
                 <button type="button" id="closeModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 flex items-center justify-center shadow-md transition">
@@ -397,6 +397,15 @@
             const name = encodeURIComponent(p.file.replaceAll(' ', '_'));
             return `https://thumb.wikimedia.org/wikipedia/commons/thumb/${p.hash[0]}/${p.hash}/${name}/960px-${name}`;
         };
+        // 圖庫偶爾限流：隔幾秒重試，最多 3 次；仍失敗就只留底色
+        function retryPhoto(img) {
+            const url = img.src.split('?')[0];
+            const tries = img.dataset.url === url ? Number(img.dataset.tries) : 0;
+            if (tries >= 3) return;
+            img.dataset.url = url;
+            img.dataset.tries = tries + 1;
+            setTimeout(() => { if (img.src.split('?')[0] === url) img.src = `${url}?retry=${tries + 1}`; }, 1500 * (tries + 1));
+        }
         const photoPage = (p) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replaceAll(' ', '_'))}`;
         const photoCredit = (p) => `${p.spot}／${p.author}／${p.license}`;
 
@@ -529,7 +538,7 @@
                 scope: 'international',
                 tagline: '機場離市區只要10分鐘・最省力日本行',
                 travelTime: '飛行 2h 20m',
-                photo: { file: 'Fukuoka Tower Before Sunset.jpg', hash: 'b9', spot: '福岡塔', author: 'Steffen Flor', license: 'CC BY-SA 4.0', position: '50% 18%' },
+                photo: { file: 'Seaside Momochi Seaside Park Fukuoka Tower and Marizon at sunset Sawara-ku Fukuoka 20240116.jpg', hash: '05', spot: '福岡塔與百道海濱', author: 'Hirho', license: 'CC BY-SA 4.0', position: 'center 25%' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 97,
                 flight: {
@@ -1468,7 +1477,7 @@
                     <div class="relative h-48 overflow-hidden bg-slate-200">
                         <img src="${photoUrl(item.photo)}" alt="${item.photo.spot}" loading="lazy" style="object-position:${item.photo.position || 'center'}"
                              class="w-full h-full object-cover"
-                             onerror="this.onerror=null;this.src='https://placehold.co/600x400/0ea5e9/ffffff?text=${encodeURIComponent(item.name)}'">
+                             onerror="retryPhoto(this)">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/15 to-transparent"></div>
                         <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                             <span class="${isIntl ? 'bg-ocean-600' : 'bg-teal-600'} text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
