@@ -297,6 +297,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
             <p class="font-bold text-slate-700 text-sm mb-1">BudgetTrip 預算導向親子旅遊推薦</p>
             <p>本頁面所有機票、住宿與當地消費為參考估算模型（頁面版本 <span class="js-estimate-date"></span>），實際價格與房況將隨淡旺季浮動。建議出發前再次確認嬰兒票規定與飯店嬰兒備品預約。</p>
+            <details class="mt-3 text-[11px]">
+                <summary class="cursor-pointer">照片來源（維基共享資源）</summary>
+                <p id="photoCredits" class="mt-2 leading-relaxed"></p>
+            </details>
         </div>
     </footer>
 
@@ -307,6 +311,7 @@
             <div id="modalHeader" class="relative h-48 sm:h-56 bg-slate-800 flex-shrink-0">
                 <img id="modalImage" src="" alt="" class="w-full h-full object-cover opacity-85" onerror="this.onerror=null;this.src='https://placehold.co/800x400/0284c7/ffffff?text=BudgetTrip'">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent"></div>
+                <a id="modalPhotoCredit" target="_blank" rel="noopener noreferrer" class="absolute top-4 left-4 max-w-[70%] truncate text-[10px] px-2 py-1 rounded-full bg-black/50 text-white"></a>
                 <button type="button" id="closeModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 flex items-center justify-center shadow-md transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
@@ -386,6 +391,11 @@
         // ==========================================
         // 1. 旅遊目的地資料庫 (國外 9 處 + 國內 8 處)
         // ==========================================
+        // 目的地照片：維基共享資源的實景照，授權要求標註作者
+        const photoUrl = (p) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.file)}?width=960`;
+        const photoPage = (p) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replaceAll(' ', '_'))}`;
+        const photoCredit = (p) => `${p.spot}／${p.author}／${p.license}`;
+
         const DESTINATIONS = [
             // --- 國外旅遊 ---
             {
@@ -395,7 +405,7 @@
                 scope: 'international',
                 tagline: '海景親子天堂・推車超友善',
                 travelTime: '飛行 1h 35m',
-                image: 'https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Okinawa Churaumi Aquarium.jpg', spot: '沖繩美麗海水族館', author: 'Derek Mawhinney', license: 'CC BY-SA 2.5' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 98,
                 flight: {
@@ -435,7 +445,7 @@
                 scope: 'international',
                 tagline: '錦絲町/淺草親子首選・採買超便利',
                 travelTime: '飛行 3h 15m',
-                image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Sensoji 2023.jpg', spot: '淺草寺', author: 'Akonnchiroll', license: 'CC0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 94,
                 flight: {
@@ -475,7 +485,7 @@
                 scope: 'international',
                 tagline: '美食購物天堂・環球影城/海遊館',
                 travelTime: '飛行 2h 45m',
-                image: 'https://images.unsplash.com/photo-1590559899731-a382839e5546?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Osaka Dotonbori Ebisu Bridge.jpg', spot: '道頓堀戎橋', author: 'Type specimen', license: 'CC BY-SA 3.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 92,
                 flight: {
@@ -515,7 +525,7 @@
                 scope: 'international',
                 tagline: '機場離市區只要10分鐘・最省力日本行',
                 travelTime: '飛行 2h 20m',
-                image: 'https://images.unsplash.com/photo-1617870952348-7524edfb61b7?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Fukuoka Tower Before Sunset.jpg', spot: '福岡塔', author: 'Steffen Flor', license: 'CC BY-SA 4.0', position: '50% 18%' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 97,
                 flight: {
@@ -555,7 +565,7 @@
                 scope: 'international',
                 tagline: '海雲台無敵海景・高CP值出國',
                 travelTime: '飛行 2h 25m',
-                image: 'https://images.unsplash.com/photo-1583195764036-6dc248ac09d9?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Haeundae Beach May 2024.jpg', spot: '海雲台海水浴場', author: 'Brit in Seoul', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'short'],
                 babyScore: 88,
                 flight: {
@@ -595,7 +605,7 @@
                 scope: 'international',
                 tagline: '購物美食一次滿足・高質感親子飯店',
                 travelTime: '飛行 2h 30m',
-                image: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=800&q=80',
+                photo: { file: '광화문 월대.jpg', spot: '景福宮光化門', author: '首爾觀光檔案館', license: 'KOGL Type 1' },
                 tags: ['stroller', 'crib', 'short'],
                 babyScore: 84,
                 flight: {
@@ -636,7 +646,7 @@
                 scope: 'international',
                 tagline: '預算住五星級飯店・室內百貨吹冷氣',
                 travelTime: '飛行 3h 40m',
-                image: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'เจดีย์ประธานทรงปรางค์วัดอรุณ2.jpg', spot: '鄭王廟', author: 'Mastertongapollo', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'nocoach'],
                 babyScore: 86,
                 flight: {
@@ -676,7 +686,7 @@
                 scope: 'international',
                 tagline: '遼闊公園與美食・超寬敞街道',
                 travelTime: '飛行 4h 00m',
-                image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Odori Park (15982613668).jpg', spot: '札幌大通公園', author: 'redlegsfan21', license: 'CC BY-SA 2.0' },
                 tags: ['stroller', 'crib'],
                 babyScore: 91,
                 flight: {
@@ -716,7 +726,7 @@
                 scope: 'international',
                 tagline: '海島度假村放空・預算超省',
                 travelTime: '飛行 2h 55m',
-                image: 'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Mactan-beach.jpg', spot: '麥克坦島海灘', author: 'Lsj', license: 'CC BY-SA 3.0' },
                 tags: ['crib', 'short', 'nocoach'],
                 babyScore: 80,
                 flight: {
@@ -758,7 +768,7 @@
                 scope: 'domestic',
                 tagline: '溫泉親子飯店天花板・免拉車微旅行',
                 travelTime: '車程 1h 00m',
-                image: 'https://images.unsplash.com/photo-1598977123118-4e30ba3c4f5b?auto=format&fit=crop&w=800&q=80',
+                photo: { file: '宜蘭 蘭陽博物館 I-lan LanYang Museum Taiwan.jpg', spot: '蘭陽博物館', author: 'Jerry Lai', license: 'CC BY-SA 2.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 99,
                 flight: {
@@ -811,7 +821,7 @@
                 scope: 'domestic',
                 tagline: '高鐵直達美食之都・室內親子設施多',
                 travelTime: '高鐵 1h 45m',
-                image: 'https://images.unsplash.com/photo-1583037189850-1921ae7c6c22?auto=format&fit=crop&w=800&q=80',
+                photo: { file: '20250718奇美博物館.jpg', spot: '奇美博物館', author: 'Adece033090', license: 'CC BY 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 95,
                 flight: {
@@ -864,7 +874,7 @@
                 scope: 'domestic',
                 tagline: '天氣舒適・超大公園與質感飯店',
                 travelTime: '高鐵 50m',
-                image: 'https://images.unsplash.com/photo-1595152772835-219674b2a8a6?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'National Taichung Theater aerial view 2019.jpg', spot: '臺中國家歌劇院', author: 'Wpcpey', license: 'CC BY 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 94,
                 flight: {
@@ -917,7 +927,7 @@
                 scope: 'domestic',
                 tagline: '絕美湖光山色・環湖步道推車友善',
                 travelTime: '車程 2h 30m',
-                image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Sun Moon Lake from Cable Car, Nantou, Dec 2024.jpg', spot: '日月潭纜車俯瞰湖景', author: 'Ralff Nestor Nacor', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib'],
                 babyScore: 89,
                 flight: {
@@ -967,7 +977,7 @@
                 scope: 'domestic',
                 tagline: '太平洋無敵海景・遠雄海洋公園',
                 travelTime: '火車 2h 10m',
-                image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Taiwan 2009 HuaLien City CiSingTan Bay FRD 8343.jpg', spot: '七星潭', author: 'Fred Hsu', license: 'CC BY-SA 3.0' },
                 tags: ['crib', 'stroller'],
                 babyScore: 90,
                 flight: {
@@ -1020,7 +1030,7 @@
                 scope: 'domestic',
                 tagline: '南國陽光與沙灘・屏東海生館必去',
                 travelTime: '高鐵+車程 3h 00m',
-                image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Eluanbi Lighthouse 20240918-3.jpg', spot: '鵝鑾鼻燈塔', author: 'Suicasmo', license: 'CC BY-SA 4.0' },
                 tags: ['crib', 'stroller'],
                 babyScore: 87,
                 flight: {
@@ -1073,7 +1083,7 @@
                 scope: 'domestic',
                 tagline: '超親民文青小城・故宮南院與火雞肉飯',
                 travelTime: '高鐵 1h 20m',
-                image: 'https://images.unsplash.com/photo-1559827291-72ee739d0d9a?auto=format&fit=crop&w=800&q=80',
+                photo: { file: '檜意森活村--張利聰jpg.jpg', spot: '檜意森活村', author: 'Cpc3711', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 91,
                 flight: {
@@ -1126,7 +1136,7 @@
                 scope: 'domestic',
                 tagline: '零交通壓力・極致飯店宅度假',
                 travelTime: '車程 30m',
-                image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+                photo: { file: 'Interior of Xpark- 05.2024-06-11.jpg', spot: '桃園 Xpark 水族館', author: '阿道', license: 'CC BY-SA 4.0' },
                 tags: ['stroller', 'crib', 'short', 'nocoach'],
                 babyScore: 96,
                 flight: {
@@ -1452,7 +1462,7 @@
                 <article class="bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col">
                     <!-- 卡片頂部圖片 -->
                     <div class="relative h-48 overflow-hidden bg-slate-200">
-                        <img src="${item.image}" alt="${item.name}" loading="lazy"
+                        <img src="${photoUrl(item.photo)}" alt="${item.photo.spot}" loading="lazy" style="object-position:${item.photo.position || 'center'}"
                              class="w-full h-full object-cover"
                              onerror="this.onerror=null;this.src='https://placehold.co/600x400/0ea5e9/ffffff?text=${encodeURIComponent(item.name)}'">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/15 to-transparent"></div>
@@ -1562,7 +1572,13 @@
             const cost = dest.cost;
             const isIntl = dest.scope === 'international';
 
-            document.getElementById('modalImage').src = dest.image;
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = photoUrl(dest.photo);
+            modalImage.alt = dest.photo.spot;
+            modalImage.style.objectPosition = dest.photo.position || 'center';
+            const photoLink = document.getElementById('modalPhotoCredit');
+            photoLink.href = photoPage(dest.photo);
+            photoLink.textContent = `照片：${photoCredit(dest.photo)}`;
             document.getElementById('modalScopeBadge').textContent = isIntl ? `國外旅遊・${dest.country}` : `國內旅遊・${dest.isSaver ? '省錢版' : '台灣'}`;
             document.getElementById('modalDurationBadge').textContent = `${state.days}天${cost.nights}夜・${dest.travelTime}`;
             document.getElementById('modalTitle').textContent = dest.name;
@@ -1822,6 +1838,9 @@
             bindEvents();
             renderResults();
         });
+
+        document.getElementById('photoCredits').innerHTML = DESTINATIONS.map(d =>
+            `<a href="${photoPage(d.photo)}" target="_blank" rel="noopener noreferrer" class="underline">${photoCredit(d.photo)}</a>`).join('、');
     </script>
 </body>
 </html>
