@@ -186,6 +186,8 @@
     .tabbar .tabs { margin-top: 0; }
     button, a { touch-action: manipulation; }
     .card { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+    .trip-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--sky-bg); color: var(--sky); border: 1px solid #bae6fd; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; text-decoration: none; }
+    .trip-link small { display: block; font-size: 0.8rem; color: #475569; margin-top: 2px; }
     .rec-panel { background: #fff; border: 2px solid #fcd34d; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
     .rec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .rec-head h2 { font-size: 1.1rem; font-weight: 800; }
@@ -225,7 +227,7 @@
       <button class="tab-btn active" data-tab="weather" onclick="switchTab('weather')">🌤️ 天氣與週末景點</button>
       <button class="tab-btn" data-tab="centers" onclick="switchTab('centers')">🧸 桃園・新北親子館</button>
       <button class="tab-btn" data-tab="restaurants" onclick="switchTab('restaurants')">🪑 兒童餐椅餐廳</button>
-      <a class="btn-link tab-btn" href="trip/">✈️ Trip</a>
+      <a class="btn-link tab-btn" href="trip/">✈️ 出遊規劃</a>
     </nav>
   </div>
 </div>
@@ -259,7 +261,9 @@
       <div id="weatherTip" class="weather-tip hidden"></div>
     </div>
 
-    <div class="rec-panel">
+    <a class="trip-link" href="trip/"><span><strong>✈️ 出遊規劃工具</strong><small>想過夜玩？輸入預算，找親子行程和飯店</small></span><span aria-hidden="true">→</span></a>
+
+      <div class="rec-panel">
         <div class="rec-head">
           <h2>⭐ 這週末推薦</h2>
           <div style="display:flex;gap:6px;align-items:center;">
