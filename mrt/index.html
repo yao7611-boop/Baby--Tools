@@ -30,21 +30,25 @@
     h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; margin: 24px 0 0; }
     h1 span { background: #fff; color: #5a2388; border-radius: 20px; padding: 3px 12px; font-size: 17px; }
     #note { color: var(--soft); font-size: 14px; min-height: 20px; margin-top: 6px; }
-    #ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 24px; margin-top: 20px; }
+    #tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 16px; padding: 4px; background: var(--well); border-radius: 20px; }
+    #tabs:empty { display: none; }
+    #tabs button { height: 60px; border-radius: 16px; background: none; padding: 0 6px; line-height: 1.3; }
+    #tabs button[aria-pressed="true"] { background: #fff; }
+    #tabs span { display: block; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
+    #ways { margin-top: 24px; }
     h2 { font-size: 16px; font-weight: 400; color: var(--soft); }
-    .left { font-size: 46px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .left small { font-size: 17px; font-weight: 600; margin: 0 3px; }
-    .left.word { font-size: 28px; line-height: 53px; }
-    .now { font-weight: 600; font-size: 15px; }
+    .left { font-size: 72px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .left small { font-size: 22px; font-weight: 600; margin: 0 3px; }
+    .left.word { font-size: 40px; line-height: 83px; }
+    .now { font-weight: 600; font-size: 17px; }
     ul { list-style: none; padding: 0; margin-top: 18px; }
-    li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 15px; }
+    li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 16px; }
     time { font-weight: 600; font-variant-numeric: tabular-nums; }
     .kind { color: var(--soft); font-size: 14px; }
     .fast { color: var(--fast); }
     .ends { margin-top: 14px; font-size: 13px; color: var(--soft); }
     footer { margin-top: 28px; font-size: 13px; color: var(--soft); }
     a { color: inherit; }
-    @media (max-width: 350px) { .left { font-size: 38px; } #ways { gap: 14px; } }
   </style>
 </head>
 <body>
@@ -55,6 +59,7 @@
   </div>
   <h1><span id="code"></span><b id="name"></b></h1>
   <p id="note" role="status"></p>
+  <div id="tabs" role="group" aria-label="選擇方向"></div>
   <div id="ways"></div>
   <footer>依時刻表倒數，不含誤點，請預留時間。資料：<a id="source" target="_blank" rel="noopener">桃園捷運各站時刻表</a></footer>
 </main>
@@ -73,7 +78,7 @@ const KINDS = { n: ["普通車", "直達車", "直達車", "跳站車", "只到�
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
-let data = null, code = store.get("mrt-station"), auto = store.get("mrt-auto") !== "0", message = "", loadedAt = 0;
+let data = null, code = store.get("mrt-station"), auto = store.get("mrt-auto") !== "0", message = "", loadedAt = 0, way = store.get("mrt-way") === "s" ? "s" : "n";
 if (!STATIONS.some(s => s[0] === code)) code = "A1";
 
 // 營運日從台灣時間凌晨 3 點起算，午夜後的末班車仍屬前一天
@@ -100,14 +105,24 @@ function draw() {
   const now = Date.now(), n = dayNumber(now), station = STATIONS.find(s => s[0] === code);
   const parts = data ? ["n", "s"].map(way => { const { list, exact } = trains(n, way); return { way, list, exact, next: list.filter(x => x.at > now) }; }).filter(p => p.list.length) : [];
   // 只有換班、換站時才重畫；每秒只改倒數文字
-  const key = JSON.stringify([code, auto, message, n, !!data, parts.map(p => p.next.length)]);
+  const shown = parts.find(p => p.way === way) ?? parts[0];
+  const key = JSON.stringify([code, way, auto, message, n, !!data, parts.map(p => p.next.length)]);
   if (key !== drawn) {
     drawn = key;
     $("station").value = code; $("code").textContent = code; $("name").textContent = station[1];
     $("near").setAttribute("aria-pressed", auto);
     $("source").href = "https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/timetable-" + code;
     $("note").textContent = [message, parts.some(p => !p.exact) ? "今天的班表還沒更新，先用最近的同類型班表" : ""].filter(Boolean).join("；");
-    $("ways").replaceChildren(...parts.map(({ way, list, next }) => {
+    const focused = document.activeElement?.dataset.way;
+    $("tabs").replaceChildren(...parts.map(p => {
+      const tab = el("button", "", WAYS[p.way]), sub = el("span", "", "收班了");
+      if (p.next.length) sub.dataset.soon = p.next[0].at;
+      tab.type = "button"; tab.dataset.way = p.way; tab.setAttribute("aria-pressed", p === shown); tab.append(sub);
+      tab.onclick = () => { way = p.way; store.set("mrt-way", way); draw(); };
+      return tab;
+    }));
+    if (focused) $("tabs").querySelector(`[data-way="${focused}"]`)?.focus();
+    $("ways").replaceChildren(...(shown ? [shown] : []).map(({ way, list, next }) => {
       const box = el("section", "", el("h2", "", WAYS[way] + (next.length ? "還有" : "")));
       if (next.length) {
         const left = el("div", "left"); left.dataset.at = next[0].at;
@@ -121,6 +136,10 @@ function draw() {
       box.append(el("p", "ends", `今天首班 ${hm(list[0].at)}，末班 ${hm(last.at)}${last.kind === 4 ? "（只到機場）" : ""}`));
       return box;
     }));
+  }
+  for (const sub of document.querySelectorAll("[data-soon]")) {
+    const m = Math.floor(Math.max(0, sub.dataset.soon - now) / MIN);
+    sub.textContent = m >= 60 ? `還有 ${Math.floor(m / 60)} 時 ${m % 60} 分` : m ? `還有 ${m} 分` : "不到 1 分";
   }
   for (const left of document.querySelectorAll("[data-at]")) {
     const s = Math.max(0, Math.ceil((left.dataset.at - now) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
