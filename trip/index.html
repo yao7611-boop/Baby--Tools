@@ -108,6 +108,7 @@
     <!-- 導覽列 -->
     <header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="../" class="order-last sm:order-none text-xs font-bold text-ocean-700 bg-ocean-50 px-3 py-2 rounded-xl hover:bg-ocean-100 transition shrink-0">← 假日出遊首頁</a>
             <div class="flex items-center gap-2.5">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ocean-500 to-ocean-700 text-white flex items-center justify-center shadow-sm">
                     <i class="fa-solid fa-plane-departure text-lg"></i>
@@ -166,7 +167,7 @@
                         </div>
 
                         <!-- 寶寶數量 -->
-                        <div class="flex items-center bg-sunset-50/70 border border-sunset-200 rounded-2xl px-3 py-2 gap-3">
+                        <div class="flex flex-wrap items-center bg-sunset-50/70 border border-sunset-200 rounded-2xl px-3 py-2 gap-x-3 gap-y-2">
                             <span class="text-xs font-bold text-sunset-600"><i class="fa-solid fa-baby text-sunset-500 mr-1"></i>寶寶(0-2歲)</span>
                             <div class="flex items-center gap-2">
                                 <button type="button" id="babyMinus" class="w-7 h-7 rounded-full bg-white border border-sunset-200 text-sunset-600 hover:bg-sunset-100 flex items-center justify-center font-bold transition">-</button>
@@ -178,6 +179,10 @@
                                 <option value="1" selected>1歲</option>
                                 <option value="2">2歲</option>
                             </select>
+                            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">生日
+                                <input type="date" id="babyBirthday" class="text-xs font-semibold bg-white border border-sunset-200 rounded-lg px-2 py-1 text-slate-700 outline-none w-32">
+                            </label>
+                            <span id="birthdayAge" class="text-[11px] font-bold text-sunset-600"></span>
                         </div>
 
                         <!-- 旅遊天數 -->
@@ -196,6 +201,7 @@
                         <div class="flex items-center bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 gap-2">
                             <label for="departDate" class="text-xs font-bold text-slate-500"><i class="fa-solid fa-plane-departure text-ocean-500 mr-1"></i>出發日</label>
                             <input type="date" id="departDate" class="text-sm font-bold bg-transparent text-slate-900 outline-none cursor-pointer">
+                            <button type="button" id="nextSaturday" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-ocean-700 hover:bg-ocean-50 transition">這週六</button>
                         </div>
                     </div>
                 </div>
@@ -261,8 +267,11 @@
                     為您推薦 <span id="resultCount" class="text-ocean-600 text-2xl">0</span> 個符合預算的目的地<span id="overCount" class="text-sm font-bold text-amber-600"></span>
                 </h3>
                 <p id="summarySubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+                <p id="cribNotice" class="text-xs text-slate-500 mt-1"></p>
+                <p id="dateNotice" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2"></p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="shareBtn" class="text-sm font-bold bg-white border border-slate-200 rounded-xl px-3 py-2 text-ocean-700 hover:bg-ocean-50 transition shadow-sm"><i class="fa-solid fa-share-nodes mr-1"></i><span id="shareLabel">分享條件</span></button>
                 <span class="text-xs font-bold text-slate-500">排序方式：</span>
                 <select id="sortSelect" class="text-sm font-bold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 outline-none focus:ring-2 focus:ring-ocean-500 cursor-pointer shadow-sm">
                     <option value="value">CP 值優先（親子友善＋省錢）</option>
@@ -367,6 +376,13 @@
                     </div>
                 </div>
 
+                <!-- 雨天備案與季節 -->
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700">
+                    <strong class="text-sky-800 block mb-0.5"><i class="fa-solid fa-umbrella mr-1.5"></i>雨天備案</strong>
+                    <span id="modalRainy"></span>
+                    <span id="modalSeason" class="block mt-1.5 font-semibold text-sky-800"></span>
+                </div>
+
                 <!-- 帶寶寶小提醒 -->
                 <div class="bg-sunset-50 border border-sunset-200 rounded-2xl p-4 flex items-start gap-3">
                     <i class="fa-solid fa-lightbulb text-sunset-500 text-lg mt-0.5"></i>
@@ -384,6 +400,26 @@
                     <!-- 由 JS 填充 -->
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 收藏比較：底部列與視窗 -->
+    <div id="compareBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-2xl px-4 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <p id="compareNames" class="text-xs font-bold text-slate-700 min-w-0 truncate"></p>
+            <div class="flex gap-2 shrink-0">
+                <button type="button" id="compareClear" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 text-slate-600">清除</button>
+                <button type="button" id="compareOpen" class="text-xs font-bold px-4 py-2 rounded-xl bg-ocean-600 text-white disabled:opacity-40"></button>
+            </div>
+        </div>
+    </div>
+    <div id="compareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+                <h3 class="text-lg font-black text-slate-900">並排比較</h3>
+                <button type="button" id="compareClose" aria-label="關閉比較" class="w-9 h-9 rounded-full bg-slate-100 text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="overflow-auto p-4"><table id="compareTable" class="w-full text-xs text-left"></table></div>
         </div>
     </div>
 
@@ -413,13 +449,14 @@
             // --- 國外旅遊 ---
             {
                 id: 'okinawa',
+                rainy: '美麗海水族館、AEON 來客夢購物中心',
                 name: '沖繩 Okinawa',
                 country: '日本',
                 scope: 'international',
                 tagline: '海景親子天堂・推車超友善',
                 travelTime: '飛行 1h 35m',
                 photo: { file: 'Okinawa Churaumi Aquarium.jpg', hash: '2b', spot: '沖繩美麗海水族館', author: 'Derek Mawhinney', license: 'CC BY-SA 2.5' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 98,
                 flight: {
                     adultPrice: 8800,
@@ -453,13 +490,14 @@
             },
             {
                 id: 'tokyo',
+                rainy: '墨田水族館（晴空塔）、錦糸町站前商場',
                 name: '東京 Tokyo',
                 country: '日本',
                 scope: 'international',
                 tagline: '錦絲町/淺草親子首選・採買超便利',
                 travelTime: '飛行 3h 15m',
                 photo: { file: 'Sensoji 2023.jpg', hash: '43', spot: '淺草寺', author: 'Akonnchiroll', license: 'CC0' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 94,
                 flight: {
                     adultPrice: 12500,
@@ -493,13 +531,14 @@
             },
             {
                 id: 'osaka',
+                rainy: '海遊館、Kids Plaza 大阪（2027 年 4 月起換營運單位，請先查）',
                 name: '大阪 Osaka',
                 country: '日本',
                 scope: 'international',
                 tagline: '美食購物天堂・環球影城/海遊館',
                 travelTime: '飛行 2h 45m',
                 photo: { file: 'Osaka Dotonbori Ebisu Bridge.jpg', hash: 'f4', spot: '道頓堀戎橋', author: 'Type specimen', license: 'CC BY-SA 3.0' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 92,
                 flight: {
                     adultPrice: 11200,
@@ -533,13 +572,14 @@
             },
             {
                 id: 'fukuoka',
+                rainy: '福岡麵包超人兒童博物館、博多運河城',
                 name: '福岡 Fukuoka',
                 country: '日本',
                 scope: 'international',
                 tagline: '機場離市區只要10分鐘・最省力日本行',
                 travelTime: '飛行 2h 20m',
                 photo: { file: 'Seaside Momochi Seaside Park Fukuoka Tower and Marizon at sunset Sawara-ku Fukuoka 20240116.jpg', hash: '05', spot: '福岡塔與百道海濱', author: 'Hirho', license: 'CC BY-SA 4.0', position: 'center 25%' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 97,
                 flight: {
                     adultPrice: 9800,
@@ -573,13 +613,14 @@
             },
             {
                 id: 'busan',
+                rainy: 'SEA LIFE 釜山水族館、新世界 Centum City 百貨',
                 name: '釜山 Busan',
                 country: '韓國',
                 scope: 'international',
                 tagline: '海雲台無敵海景・高CP值出國',
                 travelTime: '飛行 2h 25m',
                 photo: { file: 'Haeundae Beach May 2024.jpg', hash: 'ea', spot: '海雲台海水浴場', author: 'Brit in Seoul', license: 'CC BY-SA 4.0' },
-                tags: ['stroller', 'crib', 'short'],
+                tags: ['stroller', 'short'],
                 babyScore: 88,
                 flight: {
                     adultPrice: 7200,
@@ -613,13 +654,14 @@
             },
             {
                 id: 'seoul',
+                rainy: 'COEX 水族館、樂天世界室內樂園',
                 name: '首爾 Seoul',
                 country: '韓國',
                 scope: 'international',
                 tagline: '購物美食一次滿足・高質感親子飯店',
                 travelTime: '飛行 2h 30m',
                 photo: { file: '광화문 월대.jpg', hash: '63', spot: '景福宮光化門', author: '首爾觀光檔案館', license: 'KOGL Type 1' },
-                tags: ['stroller', 'crib', 'short'],
+                tags: ['stroller', 'short'],
                 babyScore: 84,
                 flight: {
                     adultPrice: 8600,
@@ -654,13 +696,14 @@
             },
             {
                 id: 'bangkok',
+                rainy: 'SEA LIFE Bangkok（Siam Paragon）、ICONSIAM',
                 name: '曼谷 Bangkok',
                 country: '泰國',
                 scope: 'international',
                 tagline: '預算住五星級飯店・室內百貨吹冷氣',
                 travelTime: '飛行 3h 40m',
                 photo: { file: 'เจดีย์ประธานทรงปรางค์วัดอรุณ2.jpg', hash: '2a', spot: '鄭王廟', author: 'Mastertongapollo', license: 'CC BY-SA 4.0' },
-                tags: ['stroller', 'crib', 'nocoach'],
+                tags: ['stroller', 'nocoach'],
                 babyScore: 86,
                 flight: {
                     adultPrice: 8200,
@@ -694,13 +737,14 @@
             },
             {
                 id: 'hokkaido',
+                rainy: 'AOAO SAPPORO 水族館、札幌站地下街',
                 name: '北海道札幌 Hokkaido',
                 country: '日本',
                 scope: 'international',
                 tagline: '遼闊公園與美食・超寬敞街道',
                 travelTime: '飛行 4h 00m',
                 photo: { file: 'Odori Park (15982613668).jpg', hash: '6e', spot: '札幌大通公園', author: 'redlegsfan21', license: 'CC BY-SA 2.0' },
-                tags: ['stroller', 'crib'],
+                tags: ['stroller'],
                 babyScore: 91,
                 flight: {
                     adultPrice: 16800,
@@ -734,13 +778,14 @@
             },
             {
                 id: 'cebu',
+                rainy: 'Cebu Ocean Park 水族館、飯店室內遊戲空間',
                 name: '宿霧 Cebu',
                 country: '菲律賓',
                 scope: 'international',
                 tagline: '海島度假村放空・預算超省',
                 travelTime: '飛行 2h 55m',
                 photo: { file: 'Mactan-beach.jpg', hash: 'e8', spot: '麥克坦島海灘', author: 'Lsj', license: 'CC BY-SA 3.0' },
-                tags: ['crib', 'short', 'nocoach'],
+                tags: ['short', 'nocoach'],
                 babyScore: 80,
                 flight: {
                     adultPrice: 6800,
@@ -776,13 +821,14 @@
             // --- 國內旅遊 ---
             {
                 id: 'yilan',
+                rainy: '蘭陽博物館（頭城）、飯店遊戲室',
                 name: '宜蘭礁溪 Yilan',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '溫泉親子飯店天花板・免拉車微旅行',
                 travelTime: '車程 1h 00m',
                 photo: { file: 'Big white cloud over Mt. Sanjiaolun in the morning on 4 June 2020.jpg', hash: '55', spot: '礁溪抹茶山', author: '徐芳蘭', license: 'CC BY 2.0' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 99,
                 flight: {
                     adultPrice: 600,
@@ -792,11 +838,11 @@
                 },
                 hotel: {
                     options: [
-                        { name: '礁溪寒沐酒店', score: 9.0, source: 'Agoda', family: ['遊戲室'] },
-                        { name: '蘭城晶英酒店', score: 9.0, source: 'Agoda', family: ['遊戲室'] }
+                        { name: '礁溪寒沐酒店', score: 9.0, source: 'Agoda', family: ['嬰兒床', '澡盆', '消毒鍋', '遊戲室'] },
+                        { name: '蘭城晶英酒店', score: 9.0, source: 'Agoda', family: ['嬰兒床', '澡盆', '消毒鍋', '兒童遊樂設施'] }
                     ],
                     area: '宜蘭礁溪鄉',
-                    pricePerNight: 7200,
+                    pricePerNight: 7400,
                     highlights: ['房內獨立溫泉池', '寶寶消毒鍋/澡盆/嬰兒床', '超大室內遊戲室', '親子戲水池']
                 },
                 dailyLocalPerAdult: 1200,
@@ -829,13 +875,14 @@
             },
             {
                 id: 'tainan',
+                rainy: '奇美博物館、台南市美術館 2 館',
                 name: '台南 Tainan',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '高鐵直達美食之都・室內親子設施多',
                 travelTime: '高鐵 1h 45m',
                 photo: { file: '20250718奇美博物館.jpg', hash: '64', spot: '奇美博物館', author: 'Adece033090', license: 'CC BY 4.0' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 95,
                 flight: {
                     adultPrice: 2700,
@@ -882,13 +929,14 @@
             },
             {
                 id: 'taichung',
+                rainy: '國立自然科學博物館、國立臺灣美術館',
                 name: '台中 Taichung',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '天氣舒適・超大公園與質感飯店',
                 travelTime: '高鐵 50m',
                 photo: { file: 'National Taichung Theater aerial view 2019.jpg', hash: '31', spot: '臺中國家歌劇院', author: 'Wpcpey', license: 'CC BY 4.0' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 94,
                 flight: {
                     adultPrice: 1400,
@@ -935,13 +983,14 @@
             },
             {
                 id: 'sunmoonlake',
+                rainy: '向山遊客中心、車埕木業展示館',
                 name: '南投日月潭 Sun Moon Lake',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '絕美湖光山色・環湖步道推車友善',
                 travelTime: '車程 2h 30m',
                 photo: { file: 'Sun Moon Lake from Cable Car, Nantou, Dec 2024.jpg', hash: 'ad', spot: '日月潭纜車俯瞰湖景', author: 'Ralff Nestor Nacor', license: 'CC BY-SA 4.0' },
-                tags: ['stroller', 'crib'],
+                tags: ['stroller'],
                 babyScore: 89,
                 flight: {
                     adultPrice: 1200,
@@ -985,13 +1034,14 @@
             },
             {
                 id: 'hualien',
+                rainy: '花蓮縣石雕博物館、花蓮文創園區',
                 name: '花蓮 Hualien',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '太平洋無敵海景・遠雄海洋公園',
                 travelTime: '火車 2h 10m',
                 photo: { file: 'Taiwan 2009 HuaLien City CiSingTan Bay FRD 8343.jpg', hash: 'cc', spot: '七星潭', author: 'Fred Hsu', license: 'CC BY-SA 3.0' },
-                tags: ['crib', 'stroller'],
+                tags: ['stroller'],
                 babyScore: 90,
                 flight: {
                     adultPrice: 1170,
@@ -1038,13 +1088,14 @@
             },
             {
                 id: 'kenting',
+                rainy: '屏東海生館',
                 name: '墾丁 Kenting',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '南國陽光與沙灘・屏東海生館必去',
                 travelTime: '高鐵+車程 3h 00m',
                 photo: { file: 'Eluanbi Lighthouse 20240918-3.jpg', hash: 'bf', spot: '鵝鑾鼻燈塔', author: 'Suicasmo', license: 'CC BY-SA 4.0' },
-                tags: ['crib', 'stroller'],
+                tags: ['stroller'],
                 babyScore: 87,
                 flight: {
                     adultPrice: 3200,
@@ -1091,13 +1142,14 @@
             },
             {
                 id: 'chiayi',
+                rainy: '故宮南院、嘉義市立美術館',
                 name: '嘉義 Chiayi',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '超親民文青小城・故宮南院與火雞肉飯',
                 travelTime: '高鐵 1h 20m',
                 photo: { file: '檜意森活村--張利聰jpg.jpg', hash: '51', spot: '檜意森活村', author: 'Cpc3711', license: 'CC BY-SA 4.0' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 91,
                 flight: {
                     adultPrice: 2100,
@@ -1144,13 +1196,14 @@
             },
             {
                 id: 'taipei_staycation',
+                rainy: 'Xpark 水族館、桃園市兒童美術館',
                 name: '桃園星級微旅行',
                 country: '台灣',
                 scope: 'domestic',
                 tagline: '零交通壓力・極致飯店宅度假',
                 travelTime: '車程 30m',
                 photo: { file: 'Interior of Xpark- 05.2024-06-11.jpg', hash: '94', spot: '桃園 Xpark 水族館', author: '阿道', license: 'CC BY-SA 4.0' },
-                tags: ['stroller', 'crib', 'short', 'nocoach'],
+                tags: ['stroller', 'short', 'nocoach'],
                 babyScore: 96,
                 flight: {
                     adultPrice: 300,
@@ -1203,6 +1256,37 @@
         const INFANT_FARE_RATE = 0.10;      // 未滿 2 歲、不佔位
         const CHILD_FARE_RATE = 0.75;       // 滿 2 歲、佔位（部分廉航收全額）
 
+        const WEEKEND_RATE = 1.4;           // 國內假日房價約為平日 1.4 倍（KAYAK 桃園多間飯店的平日／週末均價相差 35–51%）
+
+        // 三天以上連假（人事行政總處 116 年辦公日曆表）：[首日, 末日, 名稱]
+        const HOLIDAYS = [
+            ['2027-01-01', '2027-01-03', '元旦連假'],
+            ['2027-02-04', '2027-02-10', '春節'],
+            ['2027-02-27', '2027-03-01', '228 連假'],
+            ['2027-04-03', '2027-04-06', '兒童清明連假'],
+            ['2027-04-30', '2027-05-02', '勞動節連假'],
+            ['2027-10-09', '2027-10-11', '國慶連假'],
+            ['2027-10-23', '2027-10-25', '光復節連假'],
+            ['2027-12-24', '2027-12-26', '行憲紀念日連假'],
+            ['2027-12-31', '2028-01-02', '元旦連假']
+        ];
+
+        // 各地季節提醒：[月份, 提醒]；一個月符合多則時只取第一則
+        const TW_SEASON = [[[5, 6], '梅雨季，記得帶雨具並準備室內備案'], [[7, 8, 9], '天氣炎熱又是颱風季，戶外排早晚，出發前看颱風動態']];
+        const SEASONS = {
+            okinawa: [[[5, 6], '梅雨季，多留室內備案'], [[7, 8, 9, 10], '颱風季，建議訂可免費取消的房間'], [[12, 1, 2], '海水偏涼，不適合帶寶寶玩水']],
+            tokyo: [[[6], '梅雨季，記得帶雨具'], [[7, 8], '非常悶熱，白天多待室內'], [[3, 4], '櫻花季，房價和人潮都高'], [[12, 1, 2], '天冷，寶寶要帶厚外套']],
+            busan: [[[7], '雨季，多留室內備案'], [[8], '炎熱，海灘人多'], [[12, 1, 2], '海風很冷，寶寶要戴帽子和手套']],
+            seoul: [[[7], '雨季，多留室內備案'], [[8], '炎熱，白天多待室內'], [[12, 1, 2], '常在零度以下，寶寶要穿雪衣等級保暖']],
+            bangkok: [[[3, 4, 5], '一年最熱的時候，戶外盡量排早晚'], [[6, 7, 8, 9, 10], '雨季，午後常有大雨']],
+            hokkaido: [[[12, 1, 2, 3], '積雪期，推車很難推，建議改用背巾'], [[7, 8], '天氣舒適但是旺季，要早點訂房']],
+            cebu: [[[6, 7, 8, 9, 10, 11, 12], '雨季又可能有颱風，建議訂可免費取消的房間'], [[3, 4, 5], '炎熱，玩水排早上或傍晚']],
+            yilan: [[[10, 11, 12, 1, 2], '宜蘭秋冬多雨，記得帶雨具並準備室內備案'], ...TW_SEASON],
+            kenting: [[[10, 11, 12, 1, 2, 3], '落山風季節，海邊風大，寶寶要防風'], ...TW_SEASON],
+            sunmoonlake: [[[12, 1, 2], '早晚低溫，寶寶要帶厚外套'], ...TW_SEASON]
+        };
+        SEASONS.osaka = SEASONS.fukuoka = SEASONS.tokyo;
+
         const toISODate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const addDays = (iso, n) => {
             const [y, m, d] = iso.split('-').map(Number);
@@ -1223,6 +1307,73 @@
             sortBy: 'value'         // value | priceAsc | priceDesc | babyScore
         });
         const state = getDefaults();
+        const compareIds = []; // 收藏比較，最多 3 個
+
+        // ---------- 記住條件、生日與分享連結 ----------
+        const STORE_KEY = 'budgettrip-filters';
+        const BIRTH_KEY = 'budgettrip-birthday'; // 只存在這台裝置，不會放進分享連結
+        const readStore = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+        const writeStore = (key, val) => { try { val ? localStorage.setItem(key, val) : localStorage.removeItem(key); } catch { /* 無痕模式等情況就不記 */ } };
+        let birthday = readStore(BIRTH_KEY) || '';
+
+        const stateToParams = () => new URLSearchParams({
+            scope: state.scope, a: state.adults, b: state.babies, age: state.babyAge, d: state.days,
+            date: state.departDate, budget: state.budget, tags: [...state.tags].join('.'),
+            over: state.showSlightlyOver ? 1 : 0, sort: state.sortBy, cmp: compareIds.join('.')
+        });
+        function applyParams(q) {
+            const int = (key, min, max) => {
+                const n = Number(q.get(key));
+                return q.has(key) && Number.isInteger(n) && n >= min && n <= max ? n : null;
+            };
+            const pick = (key, list) => (list.includes(q.get(key)) ? q.get(key) : null);
+            const next = {
+                scope: pick('scope', ['all', 'domestic', 'international']),
+                adults: int('a', 1, 8), babies: int('b', 0, 4), babyAge: int('age', 0, 17), days: int('d', 2, 6),
+                budget: int('budget', 5000, 200000),
+                sortBy: pick('sort', ['value', 'priceAsc', 'priceDesc', 'babyScore'])
+            };
+            for (const [key, val] of Object.entries(next)) if (val !== null) state[key] = val;
+            const date = q.get('date') || '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(date) && addDays(date, 0) === date && date >= today()) state.departDate = date;
+            if (q.has('tags')) state.tags = new Set(q.get('tags').split('.').filter(t => ['stroller', 'crib', 'short', 'nocoach'].includes(t)));
+            if (q.has('over')) state.showSlightlyOver = q.get('over') === '1';
+            const ids = (q.get('cmp') || '').split('.').filter(id => DESTINATIONS.some(d => d.id === id));
+            compareIds.splice(0, compareIds.length, ...[...new Set(ids)].slice(0, 3));
+        }
+
+        // 生日 → 回程當天的足歲與月數（機票以回程日的年齡為準）
+        function ageOn(birth, iso) {
+            const [by, bm, bd] = birth.split('-').map(Number);
+            const [y, m, d] = iso.split('-').map(Number);
+            const months = (y - by) * 12 + (m - bm) - (d < bd ? 1 : 0);
+            return { years: Math.floor(months / 12), months: months % 12 };
+        }
+        function applyBirthday() {
+            if (birthday) state.babyAge = Math.max(0, ageOn(birthday, addDays(state.departDate, state.days - 1)).years);
+            else state.babyAge = Math.min(2, state.babyAge);
+            const label = document.getElementById('birthdayAge');
+            const a = birthday ? ageOn(birthday, addDays(state.departDate, state.days - 1)) : null;
+            label.textContent = a ? `回程時 ${a.years} 歲 ${a.months} 個月` : '';
+            document.getElementById('babyAge').classList.toggle('hidden', !!birthday);
+        }
+
+        // ---------- 平日／假日房價 ----------
+        const holidayOf = (iso) => HOLIDAYS.find(([from, to]) => iso >= from && iso <= to);
+        const isDayOff = (iso) => {
+            const [y, m, d] = iso.split('-').map(Number);
+            return [0, 6].includes(new Date(y, m - 1, d).getDay()) || !!holidayOf(iso);
+        };
+        // 隔天放假的晚上算假日房價（週五、週六和連假期間）
+        function stayInfo() {
+            const nights = Array.from({ length: state.days - 1 }, (_, i) => addDays(state.departDate, i));
+            const days = [...nights, addDays(state.departDate, state.days - 1)];
+            return {
+                weekend: nights.filter(n => isDayOff(addDays(n, 1))).length,
+                holiday: days.map(holidayOf).find(Boolean)?.[2] || ''
+            };
+        }
+        const seasonNote = (id) => (SEASONS[id] || TW_SEASON).find(([months]) => months.includes(Number(state.departDate.slice(5, 7))))?.[1] || '';
 
         // 格式化新台幣金額
         const formatTWD = (num) => `NT$ ${Math.round(num).toLocaleString('zh-TW')}`;
@@ -1235,7 +1386,13 @@
         const MIN_HOTEL_SCORE = 8.5;
         const score10 = (h) => (h.score || 0) * (10 / (h.scale || 10));
         const familyPicks = (list) => list.filter(h => score10(h) >= MIN_HOTEL_SCORE && h.family?.length);
-        const hasCrib = (h) => h.family.includes('嬰兒床');
+        const hasCrib = (h) => h.family.includes('嬰兒床') || (state.babyAge < 1 && h.family.some(f => f.startsWith('嬰兒床')));
+        // 「嬰兒床/澡盆」標籤直接看飯店資料，不另外手填
+        const CRIB_ORDER = ['stroller', 'crib', 'short', 'nocoach'];
+        const withCribTag = (item) => {
+            const ok = getHotelOptions(item).some(h => hasCrib(h) || h.family.includes('澡盆'));
+            return { ...item, tags: CRIB_ORDER.filter(t => item.tags.includes(t) || (t === 'crib' && ok)) };
+        };
         const scoreLabel = (h) => `★ ${h.score.toFixed(1)}${h.scale === 5 ? '/5' : ''}`;
 
         // 省錢版：大眾運輸 + 平日一般雙人房 + 小吃與免費景點（國內限定）
@@ -1256,21 +1413,21 @@
                     name: v.hotels[0].name,
                     area: v.area,
                     pricePerNight: v.hotels[0].price,
-                    highlights: [`有${v.hotels[0].family.join('、')}`, '平日雙人房價', '假日可能較貴']
+                    highlights: [`有${v.hotels[0].family.join('、')}`, '平價雙人房']
                 },
                 hotelOptions: v.hotels,
                 dailyLocalPerAdult: SAVER.localPerAdult,
                 dailyLocalPerBaby: SAVER.localPerBaby,
-                babyTip: `省錢版以平日一般雙人房、小吃和免費景點估算，不含付費樂園門票。假日房價常會更高；嬰兒備品數量有限，訂房時請先預約。`
+                babyTip: `省錢版以一般雙人房、小吃和免費景點估算，不含付費樂園門票。嬰兒備品數量有限，訂房時請先預約。`
             };
         }
 
         // 標準版放得進預算就用標準版，放不進才改用省錢版
         function pickPlan(dest) {
             const cost = calculateTripCost(dest);
-            if (!dest.saver || !cost.isOverBudget) return { ...dest, cost };
+            if (!dest.saver || !cost.isOverBudget) return withCribTag({ ...dest, cost });
             const plan = toSaverPlan(dest);
-            return { ...plan, cost: calculateTripCost(plan) };
+            return withCribTag({ ...plan, cost: calculateTripCost(plan) });
         }
 
         function calculateTripCost(dest) {
@@ -1291,7 +1448,11 @@
             // 住宿費用計算：
             // 2位大人內 1 間房，每多 2 位大人加 1 間房；0~2歲寶寶不佔床免費
             const roomsNeeded = Math.max(1, Math.ceil(state.adults / 2));
-            const hotelTotal = dest.hotel.pricePerNight * nights * roomsNeeded;
+            // 國內假日晚加價；國外沒有可靠的加價資料，只提醒不加價
+            const stay = stayInfo();
+            const weekendNights = isIntl ? 0 : stay.weekend;
+            const weekendPrice = Math.round(dest.hotel.pricePerNight * WEEKEND_RATE);
+            const hotelTotal = (dest.hotel.pricePerNight * (nights - weekendNights) + weekendPrice * weekendNights) * roomsNeeded;
 
             // 當地預估餐飲/門票/交通
             const localTotal = (dest.dailyLocalPerAdult * state.adults + dest.dailyLocalPerBaby * state.babies) * state.days;
@@ -1308,6 +1469,9 @@
 
             return {
                 nights,
+                weekendNights,
+                weekendPrice,
+                holiday: stay.holiday,
                 roomsNeeded,
                 adultTransportTotal,
                 lapBabies,
@@ -1342,7 +1506,7 @@
             return [base[0], ...middle, base[base.length - 1]];
         }
 
-        const HOTEL_PRICE_NOTE = '房價是旅遊網站上的平日雙人房參考價，實際請以訂房頁為準。';
+        const HOTEL_PRICE_NOTE = '上面列的是平日雙人房參考價，週五、週六和連假的晚上以 1.4 倍估算，實際請以訂房頁為準。';
 
         // 單一飯店的 Booking.com 查價連結（帶日期、人數）
         function hotelLink(name, dest) {
@@ -1401,10 +1565,23 @@
 
             summarySubtitle.textContent = `目前條件：${state.adults} 位大人${state.babies > 0 ? ` + ${state.babies} 位 ${state.babyAge} 歲寶寶` : ''}・${state.departDate.replace(/-/g, '/')} 出發・${state.days}天${state.days - 1}夜・預算上限 ${formatTWD(state.budget)}`;
 
+            const stay = stayInfo();
+            const notices = [];
+            if (stay.weekend > 0) notices.push(`這趟有 ${stay.weekend} 晚是假日。${state.scope === 'international' ? '' : `國內飯店已用平日 ${WEEKEND_RATE} 倍估算，`}國外飯店沒有加價，實際可能更高。`.replace(state.scope === 'domestic' ? '，國外飯店沒有加價，實際可能更高' : /$^/, ''));
+            if (stay.holiday) notices.push(`遇到${stay.holiday}，房價和機票通常還會更貴，請以訂房頁為準。`);
+            const dateNotice = document.getElementById('dateNotice');
+            dateNotice.textContent = notices.join('');
+            dateNotice.classList.toggle('hidden', notices.length === 0);
+            renderCompareBar();
+            writeStore(STORE_KEY, stateToParams().toString());
+
             // 過濾符合條件的目的地
-            const matched = DESTINATIONS.map(pickPlan).filter(item => {
-                // 旅遊範圍過濾
-                if (state.scope !== 'all' && item.scope !== state.scope) return false;
+            const inScope = DESTINATIONS.map(pickPlan).filter(item => state.scope === 'all' || item.scope === state.scope);
+            const noCrib = state.tags.has('crib')
+                ? inScope.filter(item => !item.tags.includes('crib') && [...state.tags].every(t => t === 'crib' || item.tags.includes(t))) : [];
+            const cribNotice = document.getElementById('cribNotice');
+            cribNotice.textContent = noCrib.length ? `${noCrib.map(i => i.name).join('、')}沒有列出，因為查不到適合 ${state.babyAge} 歲的嬰兒床或澡盆。取消「附嬰兒床/澡盆」就會顯示。` : '';
+            const matched = inScope.filter(item => {
                 // 親子標籤過濾
                 for (const tag of state.tags) {
                     if (!item.tags.includes(tag)) return false;
@@ -1551,7 +1728,7 @@
                                 <span class="text-xs font-black text-sunset-700">${formatTWD(cost.hotelTotal)}</span>
                             </div>
                             <p class="text-xs font-bold text-slate-800">${item.isSaver ? `${item.hotel.name} <span class="text-amber-600">${scoreLabel(item.hotelOptions[0])}</span>` : getHotelOptions(item).map(h => `${h.name} <span class="text-amber-600">${scoreLabel(h)}</span>`).join("、")}</p>
-                            <p class="text-[11px] text-slate-600 mt-0.5">地區：${item.hotel.area}・均價 ${formatTWD(item.hotel.pricePerNight)}/晚</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">地區：${item.hotel.area}・平日約 ${formatTWD(item.hotel.pricePerNight)}/晚${cost.weekendNights ? `，假日約 ${formatTWD(cost.weekendPrice)}（${cost.weekendNights} 晚）` : ''}</p>
                             ${item.hotelOptions?.length > 1 ? `<p class="text-[11px] text-slate-500 mt-1">也可以選：${item.hotelOptions.slice(1).map(h => `${h.name} ${scoreLabel(h)}（約 ${formatTWD(h.price)}）`).join('、')}</p>` : ''}
                             <div class="flex flex-wrap gap-1 mt-2">
                                 ${item.hotel.highlights.slice(0, 3).map(h => `<span class="text-[10px] font-bold bg-white text-sunset-700 border border-sunset-200 px-2 py-0.5 rounded-full">${h}</span>`).join('')}
@@ -1563,7 +1740,11 @@
                             ${item.tags.map(t => `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">#${item.isSaver && t === 'crib' ? (item.hotelOptions.every(hasCrib) ? '可借嬰兒床' : (item.hotelOptions.some(hasCrib) ? '部分飯店有嬰兒床' : '嬰兒床需先問')) : (tagLabels[t] || t)}</span>`).join('')}
                         </div>
 
+                        ${seasonNote(item.id) ? `<p class="text-[11px] font-semibold text-sky-800 bg-sky-50 rounded-xl px-3 py-2">${Number(state.departDate.slice(5, 7))} 月：${seasonNote(item.id)}</p>` : ''}
+
                         <!-- 動作按鈕 -->
+                        <button type="button" data-compare="${item.id}" aria-pressed="${compareIds.includes(item.id)}"
+                                class="w-full py-2 rounded-xl text-xs font-bold border transition ${compareIds.includes(item.id) ? 'bg-ocean-600 border-ocean-600 text-white' : 'bg-white border-slate-200 text-ocean-700 hover:bg-ocean-50'}">${compareIds.includes(item.id) ? '✓ 已加入比較' : '＋ 加入比較'}</button>
                         <button type="button" onclick="openDetailModal('${item.id}')"
                                 class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-ocean-600 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
                             <span>查看詳細行程與比價</span>
@@ -1600,7 +1781,7 @@
             // 填充費用明細表
             const babyRows = [];
             if (!isIntl && state.babies > 0) babyRows.push([`寶寶交通（不佔位免費）× ${state.babies} 位`, '免費']);
-            if (cost.lapBabies > 0) babyRows.push([`嬰兒票（未滿 2 歲，約 10%）× ${cost.lapBabies} 位<span class="block text-[11px] text-slate-500">回程日前會滿 2 歲的話，請改選 2 歲試算</span>`, formatTWD(cost.lapFare * cost.lapBabies)]);
+            if (cost.lapBabies > 0) babyRows.push([`嬰兒票（未滿 2 歲，約 10%）× ${cost.lapBabies} 位<span class="block text-[11px] text-slate-500">${birthday ? '已依生日用回程日年齡計算' : '回程日前會滿 2 歲的話，請填生日或改選 2 歲'}</span>`, formatTWD(cost.lapFare * cost.lapBabies)]);
             if (cost.seatedBabies > 0) babyRows.push([`兒童票（佔位，約 75%）× ${cost.seatedBabies} 位<span class="block text-[11px] text-slate-500">${state.babyAge < 2 ? '每位大人只能抱 1 位嬰兒，其餘須佔位' : '部分廉航的兒童票與大人同價'}</span>`, formatTWD(cost.childFare * cost.seatedBabies)]);
 
             document.getElementById('modalCostTable').innerHTML = `
@@ -1614,7 +1795,7 @@
                     <td class="py-2.5 px-4 text-right font-bold text-slate-800">${amount}</td>
                 </tr>`).join('')}
                 <tr>
-                    <td class="py-2.5 px-4 text-slate-600">住宿：${getHotelOptions(dest)[0].name}${dest.isSaver ? '' : '等級'}（${cost.roomsNeeded}間 × ${cost.nights}晚・寶寶不佔床免費）</td>
+                    <td class="py-2.5 px-4 text-slate-600">住宿：${getHotelOptions(dest)[0].name}${dest.isSaver ? '' : '等級'}（${cost.roomsNeeded}間 × ${cost.nights}晚・寶寶不佔床免費）${cost.weekendNights ? `<span class="block text-[11px] text-slate-500">含 ${cost.weekendNights} 晚假日，每晚約 ${formatTWD(cost.weekendPrice)}</span>` : ''}</td>
                     <td class="py-2.5 px-4 text-right font-bold text-slate-800">${formatTWD(cost.hotelTotal)}</td>
                 </tr>
                 <tr>
@@ -1640,7 +1821,7 @@
             `).join('');
             document.getElementById('modalHotelNote').textContent = `只列 ${MIN_HOTEL_SCORE} 分以上（滿分 10），而且查得到嬰幼兒備品或兒童設施的飯店，資料為 2026/12/29 查到的。備品數量有限，訂房時請先跟飯店確認。` + (dest.hotelOptions
                 ? `總花費用第一間計算。${HOTEL_PRICE_NOTE}`
-                : `總花費用均價 ${formatTWD(dest.hotel.pricePerNight)}／晚估算，各飯店實際房價請點「查房價」。`);
+                : `總花費用平日均價 ${formatTWD(dest.hotel.pricePerNight)}／晚估算${isIntl ? '' : '，假日晚以 1.4 倍計'}，各飯店實際房價請點「查房價」。`);
 
             // 填充行程建議
             const note = document.getElementById('modalItineraryNote');
@@ -1654,6 +1835,9 @@
             `).join('');
 
             document.getElementById('modalBabyTip').textContent = dest.babyTip;
+            document.getElementById('modalRainy').textContent = `${dest.rainy}（休館日請先查）`;
+            const season = seasonNote(dest.id);
+            document.getElementById('modalSeason').textContent = season ? `${Number(state.departDate.slice(5, 7))} 月：${season}。` : '';
 
             // 比價搜尋按鈕
             const links = buildLinks(dest);
@@ -1670,6 +1854,71 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.style.overflow = 'hidden';
+        }
+
+        // ---------- 收藏比較 ----------
+        const comparePlans = () => compareIds.map(id => pickPlan(DESTINATIONS.find(d => d.id === id)));
+        function renderCompareBar() {
+            const n = compareIds.length;
+            document.getElementById('compareBar').classList.toggle('hidden', n === 0);
+            document.body.style.paddingBottom = n ? '72px' : '';
+            document.getElementById('compareNames').textContent = comparePlans().map(p => p.name).join('、');
+            const open = document.getElementById('compareOpen');
+            open.textContent = n < 2 ? '再選 1 個' : `比較 ${n} 個`;
+            open.disabled = n < 2;
+        }
+        function toggleCompare(id) {
+            const at = compareIds.indexOf(id);
+            if (at >= 0) compareIds.splice(at, 1);
+            else if (compareIds.length < 3) compareIds.push(id);
+            else {
+                document.getElementById('compareNames').textContent = '最多比較 3 個，請先取消一個';
+                return;
+            }
+            renderResults();
+        }
+        function openCompare() {
+            const plans = comparePlans();
+            const min = Math.min(...plans.map(p => p.cost.total));
+            const rows = [
+                ['總花費', p => `<strong class="text-sm ${p.cost.total === min ? 'text-emerald-600' : 'text-slate-900'}">${formatTWD(p.cost.total)}</strong>${p.cost.total === min ? '<br>最省' : ''}`],
+                ['預算', p => (p.cost.isOverBudget ? `超出 ${formatTWD(-p.cost.diff)}` : `剩 ${formatTWD(p.cost.diff)}`)],
+                ['交通／機票', p => formatTWD(p.cost.transportTotal)],
+                ['住宿', p => formatTWD(p.cost.hotelTotal)],
+                ['吃喝玩', p => formatTWD(p.cost.localTotal)],
+                ['車程', p => p.travelTime],
+                ['親子友善', p => `${p.babyScore} 分`],
+                ['飯店', p => getHotelOptions(p).map(h => `${h.name} ${scoreLabel(h)}`).join('<br>')],
+                ['第一間飯店有', p => getHotelOptions(p)[0].family.join('、')],
+                ['季節', p => seasonNote(p.id) || '沒有特別提醒'],
+                ['雨天備案', p => p.rainy]
+            ];
+            document.getElementById('compareTable').innerHTML = `
+                <thead><tr><th class="p-2 w-16"></th>${plans.map(p => `<th class="p-2 min-w-[120px] text-sm font-black text-slate-900 align-bottom">${p.name}${p.isSaver ? '<br><span class="text-[11px] text-sunset-600">省錢版</span>' : ''}</th>`).join('')}</tr></thead>
+                <tbody class="divide-y divide-slate-100">${rows.map(([label, cell]) => `<tr><th class="p-2 font-bold text-slate-500 align-top">${label}</th>${plans.map(p => `<td class="p-2 align-top text-slate-700 leading-relaxed">${cell(p)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            toggleCompareModal(true);
+        }
+        function toggleCompareModal(show) {
+            const m = document.getElementById('compareModal');
+            m.classList.toggle('hidden', !show);
+            m.classList.toggle('flex', show);
+            document.body.style.overflow = show ? 'hidden' : '';
+        }
+
+        // 分享連結：只放條件，不放生日
+        async function shareConditions() {
+            const url = `${location.origin}${location.pathname}?${stateToParams()}`;
+            const label = document.getElementById('shareLabel');
+            try {
+                if (navigator.share) await navigator.share({ title: 'BudgetTrip 親子旅遊', url });
+                else {
+                    await navigator.clipboard.writeText(url);
+                    label.textContent = '已複製連結';
+                    setTimeout(() => { label.textContent = '分享條件'; }, 2000);
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') window.prompt('複製這個連結：', url);
+            }
         }
 
         function closeDetailModal() {
@@ -1703,7 +1952,10 @@
             });
             document.getElementById('adultCount').textContent = state.adults;
             document.getElementById('babyCount').textContent = state.babies;
-            document.getElementById('babyAge').value = state.babyAge;
+            document.getElementById('babyBirthday').max = today();
+            document.getElementById('babyBirthday').value = birthday;
+            applyBirthday();
+            document.getElementById('babyAge').value = Math.min(2, state.babyAge);
             document.getElementById('tripDays').value = state.days;
             document.getElementById('departDate').min = today();
             document.getElementById('departDate').value = state.departDate;
@@ -1763,6 +2015,7 @@
             // 天數
             document.getElementById('tripDays').addEventListener('change', (e) => {
                 state.days = Number(e.target.value);
+                applyBirthday();
                 renderResults();
             });
 
@@ -1771,8 +2024,34 @@
                 const picked = e.target.value;
                 state.departDate = picked && picked >= today() ? picked : getDefaults().departDate;
                 e.target.value = state.departDate;
+                applyBirthday();
                 renderResults();
             });
+            // 最近的週六（今天是週六就跳到下週）
+            document.getElementById('nextSaturday').addEventListener('click', () => {
+                state.departDate = addDays(today(), (6 - new Date().getDay()) || 7);
+                syncControls();
+                renderResults();
+            });
+            document.getElementById('babyBirthday').addEventListener('change', (e) => {
+                birthday = e.target.value && e.target.value <= today() ? e.target.value : '';
+                writeStore(BIRTH_KEY, birthday);
+                syncControls();
+                renderResults();
+            });
+
+            // 比較與分享
+            document.getElementById('resultsGrid').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-compare]');
+                if (btn) toggleCompare(btn.dataset.compare);
+            });
+            document.getElementById('compareOpen').addEventListener('click', openCompare);
+            document.getElementById('compareClear').addEventListener('click', () => { compareIds.length = 0; renderResults(); });
+            document.getElementById('compareClose').addEventListener('click', () => toggleCompareModal(false));
+            document.getElementById('compareModal').addEventListener('click', (e) => {
+                if (e.target.id === 'compareModal') toggleCompareModal(false);
+            });
+            document.getElementById('shareBtn').addEventListener('click', shareConditions);
 
             // 預算滑桿與輸入框同步
             const slider = document.getElementById('budgetSlider');
@@ -1847,6 +2126,9 @@
         // 初始化
         window.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.js-estimate-date').forEach(el => { el.textContent = ESTIMATE_DATE; });
+            // 有分享連結就用連結的條件，否則用上次的；讀完把網址還原，重新整理才不會蓋掉新選的
+            applyParams(new URLSearchParams(location.search.includes('scope=') ? location.search : readStore(STORE_KEY) || ''));
+            if (location.search.includes('scope=')) history.replaceState(null, '', location.pathname);
             syncControls();
             bindEvents();
             renderResults();
