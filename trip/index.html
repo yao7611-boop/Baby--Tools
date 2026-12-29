@@ -218,6 +218,7 @@
                     <!-- 快捷預算按鈕 -->
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-bold text-slate-400 mr-1">快捷金額：</span>
+                        <button type="button" data-budget="5000" class="budget-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-ocean-100 hover:text-ocean-700 transition">5千</button>
                         <button type="button" data-budget="15000" class="budget-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-ocean-100 hover:text-ocean-700 transition">1.5萬</button>
                         <button type="button" data-budget="30000" class="budget-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-ocean-100 hover:text-ocean-700 transition">3萬</button>
                         <button type="button" data-budget="50000" class="budget-chip px-3 py-1.5 rounded-full text-xs font-bold bg-ocean-600 text-white shadow-sm transition">5萬</button>
@@ -283,7 +284,8 @@
                 <i class="fa-solid fa-compass"></i>
             </div>
             <h4 class="text-lg font-bold text-slate-800">目前預算下沒有完全符合的方案</h4>
-            <p class="text-sm text-slate-500 mt-1 mb-5">試著提高一點預算、減少旅遊天數，或放寬親子友善篩選標籤。</p>
+            <p id="emptyHint" class="text-sm text-slate-500 mt-1 mb-5 px-4"></p>
+            <button type="button" id="raiseBudgetBtn" class="px-5 py-2.5 mb-2 rounded-xl bg-sunset-500 text-white font-bold text-sm hover:bg-sunset-600 transition shadow-sm"></button>
             <button type="button" id="resetFilterBtn" class="px-5 py-2.5 rounded-xl bg-ocean-600 text-white font-bold text-sm hover:bg-ocean-700 transition shadow-sm">
                 重設為預設條件 (5萬元)
             </button>
@@ -757,6 +759,13 @@
                     '張美阿嬤農場餵小動物 → 飯店戲水池',
                     '湯圍溝公園散步 → 幾米主題廣場拍照'
                 ],
+                saver: {
+                    travelTime: '客運約 1 小時', near: true,
+                    transport: 210, transportLabel: '國道客運（台北－礁溪來回）',
+                    hotel: '礁溪平價旅館／民宿', pricePerNight: 1900, area: '礁溪轉運站周邊',
+                    firstDay: '客運到礁溪 → 逛礁溪街上吃小吃 → 入住休息',
+                    lastDay: '礁溪溫泉公園草地放風 → 吃蔥油餅當午餐 → 搭客運返家'
+                },
                 search: { hotel: '礁溪', agoda: 'yilan-tw' }
             },
             {
@@ -795,6 +804,13 @@
                     '國立臺灣歷史博物館與戶外園區 → 早點吃晚餐',
                     '台南市美術館 2 館吹冷氣 → 藍晒圖文創園區散步'
                 ],
+                saver: {
+                    travelTime: '客運約 4.5 小時', near: false,
+                    transport: 1000, transportLabel: '國道客運（台北－台南來回）',
+                    hotel: '台南市區平價旅館', pricePerNight: 1700, area: '台南火車站周邊',
+                    firstDay: '抵達台南 → 臺南公園推車散步 → 國華街早點吃晚餐',
+                    lastDay: '林百貨與孔廟周邊散步 → 吃碗牛肉湯 → 搭客運返家'
+                },
                 search: { hotel: '台南', agoda: 'tainan-tw' }
             },
             {
@@ -833,6 +849,13 @@
                     '秋紅谷公園 → 臺中國家歌劇院空中花園',
                     '高美濕地看夕陽（風大，記得幫寶寶帶外套）'
                 ],
+                saver: {
+                    travelTime: '客運約 3 小時', near: false,
+                    transport: 600, transportLabel: '國道客運（台北－台中來回）',
+                    hotel: '台中車站平價旅館', pricePerNight: 1700, area: '台中火車站周邊',
+                    firstDay: '抵達台中 → 草悟道推車散步、草地野餐 → 入住休息',
+                    lastDay: '臺中公園湖心亭散步 → 宮原眼科周邊走走 → 搭客運返家'
+                },
                 search: { hotel: '台中', agoda: 'taichung-tw' }
             },
             {
@@ -871,6 +894,13 @@
                     '日月潭纜車看湖景 → 伊達邵吃小吃',
                     '埔里紙教堂園區散步 → 回飯店泡湯'
                 ],
+                saver: {
+                    travelTime: '客運約 4 小時', near: false,
+                    transport: 1000, transportLabel: '國道客運（台北－日月潭來回）',
+                    hotel: '日月潭／埔里平價民宿', pricePerNight: 2000, area: '水社、埔里',
+                    firstDay: '抵達日月潭 → 向山遊客中心看湖景 → 入住休息',
+                    lastDay: '文武廟看湖景 → 買伴手禮 → 搭客運返家'
+                },
                 search: { hotel: '日月潭', agoda: 'nantou-tw' }
             },
             {
@@ -884,7 +914,7 @@
                 tags: ['crib', 'stroller'],
                 babyScore: 90,
                 flight: {
-                    adultPrice: 1000,
+                    adultPrice: 1170,
                     airline: '台鐵新自強號（來回）',
                     schedule: '空間寬敞可放推車，沿途看海',
                     note: '不佔位嬰兒免費'
@@ -909,6 +939,13 @@
                     '花蓮文化創意產業園區 → 市區早點吃晚餐',
                     '雲山水夢幻湖散步 → 飯店親子遊戲區'
                 ],
+                saver: {
+                    travelTime: '區間車約 4 小時', near: false,
+                    transport: 750, transportLabel: '台鐵區間車（台北－花蓮來回）',
+                    hotel: '花蓮市區平價民宿', pricePerNight: 1600, area: '花蓮火車站周邊',
+                    firstDay: '抵達花蓮 → 北濱公園看海散步 → 早點吃晚餐',
+                    lastDay: '七星潭看海、聽浪 → 買麻糬 → 搭火車返家'
+                },
                 search: { hotel: '花蓮', agoda: 'hualien-tw' }
             },
             {
@@ -947,6 +984,13 @@
                     '恆春古城散步 → 傍晚玩沙',
                     '白沙灣踏浪 → 飯店戲水池放鬆'
                 ],
+                saver: {
+                    travelTime: '客運約 8 小時', near: false,
+                    transport: 2000, transportLabel: '國道客運到高雄 + 墾丁客運（來回）',
+                    hotel: '恆春／墾丁平價民宿', pricePerNight: 1700, area: '恆春古城周邊',
+                    firstDay: '抵達恆春 → 恆春老街吃小吃 → 入住休息',
+                    lastDay: '南灣沙灘玩沙 → 吃完午餐搭車返家'
+                },
                 search: { hotel: '墾丁', agoda: 'kenting-tw' }
             },
             {
@@ -985,6 +1029,13 @@
                     '蒜頭糖廠搭五分車 → 回市區吃晚餐',
                     '阿里山林業鐵路車庫園區看火車 → 嘉義市立美術館'
                 ],
+                saver: {
+                    travelTime: '客運約 4 小時', near: false,
+                    transport: 900, transportLabel: '國道客運（台北－嘉義來回）',
+                    hotel: '嘉義市區平價旅館', pricePerNight: 1500, area: '嘉義火車站周邊',
+                    firstDay: '抵達嘉義 → 北門驛看老車站 → 入住休息',
+                    lastDay: '嘉義文化公園放風 → 吃火雞肉飯 → 搭客運返家'
+                },
                 search: { hotel: '嘉義市', agoda: 'chiayi-tw' }
             },
             {
@@ -1023,6 +1074,13 @@
                     '國立臺灣科學教育館室內展區 → 士林官邸散步',
                     '大安森林公園遊戲區 → 飯店泳池放鬆'
                 ],
+                saver: {
+                    name: '桃園平價小旅行', travelTime: '區間車約 40 分', near: true,
+                    transport: 200, transportLabel: '台鐵區間車 + 公車',
+                    hotel: '桃園市區平價旅館', pricePerNight: 1900, area: '桃園／中壢火車站周邊',
+                    firstDay: '桃園火車站出發 → 虎頭山公園散步 → 入住休息',
+                    lastDay: '青埔橫山書法公園或大草地放風 → 華泰名品城吹冷氣 → 返家'
+                },
                 search: { hotel: '桃園', agoda: 'taoyuan-tw' }
             }
         ];
@@ -1062,6 +1120,35 @@
         // ==========================================
         // 3. 核心預算拆分計算引擎
         // ==========================================
+        // 省錢版：大眾運輸 + 平日一般雙人房 + 小吃與免費景點（國內限定）
+        const SAVER = { localPerAdult: 450, localPerBaby: 100, friendlyPenalty: 10 };
+
+        function toSaverPlan(dest) {
+            const v = dest.saver;
+            return {
+                ...dest,
+                isSaver: true,
+                name: v.name || dest.name,
+                tagline: '大眾運輸＋平價住宿＋免費景點',
+                travelTime: v.travelTime,
+                tags: v.near ? dest.tags : dest.tags.filter(t => t !== 'short' && t !== 'nocoach'),
+                babyScore: dest.babyScore - SAVER.friendlyPenalty,
+                flight: { adultPrice: v.transport, airline: v.transportLabel, schedule: '以台北出發估算，班次請查客運或台鐵' },
+                hotel: { name: v.hotel, area: v.area, pricePerNight: v.pricePerNight, highlights: ['平日一般雙人房', '嬰兒床需先問', '假日可能較貴'] },
+                dailyLocalPerAdult: SAVER.localPerAdult,
+                dailyLocalPerBaby: SAVER.localPerBaby,
+                babyTip: `省錢版以平日一般雙人房、小吃和免費景點估算，不含付費樂園門票。假日房價常會更高；嬰兒床、澡盆不一定有，訂房前請先問。`
+            };
+        }
+
+        // 標準版放得進預算就用標準版，放不進才改用省錢版
+        function pickPlan(dest) {
+            const cost = calculateTripCost(dest);
+            if (!dest.saver || !cost.isOverBudget) return { ...dest, cost };
+            const plan = toSaverPlan(dest);
+            return { ...plan, cost: calculateTripCost(plan) };
+        }
+
         function calculateTripCost(dest) {
             const nights = Math.max(1, state.days - 1);
             const isIntl = dest.scope === 'international';
@@ -1119,6 +1206,14 @@
         function buildItinerary(dest) {
             const strip = (line) => line.replace(/^Day \d+：/, '');
             const base = dest.itinerary.map(strip);
+            if (dest.isSaver) {
+                // 平價住宿沒有泳池、遊戲室，把相關安排換成回住處休息
+                const simplify = (line) => line
+                    .replace(/^飯店自助早餐 → /, '')
+                    .replace(/\s*→\s*[^→]*(?:飯店|溫泉泡澡)[^→]*/g, ' → 回住處休息');
+                const pool = [...dest.extraDays, ...base.slice(1, -1)].map(simplify);
+                return [dest.saver.firstDay, ...pool.slice(0, state.days - 2), dest.saver.lastDay];
+            }
             const middle = [...base.slice(1, -1), ...dest.extraDays].slice(0, state.days - 2);
             return [base[0], ...middle, base[base.length - 1]];
         }
@@ -1164,16 +1259,16 @@
             summarySubtitle.textContent = `目前條件：${state.adults} 位大人${state.babies > 0 ? ` + ${state.babies} 位 ${state.babyAge} 歲寶寶` : ''}・${state.departDate.replace(/-/g, '/')} 出發・${state.days}天${state.days - 1}夜・預算上限 ${formatTWD(state.budget)}`;
 
             // 過濾符合條件的目的地
-            let filtered = DESTINATIONS.map(dest => ({
-                ...dest,
-                cost: calculateTripCost(dest)
-            })).filter(item => {
+            const matched = DESTINATIONS.map(pickPlan).filter(item => {
                 // 旅遊範圍過濾
                 if (state.scope !== 'all' && item.scope !== state.scope) return false;
                 // 親子標籤過濾
                 for (const tag of state.tags) {
                     if (!item.tags.includes(tag)) return false;
                 }
+                return true;
+            });
+            const filtered = matched.filter(item => {
                 // 預算過濾
                 if (item.cost.total <= state.budget) return true;
                 if (state.showSlightlyOver && item.cost.overPercent <= MAX_OVER) return true;
@@ -1198,6 +1293,16 @@
 
             if (filtered.length === 0) {
                 grid.classList.add('hidden');
+                const cheapest = matched.reduce((min, item) => (!min || item.cost.total < min.cost.total ? item : min), null);
+                const suggested = cheapest ? Math.ceil(cheapest.cost.total / 1000) * 1000 : 0;
+                const canRaise = cheapest && suggested <= 200000;
+                document.getElementById('emptyHint').textContent = cheapest
+                    ? `依目前人數和天數，最省的是${cheapest.name}，約 ${formatTWD(cheapest.cost.total)}。可以調高預算或減少天數。`
+                    : '沒有目的地同時符合所有親子條件，請取消一兩個標籤再試。';
+                const raiseBtn = document.getElementById('raiseBudgetBtn');
+                raiseBtn.classList.toggle('hidden', !canRaise);
+                raiseBtn.textContent = `把預算調到 ${formatTWD(suggested)}`;
+                raiseBtn.dataset.budget = suggested;
                 emptyState.classList.remove('hidden');
                 return;
             }
@@ -1235,6 +1340,7 @@
                             <span class="${isIntl ? 'bg-ocean-600' : 'bg-teal-600'} text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
                                 ${isIntl ? '國外・含機票' : '國內旅遊'}
                             </span>
+                            ${item.isSaver ? '<span class="bg-sunset-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">省錢版</span>' : ''}
                             <span class="bg-black/50 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
                                 <i class="fa-regular fa-clock mr-1"></i>${item.travelTime}
                             </span>
@@ -1297,7 +1403,7 @@
                         <div class="bg-sunset-50/70 border border-sunset-100 rounded-2xl p-3">
                             <div class="flex items-center justify-between mb-1">
                                 <span class="text-xs font-black text-sunset-800">
-                                    <i class="fa-solid fa-hotel mr-1.5"></i>最優親子住宿 (${cost.nights}晚)
+                                    <i class="fa-solid fa-hotel mr-1.5"></i>${item.isSaver ? '平價住宿' : '最優親子住宿'} (${cost.nights}晚)
                                 </span>
                                 <span class="text-xs font-black text-sunset-700">${formatTWD(cost.hotelTotal)}</span>
                             </div>
@@ -1310,7 +1416,7 @@
 
                         <!-- 標籤 -->
                         <div class="flex flex-wrap gap-1.5 mt-auto pt-1">
-                            ${item.tags.map(t => `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">#${tagLabels[t] || t}</span>`).join('')}
+                            ${item.tags.map(t => `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">#${item.isSaver && t === 'crib' ? '嬰兒床需先問' : (tagLabels[t] || t)}</span>`).join('')}
                         </div>
 
                         <!-- 動作按鈕 -->
@@ -1329,13 +1435,14 @@
         // 5. Modal 詳細彈窗邏輯
         // ==========================================
         function openDetailModal(destId) {
-            const dest = DESTINATIONS.find(d => d.id === destId);
-            if (!dest) return;
-            const cost = calculateTripCost(dest);
+            const found = DESTINATIONS.find(d => d.id === destId);
+            if (!found) return;
+            const dest = pickPlan(found);
+            const cost = dest.cost;
             const isIntl = dest.scope === 'international';
 
             document.getElementById('modalImage').src = dest.image;
-            document.getElementById('modalScopeBadge').textContent = isIntl ? `國外旅遊・${dest.country}` : '國內旅遊・台灣';
+            document.getElementById('modalScopeBadge').textContent = isIntl ? `國外旅遊・${dest.country}` : `國內旅遊・${dest.isSaver ? '省錢版' : '台灣'}`;
             document.getElementById('modalDurationBadge').textContent = `${state.days}天${cost.nights}夜・${dest.travelTime}`;
             document.getElementById('modalTitle').textContent = dest.name;
             document.getElementById('modalSubtitle').textContent = dest.tagline;
@@ -1545,6 +1652,13 @@
             });
             document.getElementById('sortSelect').addEventListener('change', (e) => {
                 state.sortBy = e.target.value;
+                renderResults();
+            });
+
+            // 無結果時一鍵調高預算
+            document.getElementById('raiseBudgetBtn').addEventListener('click', (e) => {
+                state.budget = Number(e.currentTarget.dataset.budget);
+                syncControls();
                 renderResults();
             });
 
