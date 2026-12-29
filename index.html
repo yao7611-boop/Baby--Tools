@@ -953,8 +953,10 @@
         <select id="restCity" onchange="renderRestaurants()">
           <option value="all">全部地區</option>
           <option value="連鎖">全台連鎖</option>
-          <option value="桃園市">桃園市</option>
-          <option value="新北市">新北市</option>
+          <option value="桃園市">桃園市（全部）</option>
+          <option value="桃園市|龜山區">　龜山區</option>
+          <option value="新北市">新北市（全部）</option>
+          <option value="新北市|林口區">　林口區</option>
           <option value="台北市">台北市</option>
         </select>
         <select id="restChair" onchange="renderRestaurants()">
@@ -968,20 +970,232 @@
         <label class="chip-label"><input type="checkbox" id="fDiaper" onchange="renderRestaurants()" /> 🚼 尿布台/哺乳室</label>
         <label class="chip-label"><input type="checkbox" id="fStroller" onchange="renderRestaurants()" /> 🛒 推車友善</label>
         <label class="chip-label"><input type="checkbox" id="fPlay" onchange="renderRestaurants()" /> 🧸 遊戲區</label>
+        <label class="chip-label"><input type="checkbox" id="fSourced" onchange="renderRestaurants()" /> 📄 只看有紀錄的</label>
+      </div>
+      <div class="chips"><strong>🔎 Google 地圖找附近：</strong><a class="btn-link btn-sky-soft" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%85%92%E7%AB%A5%E9%A4%90%E6%A4%85%20%E9%A4%90%E5%BB%B3%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80">林口區</a><a class="btn-link btn-sky-soft" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%85%92%E7%AB%A5%E9%A4%90%E6%A4%85%20%E9%A4%90%E5%BB%B3%20%E6%A1%83%E5%9C%92%E5%B8%82%E9%BE%9C%E5%B1%B1%E5%8D%80">龜山區</a><a class="btn-link btn-sky-soft" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%85%92%E7%AB%A5%E9%A4%90%E6%A4%85%20%E9%A4%90%E5%BB%B3%20%E6%A1%83%E5%9C%92%E5%B8%82%E6%A1%83%E5%9C%92%E5%8D%80">桃園區</a><a class="btn-link btn-sky-soft" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%85%92%E7%AB%A5%E9%A4%90%E6%A4%85%20%E9%A4%90%E5%BB%B3%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%96%B0%E8%8E%8A%E5%8D%80">新莊區</a>
       </div>
     </div>
     <div class="count-bar">
-      <span>共 <strong id="restCount">7</strong> 間符合條件的餐廳</span>
+      <span>共 <strong id="restCount">18</strong> 間符合條件的餐廳</span>
       <span style="font-size:0.75rem;">設備以現場為準，建議先電話確認</span>
     </div>
     <div id="restGrid" class="grid"><article class="card ">
         <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>林口三井 OUTLET 二館 3F 美食街</h3>
+          <p style="margin-bottom:6px;">林口區・美食街</p>
+          <div class="card-note"><strong>餐椅：</strong>設有固定式幼兒餐椅區<div class="badges" style="margin-top:5px;"><a class="badge b-sky" style="text-decoration:none;" href="https://bigmouthblog.tw/blog/post/linkou-mitsui-outlet-park2" target="_blank" rel="noopener">📄 2026/08 網路紀錄 →</a></div></div>
+          <p style="margin-top:6px;">另有親子共桌區和兒童遊樂區，選擇多，臨時用餐方便。</p>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🧸 遊戲區</span></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9E%97%E5%8F%A3%E4%B8%89%E4%BA%95%20OUTLET%20%E4%BA%8C%E9%A4%A8%203F%20%E7%BE%8E%E9%A3%9F%E8%A1%97%20%E6%96%B0%E5%8C%97%E5%B8%82" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r8')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r8')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r8')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r8')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>主人 想鍋物</h3>
+          <p style="margin-bottom:6px;">林口區・火鍋</p>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童座椅<div class="badges" style="margin-top:5px;"><a class="badge b-sky" style="text-decoration:none;" href="https://vivawei.tw/linkou-food-202606/" target="_blank" rel="noopener">📄 2026/06 網路紀錄 →</a></div></div>
+          <p style="margin-top:6px;">周邊有收費停車場，旁有空中花園。</p>
+          <div class="badges" style="margin-top:8px;"></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E4%B8%BB%E4%BA%BA%20%E6%83%B3%E9%8D%8B%E7%89%A9%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E6%96%87%E5%8C%96%E4%B8%80%E8%B7%AF%E4%B8%80%E6%AE%B5250%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r10')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r10')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r10')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r10')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>The Cafe' By 想 林口旗艦店</h3>
+          <p style="margin-bottom:6px;">林口區・義式早午餐</p>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童椅<div class="badges" style="margin-top:5px;"><a class="badge b-sky" style="text-decoration:none;" href="https://may1215may.pixnet.net/blog/posts/11404530819" target="_blank" rel="noopener">📄 2026/02 網路紀錄 →</a></div></div>
+          <p style="margin-top:6px;">用餐區在 3 樓，推推車可請店員帶搭電梯。電話 02-2602-6522。</p>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=The%20Cafe'%20By%20%E6%83%B3%20%E6%9E%97%E5%8F%A3%E6%97%97%E8%89%A6%E5%BA%97%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E6%96%87%E5%8C%96%E4%B8%80%E8%B7%AF%E4%B8%80%E6%AE%B5250%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r9')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r9')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r9')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r9')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">桃園市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>米炭火燒肉小酒館 龜山文化二路店</h3>
+          <p style="margin-bottom:6px;">龜山區・燒肉</p>
+          <div class="card-note"><strong>餐椅：</strong>有兒童椅可使用<div class="badges" style="margin-top:5px;"><a class="badge b-sky" style="text-decoration:none;" href="https://tianya.tw/mibaba-guishan/" target="_blank" rel="noopener">📄 2026/01 網路紀錄 →</a></div></div>
+          <p style="margin-top:6px;">只有晚餐，17:30 開始。有專人代烤。電話 03-327-1767。</p>
+          <div class="badges" style="margin-top:8px;"></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%B1%B3%E7%82%AD%E7%81%AB%E7%87%92%E8%82%89%E5%B0%8F%E9%85%92%E9%A4%A8%20%E9%BE%9C%E5%B1%B1%E6%96%87%E5%8C%96%E4%BA%8C%E8%B7%AF%E5%BA%97%20%E6%A1%83%E5%9C%92%E5%B8%82%E9%BE%9C%E5%B1%B1%E5%8D%80%E6%96%87%E5%8C%96%E4%BA%8C%E8%B7%AF30-10%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r18')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r18')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r18')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r18')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>The Cafe by 想 三井二館店</h3>
+          <p style="margin-bottom:6px;">林口區・義式</p>
+          <div class="card-note"><strong>餐椅：</strong>有兒童座椅<div class="badges" style="margin-top:5px;"><a class="badge b-sky" style="text-decoration:none;" href="https://dribs-drabs.com/the-cafe-by-mitsui/" target="_blank" rel="noopener">📄 2025/10 網路紀錄 →</a></div></div>
+          <p style="margin-top:6px;">在林口三井 OUTLET 二館內，適合雨天。</p>
+          <div class="badges" style="margin-top:8px;"></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=The%20Cafe%20by%20%E6%83%B3%20%E4%B8%89%E4%BA%95%E4%BA%8C%E9%A4%A8%E5%BA%97%20%E6%96%B0%E5%8C%97%E5%B8%82" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r11')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r11')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r11')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r11')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>貳樓 Second Floor Cafe 林口店</h3>
+          <p style="margin-bottom:6px;">林口區・美式早午餐</p>
+          <div class="card-note"><strong>餐椅：</strong>有兒童座椅<div class="badges" style="margin-top:5px;"><a class="badge b-sky" style="text-decoration:none;" href="https://everyparentingtips.com/secondfloorcafe-linkou/" target="_blank" rel="noopener">📄 2025/09 網路紀錄 →</a></div></div>
+          <p style="margin-top:6px;">有育嬰室，近機捷 A9。</p>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🚼 尿布台/哺乳室</span></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%B2%B3%E6%A8%93%20Second%20Floor%20Cafe%20%E6%9E%97%E5%8F%A3%E5%BA%97%20%E6%96%B0%E5%8C%97%E5%B8%82" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r12')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r12')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r12')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r12')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">桃園市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>虎頭山土雞城</h3>
+          <p style="margin-bottom:6px;">龜山區・中式合菜</p>
+          <div class="card-note"><strong>餐椅：</strong>有兒童座椅<div class="badges" style="margin-top:5px;"><a class="badge b-gray" style="text-decoration:none;" href="https://almablog.tw/blog/post/227319" target="_blank" rel="noopener">📄 2025/05 網路紀錄，較舊 →</a></div></div>
+          <p style="margin-top:6px;">獨立包廂多、有停車場，適合家族聚餐。電話 03-328-4081。</p>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🧸 遊戲區</span></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%99%8E%E9%A0%AD%E5%B1%B1%E5%9C%9F%E9%9B%9E%E5%9F%8E%20%E6%A1%83%E5%9C%92%E5%B8%82%E9%BE%9C%E5%B1%B1%E5%8D%80%E6%A8%B9%E4%BA%BA%E8%B7%AF305%E5%B7%B750%E5%BC%8410%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r17')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r17')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r17')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r17')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>Buono 波兒諾義式廚房 林口店</h3>
+          <p style="margin-bottom:6px;">林口區・義式</p>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童座椅<div class="badges" style="margin-top:5px;"><a class="badge b-gray" style="text-decoration:none;" href="https://www.popdaily.com.tw/mama/965310" target="_blank" rel="noopener">📄 2024/08 網路紀錄，較舊 →</a></div></div>
+          <p style="margin-top:6px;">電話 02-2603-2489。</p>
+          <div class="badges" style="margin-top:8px;"></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=Buono%20%E6%B3%A2%E5%85%92%E8%AB%BE%E7%BE%A9%E5%BC%8F%E5%BB%9A%E6%88%BF%20%E6%9E%97%E5%8F%A3%E5%BA%97%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E6%96%87%E5%8C%96%E4%BA%8C%E8%B7%AF%E4%BA%8C%E6%AE%B588%E5%B7%B727%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r13')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r13')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r13')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r13')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>Walk in Cafe 東湖一店</h3>
+          <p style="margin-bottom:6px;">林口區・咖啡輕食</p>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅<div class="badges" style="margin-top:5px;"><a class="badge b-gray" style="text-decoration:none;" href="https://www.popdaily.com.tw/mama/965310" target="_blank" rel="noopener">📄 2024/08 網路紀錄，較舊 →</a></div></div>
+          <p style="margin-top:6px;">店內有電梯，週一公休。電話 02-2602-2736。</p>
+          <div class="badges" style="margin-top:8px;"></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=Walk%20in%20Cafe%20%E6%9D%B1%E6%B9%96%E4%B8%80%E5%BA%97%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E6%9D%B1%E6%B9%96%E8%B7%AF155%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r14')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r14')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r14')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r14')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>食之有情</h3>
+          <p style="margin-bottom:6px;">林口區・親子餐廳</p>
+          <div class="card-note"><strong>餐椅：</strong>有兒童座椅<div class="badges" style="margin-top:5px;"><a class="badge b-gray" style="text-decoration:none;" href="https://www.walkerland.com.tw/article/view/316626" target="_blank" rel="noopener">📄 2022/01 網路紀錄，較舊 →</a></div></div>
+          <p style="margin-top:6px;">在三井 OUTLET 旁。紀錄較久，去前先確認是否營業：02-2609-2911。</p>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🧸 遊戲區</span></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E9%A3%9F%E4%B9%8B%E6%9C%89%E6%83%85%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E6%96%87%E5%8C%96%E4%B8%89%E8%B7%AF%E4%B8%80%E6%AE%B5358-2%E8%99%9F" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r16')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r16')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r16')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r16')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
+          <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
+          <h3>藏壽司 林口三井 OUTLET 店</h3>
+          <p style="margin-bottom:6px;">林口區・迴轉壽司</p>
+          <div class="card-note"><strong>餐椅：</strong>店家資訊頁列有兒童座椅<div class="badges" style="margin-top:5px;"><a class="badge b-gray" style="text-decoration:none;" href="https://e-pai-ke.com/shop/1146" target="_blank" rel="noopener">📄 網路紀錄，日期不明 →</a></div></div>
+          <p style="margin-top:6px;">查詢頁沒有標示日期。</p>
+          <div class="badges" style="margin-top:8px;"></div>
+          
+        </div>
+        <div>
+          <div class="card-actions">
+      <a class="btn-link btn-sky-soft" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%97%8F%E5%A3%BD%E5%8F%B8%20%E6%9E%97%E5%8F%A3%E4%B8%89%E4%BA%95%20OUTLET%20%E5%BA%97%20%E6%96%B0%E5%8C%97%E5%B8%82" target="_blank" rel="noopener">🧭 導航</a>
+      <button class="btn-light" onclick="toggleVisitedQuick('r15')">標記去過</button>
+      <button class="btn-light" onclick="openNoteModal('r15')">📝 筆記</button>
+      
+    </div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r15')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r15')">🤍 加入</button></div>
+        </div>
+      </article><article class="card ">
+        <div>
           <div class="badges"><span class="badge b-amber">連鎖</span><span class="badge b-green">🪑 含安全帶/提籃</span></div>
           <h3>海底撈火鍋</h3>
           <p style="margin-bottom:6px;">全台分店・火鍋</p>
-          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅，部分分店備嬰兒提籃</div>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅，部分分店備嬰兒提籃<div class="badges" style="margin-top:5px;"><span class="badge b-gray">尚未查證</span></div></div>
           <p style="margin-top:6px;">可借食物剪與兒童餐具，提供蒸蛋。</p>
-          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台/哺乳室</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
           
         </div>
         <div>
@@ -991,16 +1205,16 @@
       <button class="btn-light" onclick="openNoteModal('r1')">📝 筆記</button>
       
     </div>
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;"><button class="btn-rose" onclick="toggleBucket('r1')">🤍 加入</button></div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r1')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r1')">🤍 加入</button></div>
         </div>
       </article><article class="card ">
         <div>
           <div class="badges"><span class="badge b-amber">連鎖</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
           <h3>黑毛屋</h3>
           <p style="margin-bottom:6px;">全台分店・鍋物</p>
-          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅</div>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅<div class="badges" style="margin-top:5px;"><span class="badge b-gray">尚未查證</span></div></div>
           <p style="margin-top:6px;">兒童優惠請洽門市。</p>
-          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台</span><span class="badge b-gray">🛒 推車</span></div>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台/哺乳室</span><span class="badge b-gray">🛒 推車</span></div>
           
         </div>
         <div>
@@ -1010,16 +1224,16 @@
       <button class="btn-light" onclick="openNoteModal('r2')">📝 筆記</button>
       
     </div>
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;"><button class="btn-rose" onclick="toggleBucket('r2')">🤍 加入</button></div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r2')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r2')">🤍 加入</button></div>
         </div>
       </article><article class="card ">
         <div>
           <div class="badges"><span class="badge b-amber">連鎖</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
           <h3>鼎泰豐</h3>
           <p style="margin-bottom:6px;">全台分店・中式</p>
-          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅</div>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅<div class="badges" style="margin-top:5px;"><span class="badge b-gray">尚未查證</span></div></div>
           <p style="margin-top:6px;">主動提供溫水清洗食物剪。</p>
-          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台</span><span class="badge b-gray">🛒 推車</span></div>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台/哺乳室</span><span class="badge b-gray">🛒 推車</span></div>
           
         </div>
         <div>
@@ -1029,16 +1243,16 @@
       <button class="btn-light" onclick="openNoteModal('r3')">📝 筆記</button>
       
     </div>
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;"><button class="btn-rose" onclick="toggleBucket('r3')">🤍 加入</button></div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r3')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r3')">🤍 加入</button></div>
         </div>
       </article><article class="card ">
         <div>
           <div class="badges"><span class="badge b-amber">連鎖</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
           <h3>藏壽司／壽司郎</h3>
           <p style="margin-bottom:6px;">全台分店・日式壽司</p>
-          <div class="card-note"><strong>餐椅：</strong>半開放包廂可加裝兒童椅</div>
+          <div class="card-note"><strong>餐椅：</strong>半開放包廂可加裝兒童椅<div class="badges" style="margin-top:5px;"><span class="badge b-gray">尚未查證</span></div></div>
           <p style="margin-top:6px;">有茶碗蒸、玉子燒、烏龍麵。</p>
-          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台</span><span class="badge b-gray">🛒 推車</span></div>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台/哺乳室</span><span class="badge b-gray">🛒 推車</span></div>
           
         </div>
         <div>
@@ -1048,16 +1262,16 @@
       <button class="btn-light" onclick="openNoteModal('r4')">📝 筆記</button>
       
     </div>
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;"><button class="btn-rose" onclick="toggleBucket('r4')">🤍 加入</button></div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r4')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r4')">🤍 加入</button></div>
         </div>
       </article><article class="card ">
         <div>
           <div class="badges"><span class="badge b-amber">桃園市</span><span class="badge b-green">🪑 含安全帶/提籃</span></div>
           <h3>NICE to MEET U（桃園店）</h3>
           <p style="margin-bottom:6px;">桃園區・咖啡輕食</p>
-          <div class="card-note"><strong>餐椅：</strong>提供寶寶專用座椅</div>
+          <div class="card-note"><strong>餐椅：</strong>提供寶寶專用座椅<div class="badges" style="margin-top:5px;"><span class="badge b-gray">尚未查證</span></div></div>
           <p style="margin-top:6px;">無毒爬行區與副食品寶寶粥。</p>
-          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台/哺乳室</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
           
         </div>
         <div>
@@ -1067,16 +1281,16 @@
       <button class="btn-light" onclick="openNoteModal('r5')">📝 筆記</button>
       
     </div>
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;"><button class="btn-rose" onclick="toggleBucket('r5')">🤍 加入</button></div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r5')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r5')">🤍 加入</button></div>
         </div>
       </article><article class="card ">
         <div>
           <div class="badges"><span class="badge b-amber">新北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
           <h3>糰子カフェ&amp;ブランチ</h3>
           <p style="margin-bottom:6px;">樹林區・日式早午餐</p>
-          <div class="card-note"><strong>餐椅：</strong>空間寬敞備兒童餐椅</div>
+          <div class="card-note"><strong>餐椅：</strong>食記提到兒童餐具，餐椅待確認<div class="badges" style="margin-top:5px;"><span class="badge b-gray">尚未查證</span></div></div>
           <p style="margin-top:6px;">有玩具區、兒童餐與尿布台。</p>
-          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台/哺乳室</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
           
         </div>
         <div>
@@ -1086,16 +1300,16 @@
       <button class="btn-light" onclick="openNoteModal('r6')">📝 筆記</button>
       
     </div>
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;"><button class="btn-rose" onclick="toggleBucket('r6')">🤍 加入</button></div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r6')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r6')">🤍 加入</button></div>
         </div>
       </article><article class="card ">
         <div>
           <div class="badges"><span class="badge b-amber">台北市</span><span class="badge b-amber">🪑 有兒童餐椅</span></div>
           <h3>象園咖啡（內湖店）</h3>
           <p style="margin-bottom:6px;">內湖區・義式</p>
-          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅</div>
+          <div class="card-note"><strong>餐椅：</strong>提供兒童餐椅<div class="badges" style="margin-top:5px;"><span class="badge b-gray">尚未查證</span></div></div>
           <p style="margin-top:6px;">入口有斜坡推車友善，對面碧湖公園。</p>
-          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
+          <div class="badges" style="margin-top:8px;"><span class="badge b-gray">🍴 餐具</span><span class="badge b-gray">🚼 尿布台/哺乳室</span><span class="badge b-gray">🛒 推車</span><span class="badge b-gray">🧸 遊戲區</span></div>
           
         </div>
         <div>
@@ -1105,7 +1319,7 @@
       <button class="btn-light" onclick="openNoteModal('r7')">📝 筆記</button>
       
     </div>
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;"><button class="btn-rose" onclick="toggleBucket('r7')">🤍 加入</button></div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('r7')">🪑 我確認過</button><button class="btn-rose" onclick="toggleBucket('r7')">🤍 加入</button></div>
         </div>
       </article></div>
   </section>
@@ -1149,6 +1363,8 @@
         <label><input type="checkbox" id="noteVisited" /> 我們去過這裡了</label>
       </div>
       <div class="form-row">
+        <div id="chairRow" class="hidden" style="margin-bottom:10px;"><label for="noteChair">🪑 餐椅狀況（親自確認）</label>
+          <select id="noteChair"><option value="">還沒確認</option><option value="belt">有，含安全帶</option><option value="yes">有，沒有安全帶</option><option value="no">沒有餐椅</option></select></div>
         <label>實戰筆記（停車、排隊、餐椅狀況、避雷提醒）</label>
         <textarea id="noteContent" rows="4" placeholder="例如：地下室很好停、假日 11:30 前到不用排隊、兒童餐椅沒有安全帶要自己帶推車..."></textarea>
       </div>
@@ -1325,13 +1541,25 @@
     ]
   };
 
+  // src = 查證來源，on = 該篇日期；沒有 src 的尚未查證
   const DEFAULT_RESTAURANTS = [
+    {"id": "r8", "name": "林口三井 OUTLET 二館 3F 美食街", "city": "新北市", "area": "林口區・美食街", "chairNote": "設有固定式幼兒餐椅區", "play": true, "note": "另有親子共桌區和兒童遊樂區，選擇多，臨時用餐方便。", "src": "https://bigmouthblog.tw/blog/post/linkou-mitsui-outlet-park2", "on": "2026-08", "chairStatus": "yes"},
+    {"id": "r10", "name": "主人 想鍋物", "city": "新北市", "area": "林口區・火鍋", "addr": "新北市林口區文化一路一段250號", "chairNote": "提供兒童座椅", "note": "周邊有收費停車場，旁有空中花園。", "src": "https://vivawei.tw/linkou-food-202606/", "on": "2026-06", "chairStatus": "yes"},
+    {"id": "r9", "name": "The Cafe' By 想 林口旗艦店", "city": "新北市", "area": "林口區・義式早午餐", "addr": "新北市林口區文化一路一段250號", "chairNote": "提供兒童椅", "tableware": true, "note": "用餐區在 3 樓，推推車可請店員帶搭電梯。電話 02-2602-6522。", "src": "https://may1215may.pixnet.net/blog/posts/11404530819", "on": "2026-02", "chairStatus": "yes"},
+    {"id": "r18", "name": "米炭火燒肉小酒館 龜山文化二路店", "city": "桃園市", "area": "龜山區・燒肉", "addr": "桃園市龜山區文化二路30-10號", "chairNote": "有兒童椅可使用", "note": "只有晚餐，17:30 開始。有專人代烤。電話 03-327-1767。", "src": "https://tianya.tw/mibaba-guishan/", "on": "2026-01", "chairStatus": "yes"},
+    {"id": "r11", "name": "The Cafe by 想 三井二館店", "city": "新北市", "area": "林口區・義式", "chairNote": "有兒童座椅", "note": "在林口三井 OUTLET 二館內，適合雨天。", "src": "https://dribs-drabs.com/the-cafe-by-mitsui/", "on": "2025-10", "chairStatus": "yes"},
+    {"id": "r12", "name": "貳樓 Second Floor Cafe 林口店", "city": "新北市", "area": "林口區・美式早午餐", "chairNote": "有兒童座椅", "diaper": true, "note": "有育嬰室，近機捷 A9。", "src": "https://everyparentingtips.com/secondfloorcafe-linkou/", "on": "2025-09", "chairStatus": "yes"},
+    {"id": "r17", "name": "虎頭山土雞城", "city": "桃園市", "area": "龜山區・中式合菜", "addr": "桃園市龜山區樹人路305巷50弄10號", "chairNote": "有兒童座椅", "tableware": true, "play": true, "note": "獨立包廂多、有停車場，適合家族聚餐。電話 03-328-4081。", "src": "https://almablog.tw/blog/post/227319", "on": "2025-05", "chairStatus": "yes"},
+    {"id": "r13", "name": "Buono 波兒諾義式廚房 林口店", "city": "新北市", "area": "林口區・義式", "addr": "新北市林口區文化二路二段88巷27號", "chairNote": "提供兒童座椅", "note": "電話 02-2603-2489。", "src": "https://www.popdaily.com.tw/mama/965310", "on": "2024-08", "chairStatus": "yes"},
+    {"id": "r14", "name": "Walk in Cafe 東湖一店", "city": "新北市", "area": "林口區・咖啡輕食", "addr": "新北市林口區東湖路155號", "chairNote": "提供兒童餐椅", "note": "店內有電梯，週一公休。電話 02-2602-2736。", "src": "https://www.popdaily.com.tw/mama/965310", "on": "2024-08", "chairStatus": "yes"},
+    {"id": "r16", "name": "食之有情", "city": "新北市", "area": "林口區・親子餐廳", "addr": "新北市林口區文化三路一段358-2號", "chairNote": "有兒童座椅", "tableware": true, "play": true, "note": "在三井 OUTLET 旁。紀錄較久，去前先確認是否營業：02-2609-2911。", "src": "https://www.walkerland.com.tw/article/view/316626", "on": "2022-01", "chairStatus": "yes"},
+    {"id": "r15", "name": "藏壽司 林口三井 OUTLET 店", "city": "新北市", "area": "林口區・迴轉壽司", "chairNote": "店家資訊頁列有兒童座椅", "note": "查詢頁沒有標示日期。", "src": "https://e-pai-ke.com/shop/1146", "on": "", "chairStatus": "yes"},
     { id: "r1", name: "海底撈火鍋", city: "連鎖", area: "全台分店・火鍋", chairStatus: "belt", chairNote: "提供兒童餐椅，部分分店備嬰兒提籃", tableware: true, diaper: true, stroller: true, play: true, note: "可借食物剪與兒童餐具，提供蒸蛋。" },
     { id: "r2", name: "黑毛屋", city: "連鎖", area: "全台分店・鍋物", chairStatus: "yes", chairNote: "提供兒童餐椅", tableware: true, diaper: true, stroller: true, play: false, note: "兒童優惠請洽門市。" },
     { id: "r3", name: "鼎泰豐", city: "連鎖", area: "全台分店・中式", chairStatus: "yes", chairNote: "提供兒童餐椅", tableware: true, diaper: true, stroller: true, play: false, note: "主動提供溫水清洗食物剪。" },
     { id: "r4", name: "藏壽司／壽司郎", city: "連鎖", area: "全台分店・日式壽司", chairStatus: "yes", chairNote: "半開放包廂可加裝兒童椅", tableware: true, diaper: true, stroller: true, play: false, note: "有茶碗蒸、玉子燒、烏龍麵。" },
     { id: "r5", name: "NICE to MEET U（桃園店）", city: "桃園市", area: "桃園區・咖啡輕食", chairStatus: "belt", chairNote: "提供寶寶專用座椅", tableware: true, diaper: true, stroller: true, play: true, note: "無毒爬行區與副食品寶寶粥。" },
-    { id: "r6", name: "糰子カフェ&ブランチ", city: "新北市", area: "樹林區・日式早午餐", chairStatus: "yes", chairNote: "空間寬敞備兒童餐椅", tableware: true, diaper: true, stroller: true, play: true, note: "有玩具區、兒童餐與尿布台。" },
+    { id: "r6", name: "糰子カフェ&ブランチ", city: "新北市", area: "樹林區・日式早午餐", chairStatus: "yes", chairNote: "食記提到兒童餐具，餐椅待確認", tableware: true, diaper: true, stroller: true, play: true, note: "有玩具區、兒童餐與尿布台。" },
     { id: "r7", name: "象園咖啡（內湖店）", city: "台北市", area: "內湖區・義式", chairStatus: "yes", chairNote: "提供兒童餐椅", tableware: true, diaper: true, stroller: true, play: true, note: "入口有斜坡推車友善，對面碧湖公園。" }
   ];
 
@@ -1356,7 +1584,11 @@
     const out = {};
     if (obj && typeof obj === "object" && !Array.isArray(obj)) {
       Object.keys(obj).forEach(k => {
-        if (validId(k) && obj[k] && !OLD_SAMPLE_IDS.includes(k)) out[k] = { visited: !!obj[k].visited, note: String(obj[k].note || "") };
+        if (validId(k) && obj[k] && !OLD_SAMPLE_IDS.includes(k)) {
+          out[k] = { visited: !!obj[k].visited, note: String(obj[k].note || "") };
+          const c = obj[k].chair;
+          if (c && ["belt", "yes", "no"].includes(c.s) && /^\d{4}-\d\d-\d\d$/.test(c.d)) out[k].chair = { s: c.s, d: c.d };
+        }
       });
     }
     return out;
@@ -1442,6 +1674,10 @@
     return false;
   }
 
+  function todayStr() {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  }
   function lookup(id) {
     const e = allEvents().find(x => x.id === id);
     if (e) return { title: e.title, type: "景點", meta: e.city + e.area };
@@ -1505,17 +1741,22 @@
     $("noteModalTitle").textContent = "📝 " + item.title;
     $("noteVisited").checked = !!rec.visited;
     $("noteContent").value = rec.note || "";
+    $("chairRow").classList.toggle("hidden", !allRests().some(r => r.id === id));
+    $("noteChair").value = rec.chair ? rec.chair.s : "";
     openModal("noteModal");
   }
   function toggleVisitedQuick(id) {
     const rec = userNotes[id] || { visited: false, note: "" };
-    userNotes[id] = { visited: !rec.visited, note: rec.note };
+    userNotes[id] = { ...rec, visited: !rec.visited };
     saveAll(); renderAll();
   }
   $("noteForm").addEventListener("submit", e => {
     e.preventDefault();
     if (!activeNoteId) return;
-    userNotes[activeNoteId] = { visited: $("noteVisited").checked, note: $("noteContent").value.trim() };
+    const old = userNotes[activeNoteId] || {}, s = $("noteChair").value;
+    const rec = { visited: $("noteVisited").checked, note: $("noteContent").value.trim() };
+    if (s) rec.chair = old.chair && old.chair.s === s ? old.chair : { s, d: todayStr() };
+    userNotes[activeNoteId] = rec;
     saveAll(); closeModal("noteModal"); renderAll();
   });
 
@@ -1559,6 +1800,8 @@
         const both = a.note && b.note && !a.note.includes(b.note);
         const note = !a.note ? b.note : !both ? a.note : b.note.includes(a.note) ? b.note : a.note + "\n" + b.note;
         userNotes[k] = { visited: a.visited || b.visited, note };
+        const chair = !a.chair ? b.chair : !b.chair || a.chair.d >= b.chair.d ? a.chair : b.chair; // 保留較新的確認
+        if (chair) userNotes[k].chair = chair;
       });
     }
     saveAll(); renderAll();
@@ -1828,36 +2071,50 @@
     $("centersGrid").innerHTML = courseHtml + centerHtml;
   }
 
-  const restQuery = r => r.city === "連鎖" ? r.name : r.name + " " + r.city;
+  const restQuery = r => r.addr ? r.name + " " + r.addr : r.city === "連鎖" ? r.name : r.name + " " + r.city;
+  const chairOf = r => (recOf(r.id).chair || {}).s || r.chairStatus; // 自己確認過的優先
+  function proof(r) {
+    const c = recOf(r.id).chair;
+    if (c) return `<span class="badge b-green">✓ 我們 ${c.d.slice(0, 7).replace("-", "/")} 確認過</span>`;
+    if (isCustom(r)) return `<span class="badge b-gray">自行新增</span>`;
+    if (!r.src) return `<span class="badge b-gray">尚未查證</span>`;
+    const now = new Date(), [y, m] = (r.on || "0-0").split("-").map(Number);
+    const old = !r.on || (now.getFullYear() - y) * 12 + now.getMonth() + 1 - m > 18;
+    return `<a class="badge ${old ? "b-gray" : "b-sky"}" style="text-decoration:none;" href="${esc(r.src)}" target="_blank" rel="noopener">📄 ${r.on ? r.on.replace("-", "/") + " 網路紀錄" : "網路紀錄，日期不明"}${old && r.on ? "，較舊" : ""} →</a>`;
+  }
   function renderRestaurants() {
     const q = $("restSearch").value.trim().toLowerCase();
-    const city = $("restCity").value, chair = $("restChair").value;
+    const [city, area] = $("restCity").value.split("|"), chair = $("restChair").value;
     const need = [["fTableware", "tableware"], ["fDiaper", "diaper"], ["fStroller", "stroller"], ["fPlay", "play"]].filter(([el]) => $(el).checked).map(x => x[1]);
     const list = allRests().filter(r => {
       if (q && !(r.name + r.city + r.area + r.note + r.chairNote + recOf(r.id).note).toLowerCase().includes(q)) return false;
       if (city !== "all" && r.city !== city) return false;
-      if (chair === "yes" && r.chairStatus === "no") return false;
-      if (chair === "belt" && r.chairStatus !== "belt") return false;
+      if (area && !r.area.startsWith(area)) return false;
+      const st = chairOf(r);
+      if (chair === "yes" && st === "no") return false;
+      if (chair === "belt" && st !== "belt") return false;
+      if ($("fSourced").checked && !r.src && !recOf(r.id).chair) return false;
       return need.every(k => r[k]);
     });
     $("restCount").textContent = list.length;
     $("restGrid").innerHTML = list.map(r => {
       const rec = recOf(r.id);
-      const badge = r.chairStatus === "belt" ? `<span class="badge b-green">🪑 含安全帶/提籃</span>` : r.chairStatus === "yes" ? `<span class="badge b-amber">🪑 有兒童餐椅</span>` : `<span class="badge b-gray">無兒童餐椅</span>`;
-      const tags = [r.tableware && "🍴 餐具", r.diaper && "🚼 尿布台", r.stroller && "🛒 推車", r.play && "🧸 遊戲區"].filter(Boolean).map(t => `<span class="badge b-gray">${t}</span>`).join("");
+      const st = chairOf(r);
+      const badge = st === "belt" ? `<span class="badge b-green">🪑 含安全帶/提籃</span>` : st === "yes" ? `<span class="badge b-amber">🪑 有兒童餐椅</span>` : `<span class="badge b-gray">無兒童餐椅</span>`;
+      const tags = [r.tableware && "🍴 餐具", r.diaper && "🚼 尿布台/哺乳室", r.stroller && "🛒 推車", r.play && "🧸 遊戲區"].filter(Boolean).map(t => `<span class="badge b-gray">${t}</span>`).join("");
       return `<article class="card ${rec.visited ? "visited" : ""}">
         <div>
           <div class="badges"><span class="badge b-amber">${esc(r.city)}</span>${badge}${visitedBadge(rec)}</div>
           <h3>${esc(r.name)}</h3>
           <p style="margin-bottom:6px;">${esc(r.area)}</p>
-          <div class="card-note"><strong>餐椅：</strong>${esc(r.chairNote)}</div>
+          <div class="card-note"><strong>餐椅：</strong>${esc(r.chairNote)}<div class="badges" style="margin-top:5px;">${proof(r)}</div></div>
           <p style="margin-top:6px;">${esc(r.note)}</p>
           <div class="badges" style="margin-top:8px;">${tags}</div>
           ${noteBox(rec)}
         </div>
         <div>
           ${actions(r.id, restQuery(r))}
-          <div class="card-foot" style="justify-content:flex-end;margin-top:8px;">${saveBtn(r.id)}</div>
+          <div class="card-foot" style="margin-top:8px;"><button class="btn-light" onclick="openNoteModal('${r.id}')">🪑 我確認過</button>${saveBtn(r.id)}</div>
         </div>
       </article>`;
     }).join("") || EMPTY("沒有符合條件的餐廳，試試放寬篩選");
