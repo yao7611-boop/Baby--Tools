@@ -3558,8 +3558,9 @@
     }).catch(() => {});
   }
 
-  // 尿布小幫手：單片價比較＋用完提醒。分潤連結申請通過後填 SHOP_URL，按鈕和揭露文字才會出現
-  const SHOP_URL = "";
+  // 尿布小幫手：單片價比較＋用完提醒。SHOP_URL 目前是一般搜尋連結；換成分潤連結時 SHOP_AD 一定要改成 true，才會顯示廣告揭露
+  const SHOP_URL = "https://www.tw.coupang.com/search?q=%E5%B0%BF%E5%B8%83";
+  const SHOP_AD = false;
   const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
   let diaper = Object.assign({ aP: "", aN: "", bP: "", bN: "", target: "", left: "", day: "", date: "" }, safeGet("kids_diaper_v1", {}));
   const num = v => { const n = parseFloat(String(v).normalize("NFKC").replace(/[,，\s]/g, "")); return n > 0 ? n : 0; };
@@ -3589,7 +3590,7 @@
     $("diaperStock").innerHTML = s ? (s.daysLeft <= 0 ? "<p>照這個用量應該已經用完，補貨後請重新填剩下片數。</p>" : `<p>現在約剩 <strong>${s.remain}</strong> 片，預計 <strong>${shortDay(s.out)}</strong> 用完。</p><p>建議 ${soon ? "這幾天就" : shortDay(s.buy) + " 前"}補貨。</p>`) : "";
     $("diaperStock").classList.toggle("hidden", !s);
     $("diaperCal").classList.toggle("hidden", !s || s.daysLeft <= 0);
-    $("diaperShop").innerHTML = SHOP_URL ? `<a class="btn-link btn-amber" style="width:100%;justify-content:center;" href="${esc(SHOP_URL)}" target="_blank" rel="noopener sponsored">到酷澎看尿布價格</a><p class="diaper-note">廣告：這是酷澎分潤連結，你透過它購買，本站可能獲得分潤。價格以商品頁為準。</p>` : "";
+    $("diaperShop").innerHTML = SHOP_URL ? `<a class="btn-link btn-amber" style="width:100%;justify-content:center;" href="${esc(SHOP_URL)}" target="_blank" rel="noopener ${SHOP_AD ? "sponsored" : "nofollow"}">到酷澎看尿布價格</a><p class="diaper-note">${SHOP_AD ? "廣告：這是酷澎分潤連結，你透過它購買，本站可能獲得分潤。" : ""}價格以商品頁為準。</p>` : "";
   }
   function setDiaper(el) {
     diaper[el.dataset.d] = el.value.trim();
