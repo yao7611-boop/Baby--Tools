@@ -198,6 +198,14 @@
     .rec h3 { font-size: 1rem; margin: 6px 0 2px; }
     .rec p, .rec-note { font-size: 0.85rem; color: #475569; }
     html:not(.js) .rec-panel { display: none; }
+    .diaper-banner { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; text-align: left; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; white-space: normal; }
+    .diaper-banner.soon { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .diaper-banner small { display: block; font-size: 0.8rem; font-weight: 500; color: #475569; margin-top: 2px; }
+    .diaper-grid { display: grid; grid-template-columns: 2.2em 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 0.85rem; }
+    .diaper-out { background: #fff7ed; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.7; }
+    .diaper-note { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    #diaperModal h4 { font-size: 0.95rem; margin-bottom: 8px; }
+    html:not(.js) .diaper-banner { display: none; }
     .btn-mate { background: #e7f8ee; color: #04713a; border-color: #a5e3bf; }
     /* 檔案預覽模式不執行程式：直接顯示預先放好的內容 */
     .nojs { display: none; }
@@ -281,6 +289,8 @@
         <div id="recList"></div>
         <p id="recNote" class="rec-note"></p>
       </div>
+
+      <button id="diaperBanner" class="diaper-banner" onclick="openDiaper()"><span><strong id="diaperTitle">🍼 尿布快用完了嗎？</strong><small id="diaperSub">算一片多少錢，也能提醒你哪天補貨</small></span><span aria-hidden="true">→</span></button>
 
       <div class="panel">
       <div class="filters">
@@ -2528,6 +2538,33 @@
   </div>
 </div>
 
+<!-- 尿布小幫手 Modal -->
+<div id="diaperModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🍼 尿布小幫手</h3>
+      <button class="btn-light" onclick="closeModal('diaperModal')">關閉</button>
+    </div>
+    <h4>哪個比較划算？</h4>
+    <div class="diaper-grid">
+      <span></span><span>價格（元）</span><span>總片數</span>
+      <strong>甲</strong><input data-d="aP" type="text" inputmode="decimal" aria-label="甲的價格" placeholder="1199" oninput="setDiaper(this)" /><input data-d="aN" type="text" inputmode="decimal" aria-label="甲的總片數" placeholder="176" oninput="setDiaper(this)" />
+      <strong>乙</strong><input data-d="bP" type="text" inputmode="decimal" aria-label="乙的價格" placeholder="1390" oninput="setDiaper(this)" /><input data-d="bN" type="text" inputmode="decimal" aria-label="乙的總片數" placeholder="216" oninput="setDiaper(this)" />
+    </div>
+    <div class="form-row"><label for="diaperTarget">我的目標價，一片幾元（可不填）</label><input id="diaperTarget" data-d="target" type="text" inputmode="decimal" aria-label="目標單片價" placeholder="6.5" oninput="setDiaper(this)" /></div>
+    <div id="diaperPrice" class="diaper-out hidden"></div>
+    <h4 style="margin-top:16px;">哪天該補貨？</h4>
+    <div class="diaper-grid" style="grid-template-columns:1fr 1fr;">
+      <span>現在剩幾片</span><span>一天用幾片</span>
+      <input data-d="left" type="text" inputmode="decimal" aria-label="現在剩幾片" placeholder="60" oninput="setDiaper(this)" /><input data-d="day" type="text" inputmode="decimal" aria-label="一天用幾片" placeholder="6" oninput="setDiaper(this)" />
+    </div>
+    <div id="diaperStock" class="diaper-out hidden"></div>
+    <button id="diaperCal" class="btn-light hidden" style="width:100%;justify-content:center;margin-bottom:12px;" onclick="diaperCalendar()">📅 加到 Google 日曆</button>
+    <div id="diaperShop"></div>
+    <p class="diaper-note">資料只存在這支手機。</p>
+  </div>
+</div>
+
 <!-- 新增景點 Modal -->
 <div id="addEventModal" class="modal-bg hidden">
   <div class="modal">
@@ -3520,6 +3557,69 @@
       renderTab();
     }).catch(() => {});
   }
+
+  // 尿布小幫手：單片價比較＋用完提醒。分潤連結申請通過後填 SHOP_URL，按鈕和揭露文字才會出現
+  const SHOP_URL = "";
+  const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+  let diaper = Object.assign({ aP: "", aN: "", bP: "", bN: "", target: "", left: "", day: "", date: "" }, safeGet("kids_diaper_v1", {}));
+  const num = v => { const n = parseFloat(String(v).normalize("NFKC").replace(/[,，\s]/g, "")); return n > 0 ? n : 0; };
+  const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const shortDay = d => `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`;
+  function diaperStock() {
+    const left = num(diaper.left), day = num(diaper.day);
+    if (!left || !day || !diaper.date) return null;
+    const [y, m, dd] = diaper.date.split("-").map(Number), from = new Date(y, m - 1, dd), days = Math.floor(left / day);
+    const out = new Date(y, m - 1, dd + days), buy = new Date(y, m - 1, dd + Math.max(0, days - 3));
+    const passed = Math.round((dayStart(new Date()) - from) / 864e5);
+    return { out, buy, remain: Math.max(0, Math.round(left - passed * day)), daysLeft: days - passed };
+  }
+  function renderDiaper() {
+    const s = diaperStock(), soon = s && s.daysLeft <= 3;
+    $("diaperBanner").classList.toggle("soon", !!soon);
+    $("diaperTitle").textContent = !s ? "🍼 尿布快用完了嗎？" : s.daysLeft <= 0 ? "🍼 尿布應該用完了" : `🍼 尿布還能用約 ${s.daysLeft} 天`;
+    $("diaperSub").textContent = !s ? "算一片多少錢，也能提醒你哪天補貨" : s.daysLeft <= 0 ? "補貨後點這裡，重新填剩下片數" : soon ? `預計 ${shortDay(s.out)} 用完，該補貨了` : `預計 ${shortDay(s.out)} 用完，${shortDay(s.buy)} 前補貨`;
+    const a = num(diaper.aP) && num(diaper.aN) ? num(diaper.aP) / num(diaper.aN) : 0, b = num(diaper.bP) && num(diaper.bN) ? num(diaper.bP) / num(diaper.bN) : 0, t = num(diaper.target), day = num(diaper.day);
+    const lines = [], best = a && b ? Math.min(a, b) : a || b;
+    if (a) lines.push(`甲：一片 <strong>${a.toFixed(2)}</strong> 元`);
+    if (b) lines.push(`乙：一片 <strong>${b.toFixed(2)}</strong> 元`);
+    if (a && b) lines.push(a.toFixed(2) === b.toFixed(2) ? "兩個一樣價錢。" : `<strong>${a < b ? "甲" : "乙"}比較便宜</strong>，一片差 ${Math.abs(a.toFixed(2) - b.toFixed(2)).toFixed(2)} 元${day ? `，一個月約差 ${Math.round(Math.abs(a - b) * day * 30)} 元` : ""}。`);
+    if (best && t) lines.push(best <= t ? "✅ 已經到你的目標價，可以買。" : `還沒到目標價，一片貴 ${(best - t).toFixed(2)} 元。`);
+    $("diaperPrice").innerHTML = lines.map(x => `<p>${x}</p>`).join("");
+    $("diaperPrice").classList.toggle("hidden", !lines.length);
+    $("diaperStock").innerHTML = s ? (s.daysLeft <= 0 ? "<p>照這個用量應該已經用完，補貨後請重新填剩下片數。</p>" : `<p>現在約剩 <strong>${s.remain}</strong> 片，預計 <strong>${shortDay(s.out)}</strong> 用完。</p><p>建議 ${soon ? "這幾天就" : shortDay(s.buy) + " 前"}補貨。</p>`) : "";
+    $("diaperStock").classList.toggle("hidden", !s);
+    $("diaperCal").classList.toggle("hidden", !s || s.daysLeft <= 0);
+    $("diaperShop").innerHTML = SHOP_URL ? `<a class="btn-link btn-amber" style="width:100%;justify-content:center;" href="${esc(SHOP_URL)}" target="_blank" rel="noopener sponsored">到酷澎看尿布價格</a><p class="diaper-note">廣告：這是酷澎分潤連結，你透過它購買，本站可能獲得分潤。價格以商品頁為準。</p>` : "";
+  }
+  function setDiaper(el) {
+    diaper[el.dataset.d] = el.value.trim();
+    if (el.dataset.d === "left" || el.dataset.d === "day") {
+      const d = new Date();
+      diaper.date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+    }
+    safeSet("kids_diaper_v1", diaper);
+    renderDiaper();
+  }
+  function openDiaper() {
+    const s = diaperStock();
+    if (s && s.remain !== num(diaper.left)) { // 先換算成今天剩下的片數，之後改用量才不會算錯
+      const d = new Date();
+      diaper.left = s.remain ? String(s.remain) : "";
+      diaper.date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+      safeSet("kids_diaper_v1", diaper);
+    }
+    document.querySelectorAll("#diaperModal [data-d]").forEach(el => { el.value = diaper[el.dataset.d] || ""; });
+    renderDiaper();
+    openModal("diaperModal");
+  }
+  function diaperCalendar() {
+    const s = diaperStock();
+    if (!s) return;
+    const today = dayStart(new Date()), day = s.buy < today ? today : s.buy, next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+    const f = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("🍼 該買尿布了") + "&dates=" + f(day) + "/" + f(next) + "&details=" + encodeURIComponent("預計 " + shortDay(s.out) + " 用完"), "_blank", "noopener");
+  }
+  renderDiaper();
 </script>
 </body>
 </html>
