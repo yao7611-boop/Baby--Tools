@@ -290,7 +290,7 @@
         <p id="recNote" class="rec-note"></p>
       </div>
 
-      <button id="diaperBanner" class="diaper-banner" onclick="openDiaper()"><span><strong id="diaperTitle">🍼 尿布快用完了嗎？</strong><small id="diaperSub">算一片多少錢，也能提醒你哪天補貨</small></span><span aria-hidden="true">→</span></button>
+      <button id="diaperBanner" class="diaper-banner hidden" onclick="openDiaper()"><span><strong id="diaperTitle">🍼 尿布快用完了嗎？</strong><small id="diaperSub">算一片多少錢，也能提醒你哪天補貨</small></span><span aria-hidden="true">→</span></button>
 
       <div class="panel">
       <div class="filters">
@@ -3561,6 +3561,7 @@
   // 尿布小幫手：單片價比較＋用完提醒。SHOP_URL 目前是一般搜尋連結；換成分潤連結時 SHOP_AD 一定要改成 true，才會顯示廣告揭露
   const SHOP_URL = "https://www.tw.coupang.com/search?q=%E5%B0%BF%E5%B8%83";
   const SHOP_AD = false;
+  const DIAPER_ON = false; // 改成 true 就會重新顯示橫幅
   const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
   let diaper = Object.assign({ aP: "", aN: "", bP: "", bN: "", target: "", left: "", day: "", date: "" }, safeGet("kids_diaper_v1", {}));
   const num = v => { const n = parseFloat(String(v).normalize("NFKC").replace(/[,，\s]/g, "")); return n > 0 ? n : 0; };
@@ -3620,7 +3621,7 @@
     const f = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
     window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("🍼 該買尿布了") + "&dates=" + f(day) + "/" + f(next) + "&details=" + encodeURIComponent("預計 " + shortDay(s.out) + " 用完"), "_blank", "noopener");
   }
-  renderDiaper();
+  if (DIAPER_ON) { $("diaperBanner").classList.remove("hidden"); renderDiaper(); }
 </script>
 </body>
 </html>
