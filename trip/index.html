@@ -120,7 +120,7 @@
             </div>
             <div class="hidden lg:flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full ml-auto mr-3">
                 <i class="fa-solid fa-baby text-sunset-500"></i>
-                <span>未滿 2 歲算嬰兒票，滿 2 歲自動改算兒童票</span>
+                <span>票價和推薦依每個孩子的年齡計算</span>
             </div>
         </div>
     </header>
@@ -166,23 +166,15 @@
                             </div>
                         </div>
 
-                        <!-- 寶寶數量 -->
+                        <!-- 孩子：每位各自選年齡或填生日 -->
                         <div class="flex flex-wrap items-center bg-sunset-50/70 border border-sunset-200 rounded-2xl px-3 py-2 gap-x-3 gap-y-2">
-                            <span class="text-xs font-bold text-sunset-600"><i class="fa-solid fa-baby text-sunset-500 mr-1"></i>寶寶(0-2歲)</span>
+                            <span class="text-xs font-bold text-sunset-600"><i class="fa-solid fa-children text-sunset-500 mr-1"></i>孩子（0–11 歲）</span>
                             <div class="flex items-center gap-2">
-                                <button type="button" id="babyMinus" class="w-7 h-7 rounded-full bg-white border border-sunset-200 text-sunset-600 hover:bg-sunset-100 flex items-center justify-center font-bold transition">-</button>
-                                <span id="babyCount" class="w-5 text-center font-bold text-slate-900">1</span>
-                                <button type="button" id="babyPlus" class="w-7 h-7 rounded-full bg-white border border-sunset-200 text-sunset-600 hover:bg-sunset-100 flex items-center justify-center font-bold transition">+</button>
+                                <button type="button" id="kidMinus" aria-label="減少一位孩子" class="w-7 h-7 rounded-full bg-white border border-sunset-200 text-sunset-600 hover:bg-sunset-100 flex items-center justify-center font-bold transition">-</button>
+                                <span id="kidCount" class="w-5 text-center font-bold text-slate-900">1</span>
+                                <button type="button" id="kidPlus" aria-label="增加一位孩子" class="w-7 h-7 rounded-full bg-white border border-sunset-200 text-sunset-600 hover:bg-sunset-100 flex items-center justify-center font-bold transition">+</button>
                             </div>
-                            <select id="babyAge" class="text-xs font-semibold bg-white border border-sunset-200 rounded-lg px-2 py-1 text-slate-700 outline-none">
-                                <option value="0">0歲</option>
-                                <option value="1" selected>1歲</option>
-                                <option value="2">2歲</option>
-                            </select>
-                            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">生日
-                                <input type="date" id="babyBirthday" class="text-xs font-semibold bg-white border border-sunset-200 rounded-lg px-2 py-1 text-slate-700 outline-none w-32">
-                            </label>
-                            <span id="birthdayAge" class="text-[11px] font-bold text-sunset-600"></span>
+                            <div id="kidList" class="flex flex-wrap items-center gap-2"></div>
                         </div>
 
                         <!-- 旅遊天數 -->
@@ -242,6 +234,9 @@
                         </button>
                         <button type="button" data-tag="crib" class="tag-btn active px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-ocean-50 border-ocean-300 text-ocean-700">
                             <i class="fa-solid fa-bed mr-1"></i>附嬰兒床/澡盆
+                        </button>
+                        <button type="button" data-tag="play" class="tag-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                            <i class="fa-solid fa-shapes mr-1"></i>飯店有兒童設施
                         </button>
                         <button type="button" data-tag="short" class="tag-btn px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
                             <i class="fa-solid fa-clock mr-1"></i>直飛/短程
@@ -368,7 +363,7 @@
                 <!-- 親子不趕行程建議 -->
                 <div>
                     <h4 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-map-location-dot text-sunset-500"></i>親子不趕行程建議（帶寶寶輕鬆版）
+                        <i class="fa-solid fa-map-location-dot text-sunset-500"></i>親子不趕行程建議
                     </h4>
                     <p id="modalItineraryNote" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3"></p>
                     <div id="modalItinerary" class="space-y-3">
@@ -383,11 +378,17 @@
                     <span id="modalSeason" class="block mt-1.5 font-semibold text-sky-800"></span>
                 </div>
 
-                <!-- 帶寶寶小提醒 -->
-                <div class="bg-sunset-50 border border-sunset-200 rounded-2xl p-4 flex items-start gap-3">
+                <!-- 依孩子年齡推薦 -->
+                <div id="modalKidsBox" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700">
+                    <strong class="text-emerald-800 block mb-1"><i class="fa-solid fa-children mr-1.5"></i>這個年紀可以玩</strong>
+                    <div id="modalKids" class="space-y-1"></div>
+                </div>
+
+                <!-- 帶孩子小提醒 -->
+                <div id="modalTipBox" class="bg-sunset-50 border border-sunset-200 rounded-2xl p-4 flex items-start gap-3">
                     <i class="fa-solid fa-lightbulb text-sunset-500 text-lg mt-0.5"></i>
                     <div class="text-xs sm:text-sm text-slate-700">
-                        <strong class="text-sunset-700 block mb-0.5">帶寶寶小提醒與友善度</strong>
+                        <strong class="text-sunset-700 block mb-0.5">帶寶寶小提醒</strong>
                         <span id="modalBabyTip"></span>
                     </div>
                 </div>
@@ -449,6 +450,7 @@
             // --- 國外旅遊 ---
             {
                 id: 'okinawa',
+                kids: { preschool: [96, '美麗海水族館看鯨鯊、沙灘玩沙，路程短不累'], school: [95, '夏天玩海浮潛，美麗海水族館和首里城可以邊玩邊學'] },
                 rainy: '美麗海水族館、AEON 來客夢購物中心',
                 name: '沖繩 Okinawa',
                 country: '日本',
@@ -490,6 +492,7 @@
             },
             {
                 id: 'tokyo',
+                kids: { preschool: [94, '上野動物園、東京迪士尼樂園'], school: [97, '東京迪士尼、國立科學博物館、晴空塔'] },
                 rainy: '墨田水族館（晴空塔）、錦糸町站前商場',
                 name: '東京 Tokyo',
                 country: '日本',
@@ -531,6 +534,7 @@
             },
             {
                 id: 'osaka',
+                kids: { preschool: [93, '海遊館、天王寺動物園，環球影城有小小孩區'], school: [98, '環球影城最適合這個年紀，部分設施有身高限制'] },
                 rainy: '海遊館、Kids Plaza 大阪（2027 年 4 月起換營運單位，請先查）',
                 name: '大阪 Osaka',
                 country: '日本',
@@ -572,6 +576,7 @@
             },
             {
                 id: 'fukuoka',
+                kids: { preschool: [96, '麵包超人兒童博物館、海之中道海濱公園'], school: [90, '福岡市科學館、太宰府、海之中道騎單車'] },
                 rainy: '福岡麵包超人兒童博物館、博多運河城',
                 name: '福岡 Fukuoka',
                 country: '日本',
@@ -613,6 +618,7 @@
             },
             {
                 id: 'busan',
+                kids: { preschool: [90, '海雲台玩沙、SEA LIFE 水族館'], school: [91, '海岸列車與天空膠囊、釜山樂天世界'] },
                 rainy: 'SEA LIFE 釜山水族館、新世界 Centum City 百貨',
                 name: '釜山 Busan',
                 country: '韓國',
@@ -654,6 +660,7 @@
             },
             {
                 id: 'seoul',
+                kids: { preschool: [86, '首爾兒童大公園、COEX 水族館'], school: [94, '樂天世界、愛寶樂園、穿韓服逛景福宮'] },
                 rainy: 'COEX 水族館、樂天世界室內樂園',
                 name: '首爾 Seoul',
                 country: '韓國',
@@ -696,6 +703,7 @@
             },
             {
                 id: 'bangkok',
+                kids: { preschool: [86, 'SEA LIFE 水族館、飯店泳池和兒童俱樂部'], school: [90, '大皇宮、搭船遊昭披耶河、水上樂園'] },
                 rainy: 'SEA LIFE Bangkok（Siam Paragon）、ICONSIAM',
                 name: '曼谷 Bangkok',
                 country: '泰國',
@@ -737,6 +745,7 @@
             },
             {
                 id: 'hokkaido',
+                kids: { preschool: [92, '冬天玩雪、圓山動物園、白色戀人公園'], school: [97, '冬天學滑雪，夏天體驗牧場和農場'] },
                 rainy: 'AOAO SAPPORO 水族館、札幌站地下街',
                 name: '北海道札幌 Hokkaido',
                 country: '日本',
@@ -778,6 +787,7 @@
             },
             {
                 id: 'cebu',
+                kids: { preschool: [88, '飯店泳池、沙灘和遊樂場'], school: [93, '浮潛、跳島，記得全程穿救生衣'] },
                 rainy: 'Cebu Ocean Park 水族館、飯店室內遊戲空間',
                 name: '宿霧 Cebu',
                 country: '菲律賓',
@@ -821,6 +831,8 @@
             // --- 國內旅遊 ---
             {
                 id: 'yilan',
+                ownCar: true, // 標準版以自駕估算，孩子不另計交通費
+                kids: { preschool: [97, '傳藝中心、餵小動物的農場、飯店遊戲室'], school: [92, '傳藝中心 DIY、蘭陽博物館、冬山河騎車'] },
                 rainy: '蘭陽博物館（頭城）、飯店遊戲室',
                 name: '宜蘭礁溪 Yilan',
                 country: '台灣',
@@ -875,6 +887,7 @@
             },
             {
                 id: 'tainan',
+                kids: { preschool: [93, '奇美博物館大草地、十鼓文創園區'], school: [95, '奇美博物館、臺灣歷史博物館、四草綠色隧道'] },
                 rainy: '奇美博物館、台南市美術館 2 館',
                 name: '台南 Tainan',
                 country: '台灣',
@@ -929,6 +942,7 @@
             },
             {
                 id: 'taichung',
+                kids: { preschool: [95, '科博館、草悟道，也有附大型遊戲區的旅館'], school: [96, '科博館、麗寶樂園'] },
                 rainy: '國立自然科學博物館、國立臺灣美術館',
                 name: '台中 Taichung',
                 country: '台灣',
@@ -983,6 +997,8 @@
             },
             {
                 id: 'sunmoonlake',
+                ownCar: true, // 標準版以自駕估算，孩子不另計交通費
+                kids: { preschool: [87, '搭船遊湖、坐纜車、飯店遊戲室'], school: [95, '九族文化村、環湖騎單車、日月潭纜車'] },
                 rainy: '向山遊客中心、車埕木業展示館',
                 name: '南投日月潭 Sun Moon Lake',
                 country: '台灣',
@@ -1034,6 +1050,7 @@
             },
             {
                 id: 'hualien',
+                kids: { preschool: [90, '遠雄海洋公園看海豚、七星潭撿石頭看海（不能下水）'], school: [95, '遠雄海洋公園，夏天可以賞鯨'] },
                 rainy: '花蓮縣石雕博物館、花蓮文創園區',
                 name: '花蓮 Hualien',
                 country: '台灣',
@@ -1088,6 +1105,7 @@
             },
             {
                 id: 'kenting',
+                kids: { preschool: [93, '屏東海生館、沙灘玩沙'], school: [95, '海生館、浮潛、鵝鑾鼻燈塔'] },
                 rainy: '屏東海生館',
                 name: '墾丁 Kenting',
                 country: '台灣',
@@ -1142,6 +1160,7 @@
             },
             {
                 id: 'chiayi',
+                kids: { preschool: [88, '故宮南院兒童創意中心、檜意森活村'], school: [92, '阿里山林業鐵路、故宮南院'] },
                 rainy: '故宮南院、嘉義市立美術館',
                 name: '嘉義 Chiayi',
                 country: '台灣',
@@ -1196,6 +1215,8 @@
             },
             {
                 id: 'taipei_staycation',
+                ownCar: true, // 標準版以自駕估算，孩子不另計交通費
+                kids: { preschool: [95, 'Xpark 水族館、巧虎夢想樂園'], school: [88, 'Xpark 水族館、大溪老街、虎頭山公園'] },
                 rainy: 'Xpark 水族館、桃園市兒童美術館',
                 name: '桃園星級微旅行',
                 country: '台灣',
@@ -1254,7 +1275,9 @@
         const ESTIMATE_DATE = '2026-12-29'; // 更新票價、房價後，請一併改這個日期
         const MAX_OVER = 0.15;              // 微超支上限
         const INFANT_FARE_RATE = 0.10;      // 未滿 2 歲、不佔位
-        const CHILD_FARE_RATE = 0.75;       // 滿 2 歲、佔位（部分廉航收全額）
+        const CHILD_FARE_RATE = 0.75;       // 2–11 歲、佔位（部分廉航收全額）
+        const RAIL_CHILD_RATE = 0.5;        // 高鐵、台鐵 6–11 歲半價
+        const EXTRA_BED_FEE = 900;          // 滿 6 歲每晚加人費估算
 
         const WEEKEND_RATE = 1.4;           // 國內假日房價約為平日 1.4 倍（KAYAK 桃園多間飯店的平日／週末均價相差 35–51%）
 
@@ -1274,16 +1297,16 @@
         // 各地季節提醒：[月份, 提醒]；一個月符合多則時只取第一則
         const TW_SEASON = [[[5, 6], '梅雨季，記得帶雨具並準備室內備案'], [[7, 8, 9], '天氣炎熱又是颱風季，戶外排早晚，出發前看颱風動態']];
         const SEASONS = {
-            okinawa: [[[5, 6], '梅雨季，多留室內備案'], [[7, 8, 9, 10], '颱風季，建議訂可免費取消的房間'], [[12, 1, 2], '海水偏涼，不適合帶寶寶玩水']],
-            tokyo: [[[6], '梅雨季，記得帶雨具'], [[7, 8], '非常悶熱，白天多待室內'], [[3, 4], '櫻花季，房價和人潮都高'], [[12, 1, 2], '天冷，寶寶要帶厚外套']],
-            busan: [[[7], '雨季，多留室內備案'], [[8], '炎熱，海灘人多'], [[12, 1, 2], '海風很冷，寶寶要戴帽子和手套']],
-            seoul: [[[7], '雨季，多留室內備案'], [[8], '炎熱，白天多待室內'], [[12, 1, 2], '常在零度以下，寶寶要穿雪衣等級保暖']],
+            okinawa: [[[5, 6], '梅雨季，多留室內備案'], [[7, 8, 9, 10], '颱風季，建議訂可免費取消的房間'], [[12, 1, 2], '海水偏涼，不適合帶孩子玩水']],
+            tokyo: [[[6], '梅雨季，記得帶雨具'], [[7, 8], '非常悶熱，白天多待室內'], [[3, 4], '櫻花季，房價和人潮都高'], [[12, 1, 2], '天冷，孩子要帶厚外套']],
+            busan: [[[7], '雨季，多留室內備案'], [[8], '炎熱，海灘人多'], [[12, 1, 2], '海風很冷，孩子要戴帽子和手套']],
+            seoul: [[[7], '雨季，多留室內備案'], [[8], '炎熱，白天多待室內'], [[12, 1, 2], '常在零度以下，孩子要穿雪衣等級保暖']],
             bangkok: [[[3, 4, 5], '一年最熱的時候，戶外盡量排早晚'], [[6, 7, 8, 9, 10], '雨季，午後常有大雨']],
-            hokkaido: [[[12, 1, 2, 3], '積雪期，推車很難推，建議改用背巾'], [[7, 8], '天氣舒適但是旺季，要早點訂房']],
+            hokkaido: [[[12, 1, 2, 3], '積雪期，推車很難推，寶寶改用背巾，大孩子穿防滑雪靴'], [[7, 8], '天氣舒適但是旺季，要早點訂房']],
             cebu: [[[6, 7, 8, 9, 10, 11, 12], '雨季又可能有颱風，建議訂可免費取消的房間'], [[3, 4, 5], '炎熱，玩水排早上或傍晚']],
             yilan: [[[10, 11, 12, 1, 2], '宜蘭秋冬多雨，記得帶雨具並準備室內備案'], ...TW_SEASON],
-            kenting: [[[10, 11, 12, 1, 2, 3], '落山風季節，海邊風大，寶寶要防風'], ...TW_SEASON],
-            sunmoonlake: [[[12, 1, 2], '早晚低溫，寶寶要帶厚外套'], ...TW_SEASON]
+            kenting: [[[10, 11, 12, 1, 2, 3], '落山風季節，海邊風大，孩子要防風'], ...TW_SEASON],
+            sunmoonlake: [[[12, 1, 2], '早晚低溫，孩子要帶厚外套'], ...TW_SEASON]
         };
         SEASONS.osaka = SEASONS.fukuoka = SEASONS.tokyo;
 
@@ -1297,8 +1320,7 @@
         const getDefaults = () => ({
             scope: 'all',           // all | domestic | international
             adults: 2,
-            babies: 1,
-            babyAge: 1,
+            kids: [{ age: 1, birth: '' }], // birth 只留在這台裝置
             days: 4,                // 4天3夜
             departDate: addDays(today(), 30),
             budget: 50000,
@@ -1311,17 +1333,29 @@
 
         // ---------- 記住條件、生日與分享連結 ----------
         const STORE_KEY = 'budgettrip-filters';
-        const BIRTH_KEY = 'budgettrip-birthday'; // 只存在這台裝置，不會放進分享連結
+        const BIRTH_KEY = 'budgettrip-birthdays'; // 只存在這台裝置，不會放進分享連結
         const readStore = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
         const writeStore = (key, val) => { try { val ? localStorage.setItem(key, val) : localStorage.removeItem(key); } catch { /* 無痕模式等情況就不記 */ } };
-        let birthday = readStore(BIRTH_KEY) || '';
+        const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && addDays(v, 0) === v;
+        const readBirths = () => {
+            try {
+                const old = readStore('budgettrip-birthday'); // 舊版只有一位孩子
+                const list = JSON.parse(readStore(BIRTH_KEY) || 'null') || (old ? [old] : []);
+                return list.map(b => (typeof b === 'string' && isDate(b) && b <= today() ? b : ''));
+            } catch { return []; }
+        };
+        const saveBirths = () => {
+            const births = state.kids.map(k => k.birth);
+            writeStore(BIRTH_KEY, births.some(Boolean) ? JSON.stringify(births) : '');
+            writeStore('budgettrip-birthday', '');
+        };
 
         const stateToParams = () => new URLSearchParams({
-            scope: state.scope, a: state.adults, b: state.babies, age: state.babyAge, d: state.days,
+            scope: state.scope, a: state.adults, kids: state.kids.map(k => k.age).join('.'), d: state.days,
             date: state.departDate, budget: state.budget, tags: [...state.tags].join('.'),
             over: state.showSlightlyOver ? 1 : 0, sort: state.sortBy, cmp: compareIds.join('.')
         });
-        function applyParams(q) {
+        function applyParams(q, shared) {
             const int = (key, min, max) => {
                 const n = Number(q.get(key));
                 return q.has(key) && Number.isInteger(n) && n >= min && n <= max ? n : null;
@@ -1329,14 +1363,24 @@
             const pick = (key, list) => (list.includes(q.get(key)) ? q.get(key) : null);
             const next = {
                 scope: pick('scope', ['all', 'domestic', 'international']),
-                adults: int('a', 1, 8), babies: int('b', 0, 4), babyAge: int('age', 0, 17), days: int('d', 2, 6),
+                adults: int('a', 1, 8), days: int('d', 2, 6),
                 budget: int('budget', 5000, 200000),
                 sortBy: pick('sort', ['value', 'priceAsc', 'priceDesc', 'babyScore'])
             };
             for (const [key, val] of Object.entries(next)) if (val !== null) state[key] = val;
             const date = q.get('date') || '';
-            if (/^\d{4}-\d{2}-\d{2}$/.test(date) && addDays(date, 0) === date && date >= today()) state.departDate = date;
-            if (q.has('tags')) state.tags = new Set(q.get('tags').split('.').filter(t => ['stroller', 'crib', 'short', 'nocoach'].includes(t)));
+            if (isDate(date) && date >= today()) state.departDate = date;
+            if (q.has('tags')) state.tags = new Set(q.get('tags').split('.').filter(t => ALL_TAGS.includes(t)));
+            // 孩子年齡；b、age 是舊版連結的寫法
+            let ages = null;
+            if (q.has('kids')) ages = q.get('kids') ? q.get('kids').split('.').map(Number) : [];
+            else if (q.has('b')) ages = Array(int('b', 0, 4) ?? 1).fill(int('age', 0, 17) ?? 1);
+            if (ages && ages.length <= 6 && ages.every(a => Number.isInteger(a) && a >= 0 && a <= 17)) state.kids = ages.map(age => ({ age, birth: '' }));
+            // 別人分享的條件：年齡對得上才套用這台裝置記的生日
+            readBirths().forEach((birth, i) => {
+                const kid = state.kids[i];
+                if (kid && birth && (!shared || ageOn(birth, returnDate()).years === kid.age)) kid.birth = birth;
+            });
             if (q.has('over')) state.showSlightlyOver = q.get('over') === '1';
             const ids = (q.get('cmp') || '').split('.').filter(id => DESTINATIONS.some(d => d.id === id));
             compareIds.splice(0, compareIds.length, ...[...new Set(ids)].slice(0, 3));
@@ -1349,13 +1393,76 @@
             const months = (y - by) * 12 + (m - bm) - (d < bd ? 1 : 0);
             return { years: Math.floor(months / 12), months: months % 12 };
         }
-        function applyBirthday() {
-            if (birthday) state.babyAge = Math.max(0, ageOn(birthday, addDays(state.departDate, state.days - 1)).years);
-            else state.babyAge = Math.min(2, state.babyAge);
-            const label = document.getElementById('birthdayAge');
-            const a = birthday ? ageOn(birthday, addDays(state.departDate, state.days - 1)) : null;
-            label.textContent = a ? `回程時 ${a.years} 歲 ${a.months} 個月` : '';
-            document.getElementById('babyAge').classList.toggle('hidden', !!birthday);
+        const returnDate = () => addDays(state.departDate, state.days - 1);
+        // 有生日的孩子依日期重算年齡，並重畫孩子清單
+        function syncKids() {
+            state.kids.forEach(k => {
+                if (k.birth) k.age = Math.max(0, ageOn(k.birth, returnDate()).years);
+                else k.age = Math.min(11, k.age);
+            });
+            const groups = [['寶寶', 0, 2], ['學齡前', 3, 5], ['學齡', 6, 11]];
+            document.getElementById('kidCount').textContent = state.kids.length;
+            const list = document.getElementById('kidList');
+            // 人數變了才重畫；平常只更新內容，免得打字打到一半的日期被清掉
+            if (list.children.length !== state.kids.length) {
+                list.innerHTML = state.kids.map((_, i) => `
+                <div class="flex flex-wrap items-center gap-2 bg-white border border-sunset-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                    <span data-kid-label class="font-bold text-sunset-600"></span>
+                    <select data-kid-age="${i}" aria-label="第 ${i + 1} 位孩子的年齡" class="font-bold bg-transparent outline-none cursor-pointer">
+                        ${groups.map(([name, from, to]) => `<optgroup label="${name}">${Array.from({ length: to - from + 1 }, (_, n) => `<option value="${from + n}">${from + n} 歲</option>`).join('')}</optgroup>`).join('')}
+                    </select>
+                    <label class="flex items-center gap-1 text-slate-500">生日
+                        <input type="date" data-kid-birth="${i}" min="${addDays(today(), -365 * 18)}" max="${today()}" class="bg-transparent text-slate-700 outline-none w-28">
+                    </label>
+                </div>`).join('');
+            }
+            [...list.children].forEach((row, i) => {
+                const k = state.kids[i];
+                const a = k.birth ? ageOn(k.birth, returnDate()) : null;
+                const [label, select, input] = ['[data-kid-label]', 'select', 'input'].map(q => row.querySelector(q));
+                label.textContent = a ? `回程時 ${a.years} 歲 ${a.months} 個月` : '';
+                label.classList.toggle('hidden', !a);
+                select.classList.toggle('hidden', !!a);
+                select.value = Math.min(11, k.age);
+                if (input !== document.activeElement) input.value = k.birth;
+            });
+            // 用不到的條件先收起來（例如沒有帶寶寶就不問嬰兒床）
+            document.querySelectorAll('.tag-btn').forEach(btn => btn.classList.toggle('hidden', !tagApplies(btn.dataset.tag)));
+        }
+
+        // ---------- 年齡分段 ----------
+        const ALL_TAGS = ['stroller', 'crib', 'play', 'short', 'nocoach'];
+        const bandOf = (age) => (age < 3 ? 'baby' : age < 6 ? 'preschool' : 'school');
+        const BAND_LABEL = { baby: '0–2 歲', preschool: '3–5 歲', school: '6 歲以上' };
+        const hasBaby = () => state.kids.some(k => k.age < 3);
+        const youngest = () => Math.min(...state.kids.map(k => k.age));
+        const tagApplies = (tag) => {
+            if (tag === 'crib') return hasBaby();
+            if (tag === 'stroller') return state.kids.some(k => k.age < 5);
+            if (tag === 'play') return state.kids.some(k => k.age >= 2);
+            return true;
+        };
+        const activeTags = () => [...state.tags].filter(tagApplies);
+        const oldKidBands = () => ['preschool', 'school'].filter(b => state.kids.some(k => bandOf(k.age) === b));
+        // 親子友善分數：每位孩子各看自己年齡層的分數再平均
+        const friendlyScore = (dest) => {
+            const scores = state.kids.map(k => (bandOf(k.age) === 'baby' ? dest.babyScore : dest.kids[bandOf(k.age)][0]));
+            const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : dest.babyScore;
+            return Math.round(avg) - (dest.isSaver ? SAVER.friendlyPenalty : 0);
+        };
+        const kidsText = () => {
+            const count = {};
+            state.kids.forEach(k => { count[k.age] = (count[k.age] || 0) + 1; });
+            return Object.entries(count).map(([age, n]) => ` + ${n} 位 ${age} 歲孩子`).join('');
+        };
+        // 沒帶寶寶時，把行程與介紹裡的推車、寶寶用語換掉
+        function forOlderKids(text) {
+            if (hasBaby()) return text;
+            return text
+                .replace(/（[^）]*(?:推車|哺乳)[^）]*）/g, '')
+                .replace(/，寶寶連哭都來不及|，寶寶午睡剛好在飛機上/g, '')
+                .replace(/可放推車/g, '可放行李').replace(/慢慢推車逛/g, '慢慢逛').replace(/推車/g, '')
+                .replace(/寶寶/g, '孩子').replace(/\s*→\s*/g, ' → ');
         }
 
         // ---------- 平日／假日房價 ----------
@@ -1386,12 +1493,25 @@
         const MIN_HOTEL_SCORE = 8.5;
         const score10 = (h) => (h.score || 0) * (10 / (h.scale || 10));
         const familyPicks = (list) => list.filter(h => score10(h) >= MIN_HOTEL_SCORE && h.family?.length);
-        const hasCrib = (h) => h.family.includes('嬰兒床') || (state.babyAge < 1 && h.family.some(f => f.startsWith('嬰兒床')));
-        // 「嬰兒床/澡盆」標籤直接看飯店資料，不另外手填
-        const CRIB_ORDER = ['stroller', 'crib', 'short', 'nocoach'];
-        const withCribTag = (item) => {
-            const ok = getHotelOptions(item).some(h => hasCrib(h) || h.family.includes('澡盆'));
-            return { ...item, tags: CRIB_ORDER.filter(t => item.tags.includes(t) || (t === 'crib' && ok)) };
+        const hasCrib = (h) => h.family.includes('嬰兒床') || (youngest() < 1 && h.family.some(f => f.startsWith('嬰兒床')));
+        const hasPlay = (h) => h.family.some(f => /遊戲|遊樂|兒童|戲水|桌遊/.test(f));
+        // 依孩子年齡整理顯示內容；嬰兒床、兒童設施標籤直接看飯店資料，不另外手填
+        const fitToKids = (item) => {
+            const hotels = getHotelOptions(item);
+            const has = {
+                crib: hotels.some(h => hasCrib(h) || h.family.includes('澡盆')),
+                play: hotels.some(hasPlay)
+            };
+            const babyWord = /嬰兒|寶寶|推車|阿卡將/;
+            const play = [...new Set(hotels.flatMap(h => h.family.filter(f => hasPlay({ family: [f] }))))];
+            return {
+                ...item,
+                tags: ALL_TAGS.filter(t => tagApplies(t) && (has[t] ?? item.tags.includes(t))),
+                babyScore: friendlyScore(item),
+                tagline: hasBaby() ? item.tagline : item.tagline.split('・').filter(t => !babyWord.test(t)).join('・'),
+                flight: { ...item.flight, schedule: forOlderKids(item.flight.schedule) },
+                hotel: hasBaby() ? item.hotel : { ...item.hotel, highlights: [...new Set([...play, ...item.hotel.highlights.filter(h => !babyWord.test(h))])] }
+            };
         };
         const scoreLabel = (h) => `★ ${h.score.toFixed(1)}${h.scale === 5 ? '/5' : ''}`;
 
@@ -1407,7 +1527,7 @@
                 tagline: '大眾運輸＋平價住宿＋免費景點',
                 travelTime: v.travelTime,
                 tags: v.near ? dest.tags : dest.tags.filter(t => t !== 'short' && t !== 'nocoach'),
-                babyScore: dest.babyScore - SAVER.friendlyPenalty,
+                ownCar: false,
                 flight: { adultPrice: v.transport, airline: v.transportLabel, schedule: '以台北出發估算，班次請查客運或台鐵' },
                 hotel: {
                     name: v.hotels[0].name,
@@ -1425,37 +1545,61 @@
         // 標準版放得進預算就用標準版，放不進才改用省錢版
         function pickPlan(dest) {
             const cost = calculateTripCost(dest);
-            if (!dest.saver || !cost.isOverBudget) return withCribTag({ ...dest, cost });
+            if (!dest.saver || !cost.isOverBudget) return fitToKids({ ...dest, cost });
             const plan = toSaverPlan(dest);
-            return withCribTag({ ...plan, cost: calculateTripCost(plan) });
+            return fitToKids({ ...plan, cost: calculateTripCost(plan) });
         }
+
+        // 每間最多 2 位大人，連同孩子最多 4 人
+        const roomCount = () => Math.max(1, Math.ceil(state.adults / 2), Math.ceil((state.adults + state.kids.length) / 4));
+        // 孩子每天的吃喝與門票：0–2 歲用寶寶估算值，3–5 歲約大人四成，6–11 歲約七成
+        const localPerKid = (dest, age) => {
+            if (age < 3) return dest.dailyLocalPerBaby;
+            const rate = age < 6 ? 0.4 : age < 12 ? 0.7 : 1;
+            return Math.max(dest.dailyLocalPerBaby, Math.round(dest.dailyLocalPerAdult * rate));
+        };
 
         function calculateTripCost(dest) {
             const nights = Math.max(1, state.days - 1);
             const isIntl = dest.scope === 'international';
 
-            // 國際線：未滿 2 歲不佔位約 10%，滿 2 歲須佔位約 75%。
+            // 國際線：未滿 2 歲不佔位約 10%，2–11 歲佔位約 75%，滿 12 歲買全票。
             // 每位大人只能抱 1 位嬰兒，多出來的嬰兒也要佔位、買兒童票。
-            // 國內線：以不佔位免費計算。
-            const adultTransportTotal = dest.flight.adultPrice * state.adults;
-            const lapBabies = isIntl && state.babyAge < 2 ? Math.min(state.babies, state.adults) : 0;
-            const seatedBabies = isIntl ? state.babies - lapBabies : 0;
-            const lapFare = Math.round(dest.flight.adultPrice * INFANT_FARE_RATE);
-            const childFare = Math.round(dest.flight.adultPrice * CHILD_FARE_RATE);
-            const babyTransportTotal = lapFare * lapBabies + childFare * seatedBabies;
-            const transportTotal = adultTransportTotal + babyTransportTotal;
+            // 高鐵、台鐵、客運：未滿 6 歲不佔位免費（每位大人最多帶 2 位），其餘未滿 12 歲半價。
+            // 自駕：油資已算在大人份內，孩子不另計。
+            const count = (from, to) => state.kids.filter(k => k.age >= from && k.age < to).length;
+            const price = dest.flight.adultPrice;
+            const adultTransportTotal = price * state.adults;
+            const fares = []; // [名稱, 單價, 人數, 說明]
+            const addFare = (name, unit, n, note = '') => { if (n > 0) fares.push({ name, unit: Math.round(unit), n, note }); };
+            if (isIntl) {
+                const lap = Math.min(count(0, 2), state.adults);
+                addFare('嬰兒票', price * INFANT_FARE_RATE, lap, '未滿 2 歲不佔位，約 10%，以回程日年齡為準');
+                addFare('兒童票', price * CHILD_FARE_RATE, count(2, 12) + count(0, 2) - lap, '佔位，約 75%；部分廉航與大人同價');
+            } else if (dest.ownCar) {
+                addFare('孩子', 0, count(0, 12), '自駕不另計');
+            } else {
+                const free = Math.min(count(0, 6), state.adults * 2);
+                addFare('孩子', 0, free, '未滿 6 歲不佔位免費');
+                addFare('兒童票', price * RAIL_CHILD_RATE, count(6, 12) + count(0, 6) - free, '未滿 12 歲半價');
+            }
+            addFare('全票', dest.ownCar ? 0 : price, count(12, 99), '滿 12 歲');
+            const transportTotal = adultTransportTotal + fares.reduce((sum, f) => sum + f.unit * f.n, 0);
 
             // 住宿費用計算：
-            // 2位大人內 1 間房，每多 2 位大人加 1 間房；0~2歲寶寶不佔床免費
-            const roomsNeeded = Math.max(1, Math.ceil(state.adults / 2));
+            // 未滿 6 歲不佔床免費；滿 6 歲每晚加收加人費（各飯店不同，這裡取估算值）
+            const roomsNeeded = roomCount();
+            const extraKids = count(6, 99);
+            const extraBedTotal = extraKids * EXTRA_BED_FEE * nights;
             // 國內假日晚加價；國外沒有可靠的加價資料，只提醒不加價
             const stay = stayInfo();
             const weekendNights = isIntl ? 0 : stay.weekend;
             const weekendPrice = Math.round(dest.hotel.pricePerNight * WEEKEND_RATE);
-            const hotelTotal = (dest.hotel.pricePerNight * (nights - weekendNights) + weekendPrice * weekendNights) * roomsNeeded;
+            const hotelTotal = (dest.hotel.pricePerNight * (nights - weekendNights) + weekendPrice * weekendNights) * roomsNeeded + extraBedTotal;
 
             // 當地預估餐飲/門票/交通
-            const localTotal = (dest.dailyLocalPerAdult * state.adults + dest.dailyLocalPerBaby * state.babies) * state.days;
+            const localTotal = (dest.dailyLocalPerAdult * state.adults
+                + state.kids.reduce((sum, k) => sum + localPerKid(dest, k.age), 0)) * state.days;
 
             const total = transportTotal + hotelTotal + localTotal;
             const diff = state.budget - total; // 正數為省下，負數為超支
@@ -1463,7 +1607,7 @@
             const overPercent = isOverBudget ? Math.abs(diff) / state.budget : 0;
 
             // CP 值（0–100）：親子友善與省錢程度各占一半
-            const friendly = Math.min(1, Math.max(0, (dest.babyScore - 70) / 30));
+            const friendly = Math.min(1, Math.max(0, (friendlyScore(dest) - 70) / 30));
             const saving = Math.min(1, Math.max(0, diff / state.budget));
             const valueScore = Math.round((friendly * 0.5 + saving * 0.5) * 100);
 
@@ -1474,11 +1618,9 @@
                 holiday: stay.holiday,
                 roomsNeeded,
                 adultTransportTotal,
-                lapBabies,
-                seatedBabies,
-                lapFare,
-                childFare,
-                babyTransportTotal,
+                fares,
+                extraKids,
+                extraBedTotal,
                 transportTotal,
                 hotelTotal,
                 localTotal,
@@ -1492,6 +1634,9 @@
 
         // 依天數組出行程：第一天抵達、最後一天返程，中間天數不夠就補備用日
         function buildItinerary(dest) {
+            return itineraryLines(dest).map(forOlderKids);
+        }
+        function itineraryLines(dest) {
             const strip = (line) => line.replace(/^Day \d+：/, '');
             const base = dest.itinerary.map(strip);
             if (dest.isSaver) {
@@ -1515,10 +1660,10 @@
                 checkin: state.departDate,
                 checkout: addDays(state.departDate, state.days - 1),
                 group_adults: state.adults,
-                no_rooms: Math.max(1, Math.ceil(state.adults / 2)),
-                group_children: state.babies
+                no_rooms: roomCount(),
+                group_children: state.kids.length
             });
-            for (let i = 0; i < state.babies; i++) q.append('age', state.babyAge);
+            state.kids.forEach(k => q.append('age', k.age));
             return `https://www.booking.com/searchresults.zh-tw.html?${q}`;
         }
 
@@ -1530,12 +1675,12 @@
             const { hotel, agoda, flight } = dest.search;
             const checkin = state.departDate;
             const checkout = addDays(checkin, state.days - 1);
-            const rooms = Math.max(1, Math.ceil(state.adults / 2));
-            const ages = Array(state.babies).fill(state.babyAge);
+            const rooms = roomCount();
+            const ages = state.kids.map(k => k.age);
 
             const booking = new URLSearchParams({
                 ss: hotel, checkin, checkout,
-                group_adults: state.adults, no_rooms: rooms, group_children: state.babies
+                group_adults: state.adults, no_rooms: rooms, group_children: ages.length
             });
             ages.forEach(age => booking.append('age', age));
 
@@ -1563,7 +1708,7 @@
             const resultCount = document.getElementById('resultCount');
             const summarySubtitle = document.getElementById('summarySubtitle');
 
-            summarySubtitle.textContent = `目前條件：${state.adults} 位大人${state.babies > 0 ? ` + ${state.babies} 位 ${state.babyAge} 歲寶寶` : ''}・${state.departDate.replace(/-/g, '/')} 出發・${state.days}天${state.days - 1}夜・預算上限 ${formatTWD(state.budget)}`;
+            summarySubtitle.textContent = `目前條件：${state.adults} 位大人${kidsText()}・${state.departDate.replace(/-/g, '/')} 出發・${state.days}天${state.days - 1}夜・預算上限 ${formatTWD(state.budget)}`;
 
             const stay = stayInfo();
             const notices = [];
@@ -1577,13 +1722,13 @@
 
             // 過濾符合條件的目的地
             const inScope = DESTINATIONS.map(pickPlan).filter(item => state.scope === 'all' || item.scope === state.scope);
-            const noCrib = state.tags.has('crib')
-                ? inScope.filter(item => !item.tags.includes('crib') && [...state.tags].every(t => t === 'crib' || item.tags.includes(t))) : [];
+            const noCrib = activeTags().includes('crib')
+                ? inScope.filter(item => !item.tags.includes('crib') && activeTags().every(t => t === 'crib' || item.tags.includes(t))) : [];
             const cribNotice = document.getElementById('cribNotice');
-            cribNotice.textContent = noCrib.length ? `${noCrib.map(i => i.name).join('、')}沒有列出，因為查不到適合 ${state.babyAge} 歲的嬰兒床或澡盆。取消「附嬰兒床/澡盆」就會顯示。` : '';
+            cribNotice.textContent = noCrib.length ? `${noCrib.map(i => i.name).join('、')}沒有列出，因為查不到適合 ${youngest()} 歲的嬰兒床或澡盆。取消「附嬰兒床/澡盆」就會顯示。` : '';
             const matched = inScope.filter(item => {
                 // 親子標籤過濾
-                for (const tag of state.tags) {
+                for (const tag of activeTags()) {
                     if (!item.tags.includes(tag)) return false;
                 }
                 return true;
@@ -1644,6 +1789,7 @@
                 const tagLabels = {
                     stroller: '推車友善',
                     crib: '嬰兒床/澡盆',
+                    play: '飯店有兒童設施',
                     short: '直飛/短程',
                     nocoach: '免拉車'
                 };
@@ -1674,7 +1820,7 @@
                                 <p class="text-xs text-slate-200 mt-0.5">${item.tagline}</p>
                             </div>
                             <div class="text-right shrink-0">
-                                <span class="block text-[10px] text-slate-300 font-bold">寶寶友善</span>
+                                <span class="block text-[10px] text-slate-300 font-bold">親子友善</span>
                                 <span class="text-lg font-black text-amber-300">${item.babyScore}</span>
                             </div>
                         </div>
@@ -1713,9 +1859,7 @@
                             <p class="text-[11px] text-slate-600 mt-0.5">${isIntl ? '參考時段：' : ''}${item.flight.schedule}</p>
                             <p class="text-[11px] text-slate-500 mt-1">
                                 明細：大人 ${formatTWD(item.flight.adultPrice)} × ${state.adults}
-                                ${!isIntl && state.babies > 0 ? `＋ 寶寶 免費 × ${state.babies}` : ''}
-                                ${cost.lapBabies > 0 ? `＋ 嬰兒票 ${formatTWD(cost.lapFare)} (10%) × ${cost.lapBabies}` : ''}
-                                ${cost.seatedBabies > 0 ? `＋ 兒童票 ${formatTWD(cost.childFare)} (75%) × ${cost.seatedBabies}` : ''}
+                                ${cost.fares.map(f => `＋ ${f.name} ${f.unit ? formatTWD(f.unit) : '免費'} × ${f.n}`).join(' ')}
                             </p>
                         </div>
 
@@ -1728,12 +1872,16 @@
                                 <span class="text-xs font-black text-sunset-700">${formatTWD(cost.hotelTotal)}</span>
                             </div>
                             <p class="text-xs font-bold text-slate-800">${item.isSaver ? `${item.hotel.name} <span class="text-amber-600">${scoreLabel(item.hotelOptions[0])}</span>` : getHotelOptions(item).map(h => `${h.name} <span class="text-amber-600">${scoreLabel(h)}</span>`).join("、")}</p>
-                            <p class="text-[11px] text-slate-600 mt-0.5">地區：${item.hotel.area}・平日約 ${formatTWD(item.hotel.pricePerNight)}/晚${cost.weekendNights ? `，假日約 ${formatTWD(cost.weekendPrice)}（${cost.weekendNights} 晚）` : ''}</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">地區：${item.hotel.area}・平日約 ${formatTWD(item.hotel.pricePerNight)}/晚${cost.weekendNights ? `，假日約 ${formatTWD(cost.weekendPrice)}（${cost.weekendNights} 晚）` : ''}${cost.extraKids ? `，加人費約 ${formatTWD(EXTRA_BED_FEE)}/晚 × ${cost.extraKids}` : ''}</p>
                             ${item.hotelOptions?.length > 1 ? `<p class="text-[11px] text-slate-500 mt-1">也可以選：${item.hotelOptions.slice(1).map(h => `${h.name} ${scoreLabel(h)}（約 ${formatTWD(h.price)}）`).join('、')}</p>` : ''}
                             <div class="flex flex-wrap gap-1 mt-2">
                                 ${item.hotel.highlights.slice(0, 3).map(h => `<span class="text-[10px] font-bold bg-white text-sunset-700 border border-sunset-200 px-2 py-0.5 rounded-full">${h}</span>`).join('')}
                             </div>
                         </div>
+
+                        ${oldKidBands().length ? `<div class="text-[11px] text-slate-700 bg-emerald-50 border border-emerald-100 rounded-2xl px-3 py-2 space-y-0.5">
+                            ${oldKidBands().map(b => `<p><strong class="text-emerald-800">${BAND_LABEL[b]}：</strong>${item.kids[b][1]}</p>`).join('')}
+                        </div>` : ''}
 
                         <!-- 標籤 -->
                         <div class="flex flex-wrap gap-1.5 mt-auto pt-1">
@@ -1779,23 +1927,23 @@
             document.getElementById('modalSubtitle').textContent = dest.tagline;
 
             // 填充費用明細表
-            const babyRows = [];
-            if (!isIntl && state.babies > 0) babyRows.push([`寶寶交通（不佔位免費）× ${state.babies} 位`, '免費']);
-            if (cost.lapBabies > 0) babyRows.push([`嬰兒票（未滿 2 歲，約 10%）× ${cost.lapBabies} 位<span class="block text-[11px] text-slate-500">${birthday ? '已依生日用回程日年齡計算' : '回程日前會滿 2 歲的話，請填生日或改選 2 歲'}</span>`, formatTWD(cost.lapFare * cost.lapBabies)]);
-            if (cost.seatedBabies > 0) babyRows.push([`兒童票（佔位，約 75%）× ${cost.seatedBabies} 位<span class="block text-[11px] text-slate-500">${state.babyAge < 2 ? '每位大人只能抱 1 位嬰兒，其餘須佔位' : '部分廉航的兒童票與大人同價'}</span>`, formatTWD(cost.childFare * cost.seatedBabies)]);
+            const kidRows = cost.fares.map(f => [
+                `${f.name} × ${f.n} 位<span class="block text-[11px] text-slate-500">${f.note}</span>`,
+                f.unit ? formatTWD(f.unit * f.n) : '免費'
+            ]);
 
             document.getElementById('modalCostTable').innerHTML = `
                 <tr>
                     <td class="py-2.5 px-4 text-slate-600">${isIntl ? '機票' : '交通'}（大人 ${state.adults} 位）</td>
                     <td class="py-2.5 px-4 text-right font-bold text-slate-800">${formatTWD(cost.adultTransportTotal)}</td>
                 </tr>
-                ${babyRows.map(([label, amount]) => `
+                ${kidRows.map(([label, amount]) => `
                 <tr>
                     <td class="py-2.5 px-4 text-slate-600">${label}</td>
                     <td class="py-2.5 px-4 text-right font-bold text-slate-800">${amount}</td>
                 </tr>`).join('')}
                 <tr>
-                    <td class="py-2.5 px-4 text-slate-600">住宿：${getHotelOptions(dest)[0].name}${dest.isSaver ? '' : '等級'}（${cost.roomsNeeded}間 × ${cost.nights}晚・寶寶不佔床免費）${cost.weekendNights ? `<span class="block text-[11px] text-slate-500">含 ${cost.weekendNights} 晚假日，每晚約 ${formatTWD(cost.weekendPrice)}</span>` : ''}</td>
+                    <td class="py-2.5 px-4 text-slate-600">住宿：${getHotelOptions(dest)[0].name}${dest.isSaver ? '' : '等級'}（${cost.roomsNeeded}間 × ${cost.nights}晚${state.kids.some(k => k.age < 6) ? '・未滿 6 歲不佔床免費' : ''}）${cost.weekendNights ? `<span class="block text-[11px] text-slate-500">含 ${cost.weekendNights} 晚假日，每晚約 ${formatTWD(cost.weekendPrice)}</span>` : ''}${cost.extraKids ? `<span class="block text-[11px] text-slate-500">含滿 6 歲加人費 ${formatTWD(cost.extraBedTotal)}（估算，各飯店不同）</span>` : ''}</td>
                     <td class="py-2.5 px-4 text-right font-bold text-slate-800">${formatTWD(cost.hotelTotal)}</td>
                 </tr>
                 <tr>
@@ -1825,7 +1973,7 @@
 
             // 填充行程建議
             const note = document.getElementById('modalItineraryNote');
-            note.textContent = '2 天 1 夜出國等於抵達隔天就返程，帶寶寶建議至少排 3 天。';
+            note.textContent = '2 天 1 夜出國等於抵達隔天就返程，帶孩子建議至少排 3 天。';
             note.classList.toggle('hidden', !(isIntl && state.days === 2));
             document.getElementById('modalItinerary').innerHTML = buildItinerary(dest).map((line, idx) => `
                 <div class="flex items-start gap-3 bg-white border border-slate-200 rounded-xl p-3">
@@ -1835,6 +1983,10 @@
             `).join('');
 
             document.getElementById('modalBabyTip').textContent = dest.babyTip;
+            document.getElementById('modalTipBox').classList.toggle('hidden', !hasBaby());
+            const bands = oldKidBands();
+            document.getElementById('modalKidsBox').classList.toggle('hidden', bands.length === 0);
+            document.getElementById('modalKids').innerHTML = bands.map(b => `<p><strong>${BAND_LABEL[b]}：</strong>${dest.kids[b][1]}</p>`).join('');
             document.getElementById('modalRainy').textContent = `${dest.rainy}（休館日請先查）`;
             const season = seasonNote(dest.id);
             document.getElementById('modalSeason').textContent = season ? `${Number(state.departDate.slice(5, 7))} 月：${season}。` : '';
@@ -1887,6 +2039,7 @@
                 ['住宿', p => formatTWD(p.cost.hotelTotal)],
                 ['吃喝玩', p => formatTWD(p.cost.localTotal)],
                 ['車程', p => p.travelTime],
+                ...oldKidBands().map(b => [`${BAND_LABEL[b]}玩什麼`, p => p.kids[b][1]]),
                 ['親子友善', p => `${p.babyScore} 分`],
                 ['飯店', p => getHotelOptions(p).map(h => `${h.name} ${scoreLabel(h)}`).join('<br>')],
                 ['第一間飯店有', p => getHotelOptions(p)[0].family.join('、')],
@@ -1951,11 +2104,7 @@
                     + (state.tags.has(btn.dataset.tag) ? 'active bg-ocean-50 border-ocean-300 text-ocean-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50');
             });
             document.getElementById('adultCount').textContent = state.adults;
-            document.getElementById('babyCount').textContent = state.babies;
-            document.getElementById('babyBirthday').max = today();
-            document.getElementById('babyBirthday').value = birthday;
-            applyBirthday();
-            document.getElementById('babyAge').value = Math.min(2, state.babyAge);
+            syncKids();
             document.getElementById('tripDays').value = state.days;
             document.getElementById('departDate').min = today();
             document.getElementById('departDate').value = state.departDate;
@@ -1992,30 +2141,29 @@
                 }
             });
 
-            // 寶寶數量與年齡
-            document.getElementById('babyMinus').addEventListener('click', () => {
-                if (state.babies > 0) {
-                    state.babies--;
-                    document.getElementById('babyCount').textContent = state.babies;
-                    renderResults();
-                }
+            // 孩子數量、年齡與生日
+            const changeKids = () => { saveBirths(); syncKids(); renderResults(); };
+            document.getElementById('kidMinus').addEventListener('click', () => {
+                if (state.kids.length > 0) { state.kids.pop(); changeKids(); }
             });
-            document.getElementById('babyPlus').addEventListener('click', () => {
-                if (state.babies < 4) {
-                    state.babies++;
-                    document.getElementById('babyCount').textContent = state.babies;
-                    renderResults();
-                }
+            document.getElementById('kidPlus').addEventListener('click', () => {
+                if (state.kids.length < 6) { state.kids.push({ age: 5, birth: '' }); changeKids(); }
             });
-            document.getElementById('babyAge').addEventListener('change', (e) => {
-                state.babyAge = Number(e.target.value);
-                renderResults();
+            document.getElementById('kidList').addEventListener('change', (e) => {
+                const { kidAge, kidBirth } = e.target.dataset;
+                if (kidAge !== undefined) state.kids[kidAge].age = Number(e.target.value);
+                if (kidBirth !== undefined) {
+                    const v = e.target.value;
+                    if (v && !(isDate(v) && v >= e.target.min && v <= today())) return; // 還沒打完或超出範圍
+                    state.kids[kidBirth].birth = v;
+                }
+                changeKids();
             });
 
             // 天數
             document.getElementById('tripDays').addEventListener('change', (e) => {
                 state.days = Number(e.target.value);
-                applyBirthday();
+                syncKids();
                 renderResults();
             });
 
@@ -2024,18 +2172,12 @@
                 const picked = e.target.value;
                 state.departDate = picked && picked >= today() ? picked : getDefaults().departDate;
                 e.target.value = state.departDate;
-                applyBirthday();
+                syncKids();
                 renderResults();
             });
             // 最近的週六（今天是週六就跳到下週）
             document.getElementById('nextSaturday').addEventListener('click', () => {
                 state.departDate = addDays(today(), (6 - new Date().getDay()) || 7);
-                syncControls();
-                renderResults();
-            });
-            document.getElementById('babyBirthday').addEventListener('change', (e) => {
-                birthday = e.target.value && e.target.value <= today() ? e.target.value : '';
-                writeStore(BIRTH_KEY, birthday);
                 syncControls();
                 renderResults();
             });
@@ -2111,7 +2253,7 @@
 
             // 重設按鈕
             document.getElementById('resetFilterBtn').addEventListener('click', () => {
-                Object.assign(state, getDefaults());
+                Object.assign(state, getDefaults(), { kids: state.kids });
                 syncControls();
                 renderResults();
             });
@@ -2127,8 +2269,9 @@
         window.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.js-estimate-date').forEach(el => { el.textContent = ESTIMATE_DATE; });
             // 有分享連結就用連結的條件，否則用上次的；讀完把網址還原，重新整理才不會蓋掉新選的
-            applyParams(new URLSearchParams(location.search.includes('scope=') ? location.search : readStore(STORE_KEY) || ''));
-            if (location.search.includes('scope=')) history.replaceState(null, '', location.pathname);
+            const shared = /[?&]scope=/.test(location.search);
+            applyParams(new URLSearchParams(shared ? location.search : readStore(STORE_KEY) || ''), shared);
+            if (shared) history.replaceState(null, '', location.pathname);
             syncControls();
             bindEvents();
             renderResults();
