@@ -12,13 +12,14 @@ from pathlib import Path
 
 OUT = Path(__file__).with_name("deals.json")
 TODAY = datetime.now(timezone(timedelta(hours=8))).date()
-MIN_FOUND, KEEP_DAYS, MAX_SCROLL = 3, 10, 150
+MIN_FOUND, KEEP_DAYS, MAX_SCROLL = 3, 10, 400
 
-SOURCES = {"Gap": [
-    ("https://www.gap.tw/plp/19082100002378.html?tags=PRM_MKD", "女裝"),
-    ("https://www.gap.tw/plp/19082100002461.html?tags=PRM_MKD", "男裝"),
-    ("https://www.gap.tw/plp/19082100002377.html?tags=PRM_MKD", None),  # 全部，童裝由名稱判斷
-]}
+PLP = "https://www.gap.tw/plp/{}.html?tags=PRM_MKD"  # PRM_MKD = 減價商品
+SOURCES = {"Gap": [(PLP.format(code), category) for code, category in (
+    ("19082100002378", "女裝"), ("19082100002461", "男裝"),
+    ("19082100002528", "童裝"), ("19082100002598", "童裝"),  # 女童、男童
+    ("19082100002656", "嬰幼兒"), ("19082100002717", "嬰幼兒"), ("19082100002765", "嬰幼兒"),  # 女幼童、男幼童、嬰兒
+)]}
 LINK = {"Gap": r"gap\.tw/pdp/\d+/[\w-]+"}
 # 從商品連結往上找到同時含價格的區塊，且區塊內只有這一件商品
 READ = """(pattern) => {
@@ -36,6 +37,16 @@ READ = """(pattern) => {
     seen.set(k, {url: a.href, text: box.innerText, head: head ? head.innerText : '', alt: (box.querySelector('img[alt]') || {}).alt || '', imgs});
   }
   return [...seen.values()];
+}"""
+
+# 按最後一件商品之後的「載入更多商品」圖片按鈕；有按到就回傳 true
+MORE = """() => {
+  const last = [...document.querySelectorAll("a[href*='/pdp/']")].filter(a => /NT\\$/.test(a.textContent)).pop();
+  if (!last) return false;
+  const b = [...document.images].find(i => last.compareDocumentPosition(i) & 4 && !last.contains(i) && !i.closest('a') &&
+    getComputedStyle(i).cursor === 'pointer' && i.offsetParent);
+  if (b) b.click();
+  return !!b;
 }"""
 
 
@@ -87,13 +98,12 @@ def scrape(browser, brand):
                 idle = 0 if len(seen) > before else idle + 1
                 if idle >= 10:
                     break
-                if idle >= 3:  # 停住時往回捲一點再往下，重新觸發載入
-                    page.mouse.wheel(0, -900)
-                    page.wait_for_timeout(300)
-                page.mouse.wheel(0, 700 if idle < 3 else 1800)
+                if idle >= 2 and page.evaluate(MORE):  # 每 36 件要按一次「載入更多商品」
+                    page.wait_for_timeout(1500)
+                page.mouse.wheel(0, -500 if idle % 4 == 3 else 1500)
                 page.wait_for_timeout(700)
             rows = list(seen.values())
-            total = re.search(r"共\s*(\d+)\s*件", page.inner_text("body"))
+            total = re.search(r"\[\s*共\s*(\d+)\s*件", page.inner_text("body"))
             print(f"  官網標示 {total[1] if total else '?'} 件，捲動 {step} 次")
             good = [x for x in (tidy(r, category) for r in rows) if x]
             for it in good:
