@@ -597,8 +597,8 @@ async function loadDeals() { // 讀不到時重試兩次，仍失敗就顯示訊
       const d = await r.json();
       if (!isDate(d.checked) || !Array.isArray(d.items)) throw 0;
       deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price) && toPrice(x.original)).map(x => ({...x, image: safeImg(x.image), checked: isDate(x.checked) ? x.checked : d.checked}))};
-      const n = autoRecord(d.prices, d.pricesChecked);
-      return n ? commit(`已自動更新 ${n} 件追蹤商品的價格`) : render();
+      const added = autoRecord(d.prices, d.pricesChecked);
+      return added ? commit(`已自動更新 ${added} 件追蹤商品的價格`) : render();
     } catch { if (n < 2) await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); }
   }
   $('deals').hidden = false; $('dealsRetry').hidden = false; $('dealsNote').textContent = '特價清單暫時讀不到。';
