@@ -68,6 +68,15 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 6px;font-size:16p
 .deals{scroll-margin-top:118px;margin-top:26px;padding-top:22px;border-top:1px solid var(--ink)}
 .deals h2{font-size:20px}
 .deals>p{margin-bottom:18px}
+.top{margin-bottom:24px}
+.top h2{font-size:20px}
+.top ol{list-style:none;padding:0 0 4px;margin-top:12px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.top ol::-webkit-scrollbar{display:none}
+.top li{flex:0 0 38%;max-width:220px;min-width:0;scroll-snap-align:start}
+.top a{display:block;color:inherit;text-decoration:none}
+.top .visual{margin-bottom:8px}
+.top .off{position:absolute;left:0;bottom:0;background:var(--accent);color:#fff;font-size:20px;font-weight:600;line-height:1;padding:8px 10px}
+.top .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;min-height:3em;line-height:1.5}
 .preview{width:84px;height:112px;object-fit:cover;background:var(--light)}
 .heart{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center}
 .heart i{width:30px;height:30px;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}
@@ -158,6 +167,7 @@ form label{display:grid;gap:5px;min-width:0}
 
 <main class="wrap">
   <div class="search"><svg class="i"><use href="#search"/></svg><input id="q" type="search" placeholder="搜尋商品名稱或貨號" aria-label="搜尋商品名稱或貨號"></div>
+  <section class="top" id="top" aria-labelledby="topTitle" hidden><h2 id="topTitle"></h2><p class="muted" id="topNote"></p><ol id="topList"></ol></section>
   <button class="alert" id="alert" data-act="drawer" hidden></button>
   <section class="filters" id="filters">
     <div class="chips" id="cats" role="group" aria-label="類別"></div>
@@ -390,8 +400,22 @@ function dealCard(d, i) {
       <p class="muted">${brandOf(d)}${d.until ? `｜優惠到 ${short(d.until)}` : ''}</p><p class="muted">${short(d.checked)} 查價</p>${buy(d)}
       <button class="btn dark" data-act="track" data-v="${i}">${had ? '已追蹤，查看' : '加入追蹤'}</button></div></article>`;
 }
+function renderTop() { // 目前篩選範圍內折扣最深的 5 件；同名只取一件；先每家最多 3 件，湊不滿再依折扣往下補
+  const seen = new Set(), n = {}, all = liveDeals().filter(d => drops(d) && hit(d, drops(d)))
+    .sort((a, b) => Math.floor(drops(b)) - Math.floor(drops(a)) || (b.original - b.price) - (a.original - a.price))
+    .filter(d => { const b = brandOf(d), k = b + d.name; return !seen.has(k) && seen.add(k); });
+  const first = all.filter(d => { const b = brandOf(d); n[b] = (n[b] || 0) + 1; return n[b] <= 3; }).slice(0, 5);
+  const chosen = new Set([...new Set([...first, ...all])].slice(0, 5)), list = all.filter(d => chosen.has(d));
+  $('top').hidden = list.length < 5 || !!view.q.trim();
+  $('topTitle').textContent = `${[view.brand, view.cat === '全部' ? '' : view.cat, view.type].filter(Boolean).join(' ')} 今日最狠 5 件`.trim();
+  $('topNote').textContent = '依官網標示的折扣排，折扣相同就比省下的金額' + (view.brand ? '。' : '；會盡量混搭品牌。');
+  const html = list.map(d => `<li><a href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="到官網看 ${esc(d.name)}"><span class="visual photo">${photo(d)}<span class="off">-${Math.floor(drops(d) + 1e-9)}%</span></span>
+    <span class="name">${esc(d.name)}</span><span class="prices"><span class="now">${money(d.price)}</span><span class="was">${money(d.original)}</span></span><span class="muted">${brandOf(d)}｜省 ${(d.original - d.price).toLocaleString('en-US')} 元</span></a></li>`).join('');
+  if ($('topList').dataset.html !== html) { $('topList').innerHTML = html; $('topList').dataset.html = html; }
+}
 function renderDeals() {
   if (!deals.checked) return;
+  renderTop();
   const live = liveDeals(), list = live.filter(d => hit(d, drops(d)));
   if (view.sort !== 'price') list.sort((a, b) => drops(b) - drops(a));
   if (view.sort === 'mix') { // 各品牌輪流排，品牌內折扣深的在前
