@@ -33,9 +33,13 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid v
 .btn:disabled{opacity:.4;cursor:default}
 .count{min-width:20px;padding:0 5px;background:var(--ink);color:#fff;font-size:11px;line-height:20px;text-align:center}
 .count.hit{background:var(--accent)}
-.search{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:4px;padding-bottom:4px}
+.tabs{display:flex;border-top:1px solid var(--line)}
+.tabs button{flex:1 1 auto;min-width:0;min-height:46px;padding:4px 2px;font-size:14px;font-weight:500;color:var(--gray);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button small{font-size:11px;font-weight:400;margin-left:3px}
+.tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.search{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink);margin-bottom:16px}
 .search input{flex:1;min-width:0;border:0;outline-offset:-2px;background:none;padding:8px 0;font-size:16px}
-main{flex:1;padding-top:20px;padding-bottom:56px}
+main{flex:1;padding-top:10px;padding-bottom:56px}
 .alert{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--accent);color:var(--accent);padding:12px 14px;margin-bottom:20px;font-weight:500}
 .alert span{flex:1}
 .filters{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px;display:grid;gap:12px}
@@ -57,11 +61,11 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 6px;font-size:16p
 .dimg{width:100%;display:block}
 .dimg{height:auto;max-height:420px;object-fit:contain;background:var(--light)}
 .info .btn{min-height:40px;padding:6px 8px;margin-top:2px;width:100%}
-.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mine{font-size:20px;margin-bottom:14px}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mine{scroll-margin-top:118px;font-size:20px;margin-bottom:14px}
 #more{width:100%;margin-top:28px;min-height:48px}
 .none{color:var(--gray);padding:12px 0}
-.deals{margin-top:26px;padding-top:22px;border-top:1px solid var(--ink)}
+.deals{scroll-margin-top:118px;margin-top:26px;padding-top:22px;border-top:1px solid var(--ink)}
 .deals h2{font-size:20px}
 .deals>p{margin-bottom:18px}
 .preview{width:84px;height:112px;object-fit:cover;background:var(--light)}
@@ -149,15 +153,16 @@ form label{display:grid;gap:5px;min-width:0}
     <button class="btn dark" data-act="add"><svg class="i"><use href="#plus"/></svg>新增</button>
     <button class="btn" data-act="drawer" aria-label="開啟追蹤清單">追蹤<span class="count" id="badge">0</span></button>
   </div>
-  <div class="wrap search"><svg class="i"><use href="#search"/></svg><input id="q" type="search" placeholder="搜尋商品名稱或貨號" aria-label="搜尋商品名稱或貨號"></div>
+  <nav class="wrap tabs" id="brands" aria-label="切換品牌"></nav>
 </header>
 
 <main class="wrap">
+  <div class="search"><svg class="i"><use href="#search"/></svg><input id="q" type="search" placeholder="搜尋商品名稱或貨號" aria-label="搜尋商品名稱或貨號"></div>
   <button class="alert" id="alert" data-act="drawer" hidden></button>
   <section class="filters" id="filters">
     <div class="chips" id="cats" role="group" aria-label="類別"></div>
     <div class="chips" id="types" role="group" aria-label="品項"></div>
-    <div class="picks"><select id="brands" aria-label="品牌"></select><select id="discs" aria-label="折扣門檻"></select>
+    <div class="picks"><select id="discs" aria-label="折扣門檻"></select>
       <select id="sort" aria-label="排序方式">
         <option value="mix">品牌混合</option><option value="disc">折扣高到低</option><option value="price">價格低到高</option><option value="drop">最新降價</option><option value="stale">最久未更新</option>
       </select></div>
@@ -339,7 +344,7 @@ const PAGE = 24;
 function hit(o, off, skip) { // skip：計算各選項件數時，不套用自己那一組條件
   const q = view.q.trim().toLowerCase();
   return (skip === 'cat' || view.cat === '全部' || o.category === view.cat) && (skip === 'type' || !view.type || typeOf(o) === view.type) &&
-    (!view.brand || brandOf(o) === view.brand) && off >= view.disc && (!q || [o.name, o.ref || '', o.category, brandOf(o), typeOf(o)].some(s => s.toLowerCase().includes(q)));
+    (skip === 'brand' || !view.brand || brandOf(o) === view.brand) && off >= view.disc && (!q || [o.name, o.ref || '', o.category, brandOf(o), typeOf(o)].some(s => s.toLowerCase().includes(q)));
 }
 function filtered() {
   const by = {
@@ -358,7 +363,8 @@ function renderFilters() {
   $('cats').innerHTML = chips('cat', ['全部', ...CATS].map(c => [c, c]), view.cat, 'cat', o => o.category);
   $('types').innerHTML = chips('type', [['', '全部品項'], ...TYPES.map(t => [t[0], t[0]]), ['其他品項', '其他品項']], view.type, 'type', typeOf);
   const names = [...BRANDS.map(b => b[0]), '其他品牌'].filter(b => b === view.brand || all.some(([o]) => brandOf(o) === b));
-  $('brands').innerHTML = ['', ...names].map(b => `<option value="${b}">${b || '全部品牌'}</option>`).join(''); $('brands').value = view.brand;
+  $('brands').innerHTML = ['', ...names].map(b => `<button data-act="brand" data-v="${b}" aria-pressed="${view.brand === b}">${b || '全部'}<small>${count('brand', o => !b || brandOf(o) === b)}</small></button>`).join('');
+  $('brands').hidden = !all.length;
   $('discs').innerHTML = DISCS.map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); $('discs').value = view.disc;
   $('filters').hidden = !all.length;
 }
@@ -532,6 +538,11 @@ const actions = {
   add: () => openForm(), edit: () => openForm(find(view.id)), drawer: () => show('drawer'),
   close: el => el.closest('dialog').close(),
   open: el => { view.id = el.dataset.id; show('detail'); },
+  brand: el => { // 切換時保留其他篩選；已經捲到下面就回到清單開頭
+    view.brand = el.dataset.v; view.limit = PAGE;
+    const top = $(items.some(p => hit(p, rawDisc(p))) ? 'mineTitle' : 'deals'), deep = scrollY > 300;
+    render(); if (deep) top.scrollIntoView();
+  },
   type: el => { view.type = el.dataset.v; view.limit = PAGE; render(); },
   more: () => { view.limit += PAGE; renderDeals(); },
   cat: el => { view.cat = el.dataset.v; view.limit = PAGE; render(); },
@@ -585,7 +596,6 @@ const actions = {
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !el.disabled) actions[el.dataset.act](el); });
 $('detail').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'newPrice') actions.addPrice(); if (e.key === 'Enter' && e.target.id === 'target') actions.target(); });
 $('q').addEventListener('input', e => { view.q = e.target.value; view.limit = PAGE; render(); });
-$('brands').addEventListener('change', e => { view.brand = e.target.value; view.limit = PAGE; render(); });
 $('discs').addEventListener('change', e => { view.disc = +e.target.value; view.limit = PAGE; render(); });
 $('sort').addEventListener('change', e => { view.sort = e.target.value; view.limit = PAGE; render(); });
 $('file').addEventListener('change', async e => {
