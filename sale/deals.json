@@ -8,7 +8,8 @@
    "original": 2990,
    "price": 1495,
    "url": "https://www.zara.com/tw/zt/%E8%A0%9F%E6%84%9F%E6%95%88%E6%9E%9C%E7%9F%AD%E7%89%88%E8%A5%AF%E8%A1%AB%E5%BC%8F%E5%A4%96%E5%A5%97-p08491364.html",
-   "image": "https://static.zara.net/assets/public/9845/08f4/17384cf38e15/9a65deea54c7/08491364715-p/08491364715-p.jpg"
+   "image": "https://static.zara.net/assets/public/9845/08f4/17384cf38e15/9a65deea54c7/08491364715-p/08491364715-p.jpg",
+   "checked": "2026-12-31"
   },
   {
    "name": "防風無縫羽絨連帽外套",
@@ -18,16 +19,18 @@
    "price": 2990,
    "url": "https://www.uniqlo.com/tw/zh_TW/product-detail.html?productCode=u0000000055068",
    "image": "https://www.uniqlo.com/tw/hmall/test/u0000000055068/main/first/561/1.jpg",
-   "until": "2026-12-31"
+   "until": "2026-12-31",
+   "checked": "2026-12-31"
   },
   {
-   "name": "寬鬆連帽短版鋪棉外套",
-   "ref": "000914098",
+   "name": "寬鬆版PK布Polo衫",
+   "ref": "000907249",
    "category": "其他",
-   "original": 4499,
-   "price": 1598,
-   "url": "https://www.gap.tw/pdp/000914098/1_000914098_HO10-11603",
-   "image": "https://awsresources.baozun.com/prod/96001088/20261230/B098240425E784DBF8B558DCC54E0D8F.jpg"
+   "original": 1999,
+   "price": 698,
+   "url": "https://www.gap.tw/pdp/000907249/1_000907249_FA17-36719",
+   "image": "https://awsresources.baozun.com/prod/96001088/20260904/05F8BADB5B1071A013F40D8D3AB02541.jpg",
+   "checked": "2026-12-31"
   },
   {
    "name": "短版修身牛仔外套",
@@ -36,7 +39,8 @@
    "original": 2990,
    "price": 1495,
    "url": "https://www.zara.com/tw/zt/%E7%9F%AD%E7%89%88%E4%BF%AE%E8%BA%AB%E7%89%9B%E4%BB%94%E5%A4%96%E5%A5%97-p06688335.html",
-   "image": "https://static.zara.net/assets/public/096d/1050/d0ef4f97b5b5/733daf6a8b96/06688335922-p/06688335922-p.jpg"
+   "image": "https://static.zara.net/assets/public/096d/1050/d0ef4f97b5b5/733daf6a8b96/06688335922-p/06688335922-p.jpg",
+   "checked": "2026-12-31"
   },
   {
    "name": "HEATTECH 棉質圓領T恤（嬰幼兒）",
@@ -46,16 +50,18 @@
    "price": 190,
    "url": "https://www.uniqlo.com/tw/zh_TW/product-detail.html?productCode=u0000000054724",
    "image": "https://www.uniqlo.com/tw/hmall/test/u0000000054724/main/first/561/1.jpg",
-   "until": "2027-01-07"
+   "until": "2027-01-07",
+   "checked": "2026-12-31"
   },
   {
-   "name": "人造毛皮連帽中長款鋪棉大衣",
-   "ref": "001184884",
-   "category": "其他",
-   "original": 6999,
-   "price": 2098,
-   "url": "https://www.gap.tw/pdp/001184884/1_001184884_FA21-35916",
-   "image": "https://awsresources.baozun.com/prod/96001088/20261105/140D3580AD0975155D3A96B522D598C1.jpg"
+   "name": "嬰兒及幼兒Gap × Minions小小兵寬版圖案T恤",
+   "ref": "000901085",
+   "category": "童裝",
+   "original": 849,
+   "price": 298,
+   "url": "https://www.gap.tw/pdp/000901085/1_000901085_SB13-32232",
+   "image": "https://awsresources.baozun.com/prod/96001088/20260528/FB116090A212AFD20A2781809CD448C3.jpg",
+   "checked": "2026-12-31"
   },
   {
    "name": "基本款牛仔外套",
@@ -64,7 +70,8 @@
    "original": 1790,
    "price": 895,
    "url": "https://www.zara.com/tw/zt/%E5%9F%BA%E6%9C%AC%E6%AC%BE%E7%89%9B%E4%BB%94%E5%A4%96%E5%A5%97-p06987354.html",
-   "image": "https://static.zara.net/assets/public/0b1b/a40f/77c048eb9fdc/c1485c40e395/06987354700-p/06987354700-p.jpg"
+   "image": "https://static.zara.net/assets/public/0b1b/a40f/77c048eb9fdc/c1485c40e395/06987354700-p/06987354700-p.jpg",
+   "checked": "2026-12-31"
   },
   {
    "name": "保暖機能長褲",
@@ -74,16 +81,18 @@
    "price": 990,
    "url": "https://www.uniqlo.com/tw/zh_TW/product-detail.html?productCode=u0000000055310",
    "image": "https://www.uniqlo.com/tw/hmall/test/u0000000055310/main/first/561/1.jpg",
-   "until": "2027-01-07"
+   "until": "2027-01-07",
+   "checked": "2026-12-31"
   },
   {
-   "name": "VintageSoft Gap 1969 Logo 寬鬆連帽外套",
-   "ref": "001186738",
+   "name": "重磅超寬鬆Logo半拉鍊套頭大學T",
+   "ref": "001184632",
    "category": "其他",
-   "original": 2699,
+   "original": 2899,
    "price": 1098,
-   "url": "https://www.gap.tw/pdp/001186738/1_001186738_SP12-26400",
-   "image": "https://awsresources.baozun.com/prod/96001088/20261127/73E1E6DC48F1852ED3BC322A19F7A355.jpg"
+   "url": "https://www.gap.tw/pdp/001184632/1_001184632_M214-32813",
+   "image": "https://awsresources.baozun.com/prod/96001088/20261105/FD87A12C5B7DB926CD818FC42E9C6AE9.jpg",
+   "checked": "2026-12-31"
   },
   {
    "name": "標準版口袋襯衫式外套",
@@ -92,7 +101,8 @@
    "original": 1990,
    "price": 995,
    "url": "https://www.zara.com/tw/zt/%E6%A8%99%E6%BA%96%E7%89%88%E5%8F%A3%E8%A2%8B%E8%A5%AF%E8%A1%AB%E5%BC%8F%E5%A4%96%E5%A5%97-p08062356.html",
-   "image": "https://static.zara.net/assets/public/ede3/0ee2/bf544c4b9ebb/908a2b0b5427/08062356753-p/08062356753-p.jpg"
+   "image": "https://static.zara.net/assets/public/ede3/0ee2/bf544c4b9ebb/908a2b0b5427/08062356753-p/08062356753-p.jpg",
+   "checked": "2026-12-31"
   },
   {
    "name": "特級極輕羽絨外套",
@@ -102,16 +112,96 @@
    "price": 1690,
    "url": "https://www.uniqlo.com/tw/zh_TW/product-detail.html?productCode=u0000000055314",
    "image": "https://www.uniqlo.com/tw/hmall/test/u0000000055314/main/first/561/1.jpg",
-   "until": "2026-12-31"
+   "until": "2026-12-31",
+   "checked": "2026-12-31"
   },
   {
-   "name": "Gap Logo 寬鬆拉鍊連帽外套",
-   "ref": "000678782",
+   "name": "兒童寬鬆版亮片圓領大學T",
+   "ref": "000907408",
+   "category": "童裝",
+   "original": 1299,
+   "price": 498,
+   "url": "https://www.gap.tw/pdp/000907408/1_000907408_SP21-35846",
+   "image": "https://awsresources.baozun.com/prod/96001088/20260910/AB4EEF3C52FB8E78F949D7F7D08390B6.jpg",
+   "checked": "2026-12-31"
+  },
+  {
+   "name": "燈芯絨寬版襯衫",
+   "ref": "000913906",
+   "category": "其他",
+   "original": 2099,
+   "price": 798,
+   "url": "https://www.gap.tw/pdp/000913906/1_000913906_M214-33043",
+   "image": "https://awsresources.baozun.com/prod/96001088/20260925/E463293E71A7F093B98F5CA829343315.jpg",
+   "checked": "2026-12-31"
+  },
+  {
+   "name": "兒童寬鬆版Gap Logo大學T",
+   "ref": "000910629",
+   "category": "童裝",
+   "original": 999,
+   "price": 398,
+   "url": "https://www.gap.tw/pdp/000910629/1_000910629_SP21-35809",
+   "image": "https://awsresources.baozun.com/prod/96001088/20260904/84FC90E3B6B4BC836FF6B6BB9447F781.jpg",
+   "checked": "2026-12-31"
+  },
+  {
+   "name": "100%純棉寬鬆毛衣",
+   "ref": "000820732",
    "category": "其他",
    "original": 1999,
-   "price": 1199,
-   "url": "https://www.gap.tw/pdp/000678782/1_000678782_Q225-40134",
-   "image": "https://awsresources.baozun.com/prod/96001088/20261119/1320DB31690194BFB89ED0D586C6A894.jpg"
+   "price": 798,
+   "url": "https://www.gap.tw/pdp/000820732/1_000820732_HO19-41186",
+   "image": "https://awsresources.baozun.com/prod/96001088/20260925/963BDDD52796374448C8823FF3822663.jpg",
+   "checked": "2026-12-31"
+  },
+  {
+   "name": "兒童VintageSoft寬版Logo帽T",
+   "ref": "000911909",
+   "category": "童裝",
+   "original": 1499,
+   "price": 598,
+   "url": "https://www.gap.tw/pdp/000911909/1_000911909_M214-32834",
+   "image": "https://awsresources.baozun.com/prod/96001088/20260807/582C9D60302C4D3BC86DCBFCDCB19C94.jpg",
+   "checked": "2026-12-31"
   }
- ]
+ ],
+ "prices": {
+  "https://www.gap.tw/pdp/000907601/1_000907601_M214-32834": 1098,
+  "https://www.gap.tw/pdp/000907601/1_000907601_FA21-35916": 1098,
+  "https://www.gap.tw/pdp/000907601/1_000907601_F106-05635": 1098,
+  "https://www.gap.tw/pdp/000907601/1_000907601_Q424-39737": 1098,
+  "https://www.gap.tw/pdp/000913906/1_000913906_M214-33043": 798,
+  "https://www.gap.tw/pdp/000913906/1_000913906_FA14-32522": 798,
+  "https://www.gap.tw/pdp/000913906/1_000913906_FA21-35916": 798,
+  "https://www.gap.tw/pdp/000915003/1_000915003_FA17-36942": 298,
+  "https://www.gap.tw/pdp/001183757/1_001183757_F106-05914": 398,
+  "https://www.gap.tw/pdp/001183757/1_001183757_SB13-32232": 398,
+  "https://www.gap.tw/pdp/000907249/1_000907249_FA17-36719": 698,
+  "https://www.gap.tw/pdp/000907249/1_000907249_F106-05635": 698,
+  "https://www.gap.tw/pdp/000907249/1_000907249_SM17-36937": 698,
+  "https://www.gap.tw/pdp/001182595/1_001182595_Q225-40309": 698,
+  "https://www.gap.tw/pdp/001182595/1_001182595_SP18-38349": 698,
+  "https://www.gap.tw/pdp/000910629/1_000910629_SP21-35809": 398,
+  "https://www.gap.tw/pdp/000911909/1_000911909_M214-32834": 598,
+  "https://www.gap.tw/pdp/000911909/1_000911909_FA20-35538": 598,
+  "https://www.gap.tw/pdp/000820732/1_000820732_HO19-41186": 798,
+  "https://www.gap.tw/pdp/000820732/1_000820732_SB99-31378": 798,
+  "https://www.gap.tw/pdp/000907408/1_000907408_SP21-35846": 498,
+  "https://www.gap.tw/pdp/000907408/1_000907408_SP18-37696": 498,
+  "https://www.gap.tw/pdp/000907668/1_000907668_HO13-30776": 698,
+  "https://www.gap.tw/pdp/000907668/1_000907668_SM17-35368": 698,
+  "https://www.gap.tw/pdp/000907668/1_000907668_FA18-39073": 698,
+  "https://www.gap.tw/pdp/000907668/1_000907668_HO10-11603": 698,
+  "https://www.gap.tw/pdp/000907375/1_000907375_M214-33884": 898,
+  "https://www.gap.tw/pdp/000896424/1_000896424_HO12-28148": 898,
+  "https://www.gap.tw/pdp/000887606/1_000887606_H105-11053": 398,
+  "https://www.gap.tw/pdp/000895312/1_000895312_SM03-15812": 498,
+  "https://www.gap.tw/pdp/000901085/1_000901085_SB13-32232": 298,
+  "https://www.gap.tw/pdp/000898821/1_000898821_Q124-39142": 298,
+  "https://www.gap.tw/pdp/001184632/1_001184632_M214-32813": 1098,
+  "https://www.gap.tw/pdp/000899158/1_000899158_FA14-32484": 698,
+  "https://www.gap.tw/pdp/001184881/1_001184881_SP21-36124": 2198,
+  "https://www.gap.tw/pdp/001186738/1_001186738_Q425-40851": 1098
+ }
 }
