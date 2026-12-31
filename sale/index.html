@@ -53,7 +53,8 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 10px;font-size:16
 .tag.hit{background:var(--accent)}
 .pic{position:relative}
 .visual.photo{aspect-ratio:3/4;padding:0;background:var(--light)}
-.visual img,.dimg{width:100%;height:100%;object-fit:cover;display:block}
+.visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dimg{width:100%;display:block}
 .dimg{height:auto;max-height:420px;object-fit:contain;background:var(--light)}
 .info .btn{min-height:40px;padding:6px 8px;margin-top:2px;width:100%}
 .deals{margin-top:44px;padding-top:26px;border-top:1px solid var(--ink)}
