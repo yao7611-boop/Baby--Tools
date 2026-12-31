@@ -130,7 +130,7 @@ def main():
         for brand in SOURCES:
             got = scrape(browser, brand)
             if len(got) >= MIN_FOUND:
-                groups[brand] = pick(got)
+                groups[brand] = pick([x for x in got if x["category"] != "其他"] or got)  # 分不出對象的只記價格，不展示
                 prices, prices_date = {x["url"]: x["price"] for x in got}, TODAY.isoformat()
             else:
                 failed.append(brand)
