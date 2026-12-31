@@ -1,0 +1,46 @@
+name: Update Sale Deals
+
+on:
+  schedule:
+    # 台灣時間每天 07:23 = UTC 23:23
+    - cron: "23 23 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sale/scrape_deals.py"
+      - ".github/workflows/update-deals.yml"
+
+permissions:
+  contents: write
+
+concurrency: update-deals
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Run scraper
+        run: python sale/scrape_deals.py
+
+      - name: Commit and push updated data
+        if: always() # 其中一家失敗時，仍更新成功的品牌
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sale/deals.json
+          git diff --cached --quiet || { git commit -m "chore: update sale deals"; git pull --rebase; git push; }
