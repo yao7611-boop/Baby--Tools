@@ -12,9 +12,13 @@ from pathlib import Path
 
 OUT = Path(__file__).with_name("deals.json")
 TODAY = datetime.now(timezone(timedelta(hours=8))).date()
-PER_BRAND, MIN_FOUND, KEEP_DAYS = 8, 3, 10
+PER_BRAND, MIN_FOUND, KEEP_DAYS = 12, 3, 10
 
-SOURCES = {"Gap": [("https://www.gap.tw/plp/19082100002377.html?tags=PRM_MKD", None)]}
+SOURCES = {"Gap": [
+    ("https://www.gap.tw/plp/19082100002378.html?tags=PRM_MKD", "女裝"),
+    ("https://www.gap.tw/plp/19082100002461.html?tags=PRM_MKD", "男裝"),
+    ("https://www.gap.tw/plp/19082100002377.html?tags=PRM_MKD", None),  # 全部，童裝由名稱判斷
+]}
 LINK = {"Gap": r"gap\.tw/pdp/\d+/[\w-]+"}
 # 從商品連結往上找到同時含價格的區塊，且區塊內只有這一件商品
 READ = """(pattern) => {
@@ -50,7 +54,7 @@ def tidy(raw, category):
     url = raw["url"].split("?")[0]
     ref = re.search(r"/pdp/(\d+)/", url).group(1)
     image = next((i.split("?")[0] for i in raw["imgs"] if re.search(r"^https://[^?]+\.(jpg|jpeg|png)", i, re.I) and "aliyuncs" not in i), "")
-    category = category or ("童裝" if re.search(r"嬰|幼|兒童|男孩|女孩", name) else "其他")
+    category = ("嬰幼兒" if re.search(r"嬰|幼兒", name) else "童裝" if re.search(r"兒童|男孩|女孩|幼童", name) else category or "其他")
     if not (name and image.startswith("https://")):
         return None
     return dict(name=name[:80], ref=ref, category=category, original=original, price=price, url=url, image=image, checked=TODAY.isoformat())

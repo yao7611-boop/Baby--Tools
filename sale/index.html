@@ -44,7 +44,7 @@ main{flex:1;padding-top:20px;padding-bottom:56px}
 .chip{flex:none;border:1px solid var(--line);padding:7px 13px;font-size:13px}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-select{border:1px solid var(--ink);background:#fff;padding:8px 10px;font-size:16px;min-height:42px}
+select{border:1px solid var(--ink);background:#fff;padding:8px 6px;font-size:16px;min-height:42px;min-width:0;width:100%}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}
 .card{display:flex;flex-direction:column;min-width:0}
 .visual{position:relative;aspect-ratio:1/1;width:100%;padding:44px 12px 26px;display:block}
@@ -57,7 +57,10 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 10px;font-size:16
 .dimg{width:100%;display:block}
 .dimg{height:auto;max-height:420px;object-fit:contain;background:var(--light)}
 .info .btn{min-height:40px;padding:6px 8px;margin-top:2px;width:100%}
-.deals{margin-top:44px;padding-top:26px;border-top:1px solid var(--ink)}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mine{font-size:20px;margin-bottom:14px}
+.none{color:var(--gray);padding:12px 0}
+.deals{margin-top:26px;padding-top:22px;border-top:1px solid var(--ink)}
 .deals h2{font-size:20px}
 .deals>p{margin-bottom:18px}
 .preview{width:84px;height:112px;object-fit:cover;background:var(--light)}
@@ -74,7 +77,7 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 10px;font-size:16
 .sizes{display:flex;flex-wrap:wrap;gap:5px}
 .sizes span{font-size:11px;border:1px solid var(--line);padding:0 6px}
 .sizes .out{text-decoration:line-through;color:#767676;background:var(--light)}
-.empty{text-align:center;padding:24px 0 8px;display:grid;gap:12px;justify-items:center}
+.empty{text-align:center;padding:4px 0;display:grid;gap:12px;justify-items:center}
 .empty h2{font-size:20px}
 .empty p{max-width:32em;color:var(--gray)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -151,17 +154,17 @@ form label{display:grid;gap:5px;min-width:0}
 <main class="wrap">
   <button class="alert" id="alert" data-act="drawer" hidden></button>
   <section class="filters" id="filters">
-    <div class="chips" id="brands" role="group" aria-label="品牌"></div>
     <div class="chips" id="cats" role="group" aria-label="類別"></div>
-    <div class="chips" id="discs" role="group" aria-label="折扣門檻"></div>
-    <div class="row"><span class="muted" id="resultCount"></span>
+    <div class="chips" id="types" role="group" aria-label="品項"></div>
+    <div class="picks"><select id="brands" aria-label="品牌"></select><select id="discs" aria-label="折扣門檻"></select>
       <select id="sort" aria-label="排序方式">
-        <option value="disc">折扣：高到低</option><option value="price">價格：低到高</option><option value="drop">最新降價</option><option value="stale">最久沒更新</option>
+        <option value="disc">折扣高到低</option><option value="price">價格低到高</option><option value="drop">最新降價</option><option value="stale">最久未更新</option>
       </select></div>
   </section>
+  <h2 class="mine" id="mineTitle" hidden>我的商品 <span class="muted" id="resultCount"></span></h2>
   <section class="grid" id="grid"></section>
   <section class="empty" id="empty" hidden></section>
-  <section class="deals" id="deals" hidden><h2>官網特價中</h2><p class="muted" id="dealsNote"></p><button class="btn" data-act="reloadDeals" id="dealsRetry" hidden>重新載入</button><div class="grid" id="dealGrid"></div></section>
+  <section class="deals" id="deals" hidden><h2>官網特價中 <span class="muted" id="dealCount"></span></h2><p class="muted" id="dealsNote"></p><button class="btn" data-act="reloadDeals" id="dealsRetry" hidden>重新載入</button><div class="grid" id="dealGrid"></div></section>
 </main>
 
 <footer><div class="wrap">
@@ -211,7 +214,7 @@ form label{display:grid;gap:5px;min-width:0}
 <script>
 'use strict';
 const KEY = 'sale_tracker_v2';
-const CATS = ['女裝', '男裝', '童裝', '包袋/鞋履', '配件', '其他'];
+const CATS = ['女裝', '男裝', '童裝', '嬰幼兒', '包袋/鞋履', '配件', '其他'];
 const DISCS = [[0, '不限折扣'], [30, '7 折以下'], [50, '5 折以下'], [70, '3 折以下']];
 const TONES = ['#ECE9E2', '#E9E9E7', '#EBEDF0', '#EFE9E4', '#E8EBE5'];
 
@@ -252,6 +255,13 @@ document.addEventListener('error', e => {
 }, true);
 const photo = p => p.image && !broken.has(p.image) ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : '';
 const buy = p => p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">去官網買${ic('out')}</a>` : '';
+
+// 品項由商品名稱判斷，依序比對
+const TYPES = [
+  ['洋裝/連身', /洋裝|連身|連衣裙/], ['內搭/睡衣', /內搭|睡衣|HEATTECH|發熱|內衣|內褲/i], ['下身', /褲|裙|leggings/i],
+  ['外套', /外套|大衣|夾克|羽絨|風衣|西裝|斗篷|背心外套|派克/], ['上衣', /衣|衫|T恤|帽T|大學T|連帽T|上衣|背心|polo|開襟|針織/i]
+];
+const typeOf = p => (TYPES.find(t => t[1].test(p.name)) || ['其他品項'])[0];
 
 /* ---------- 商品計算 ---------- */
 const last = p => p.history[p.history.length - 1];
@@ -297,7 +307,7 @@ function commit(msg) {
   else if (msg) toast(msg);
 }
 let items = load();
-const view = {brand: '', cat: '全部', disc: 0, sort: 'disc', q: '', id: null, edit: null};
+const view = {type: '', brand: '', cat: '全部', disc: 0, sort: 'disc', q: '', id: null, edit: null};
 const find = id => items.find(p => p.id === id);
 
 /* ---------- 走勢圖：橫軸按實際天數 ---------- */
@@ -323,15 +333,32 @@ function chart(p, mini) {
 }
 
 /* ---------- 畫面 ---------- */
-function filtered() {
+const drops = d => Math.max(0, (d.original - d.price) / d.original * 100);
+function hit(o, off, skip) { // skip：計算各選項件數時，不套用自己那一組條件
   const q = view.q.trim().toLowerCase();
-  const list = items.filter(p => (!view.brand || brandOf(p) === view.brand) && (view.cat === '全部' || p.category === view.cat) && rawDisc(p) >= view.disc &&
-    (!q || [p.name, p.ref, p.category, brandOf(p)].some(s => s.toLowerCase().includes(q))));
+  return (skip === 'cat' || view.cat === '全部' || o.category === view.cat) && (skip === 'type' || !view.type || typeOf(o) === view.type) &&
+    (!view.brand || brandOf(o) === view.brand) && off >= view.disc && (!q || [o.name, o.ref || '', o.category, brandOf(o), typeOf(o)].some(s => s.toLowerCase().includes(q)));
+}
+function filtered() {
   const by = {
     disc: (a, b) => rawDisc(b) - rawDisc(a), price: (a, b) => now(a) - now(b),
     drop: (a, b) => lastDrop(b).localeCompare(lastDrop(a)), stale: (a, b) => last(a).date.localeCompare(last(b).date)
   };
-  return list.sort(by[view.sort]);
+  return items.filter(p => hit(p, rawDisc(p))).sort(by[view.sort]);
+}
+const liveDeals = () => deals.items.map((d, i) => ({...d, i})).filter(d => !d.until || d.until >= today());
+function renderFilters() {
+  const all = [...items.map(p => [p, rawDisc(p)]), ...liveDeals().filter(d => !items.some(p => p.url === safeUrl(d.url))).map(d => [d, drops(d)])]; // 已追蹤的不重複計算
+  const count = (skip, f) => all.filter(([o, off]) => hit(o, off, skip) && f(o)).length;
+  const chips = (act, list, cur, skip, f) => list.map(([v, l]) => [v, l, count(skip, o => !v || v === '全部' || f(o) === v)])
+    .filter(([v,, n]) => n || v === cur || !v || v === '全部')
+    .map(([v, l, n]) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${l} ${n}</button>`).join('');
+  $('cats').innerHTML = chips('cat', ['全部', ...CATS].map(c => [c, c]), view.cat, 'cat', o => o.category);
+  $('types').innerHTML = chips('type', [['', '全部品項'], ...TYPES.map(t => [t[0], t[0]]), ['其他品項', '其他品項']], view.type, 'type', typeOf);
+  const names = [...BRANDS.map(b => b[0]), '其他品牌'].filter(b => b === view.brand || all.some(([o]) => brandOf(o) === b));
+  $('brands').innerHTML = ['', ...names].map(b => `<option value="${b}">${b || '全部品牌'}</option>`).join(''); $('brands').value = view.brand;
+  $('discs').innerHTML = DISCS.map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); $('discs').value = view.disc;
+  $('filters').hidden = !all.length;
 }
 const pricesHtml = p => `<span class="now">${money(now(p))}</span>` + (p.original > now(p) ? `<span class="was">${money(p.original)}</span>` : '');
 function card(p) {
@@ -356,23 +383,20 @@ function dealCard(d, i) {
       <button class="btn dark" data-act="track" data-v="${i}">${had ? '已追蹤，查看' : '加入追蹤'}</button></div></article>`;
 }
 function renderDeals() {
-  const list = deals.items.map((d, i) => [d, i]).filter(([d]) => !d.until || d.until >= today());
   if (!deals.checked) return;
-  $('deals').hidden = !list.length;
+  const live = liveDeals(), list = live.filter(d => hit(d, drops(d)));
+  if (view.sort === 'disc') list.sort((a, b) => drops(b) - drops(a));
+  if (view.sort === 'price') list.sort((a, b) => a.price - b.price);
+  $('deals').hidden = !live.length;
+  $('dealCount').textContent = `${list.length} 件`;
   $('dealsNote').textContent = 'Gap 每天早上自動更新；ZARA、UNIQLO 每週五更新。每件都標有查價日期，實際以官網為準。';
-  $('dealGrid').innerHTML = list.map(([d, i]) => dealCard(d, i)).join('');
+  $('dealGrid').innerHTML = list.map(d => dealCard(d, d.i)).join('') || '<p class="none" style="grid-column:1/-1">這個分類目前沒有特價商品。</p>';
 }
 function render() {
-  renderDeals();
+  renderFilters(); renderDeals();
   const list = filtered(), watched = items.filter(p => p.watched), hits = watched.filter(isHit);
-  const brands = [...BRANDS.map(b => b[0]), '其他品牌'].filter(b => items.some(p => brandOf(p) === b));
-  if (view.brand && !brands.includes(view.brand)) { view.brand = ''; return render(); }
-  $('brands').hidden = brands.length < 2 && !view.brand;
-  $('brands').innerHTML = ['', ...brands].map(b => `<button class="chip" data-act="brand" data-v="${b}" aria-pressed="${view.brand === b}">${b || '全部品牌'}</button>`).join('');
-  $('cats').innerHTML = ['全部', ...CATS].map(c => `<button class="chip" data-act="cat" data-v="${c}" aria-pressed="${view.cat === c}">${c}</button>`).join('');
-  $('discs').innerHTML = DISCS.map(([v, l]) => `<button class="chip" data-act="disc" data-v="${v}" aria-pressed="${view.disc === v}">${l}</button>`).join('');
-  $('resultCount').textContent = `${list.length} 件商品`;
-  $('filters').hidden = !items.length;
+  $('resultCount').textContent = `${list.length} 件`;
+  $('mineTitle').hidden = !items.length;
   $('grid').innerHTML = list.map(card).join('');
   $('badge').textContent = watched.length;
   $('badge').classList.toggle('hit', hits.length > 0);
@@ -380,9 +404,8 @@ function render() {
   $('alert').innerHTML = `${ic('bell')}<span>${hits.length} 件商品已到目標價</span>查看`;
   $('empty').hidden = list.length > 0;
   $('empty').innerHTML = items.length
-    ? `<h2>找不到符合條件的商品</h2><p>換個關鍵字，或放寬類別和折扣。</p><div class="acts"><button class="btn" data-act="reset">重設篩選</button></div>`
-    : `<h2>新增第一件想等特價的商品</h2><p>貼上商品連結、填現在價格，再設一個目標價。之後看到新價格就記一筆，到價時這裡會標示出來。</p>
-       <div class="acts"><button class="btn dark" data-act="add">${ic('plus')}新增商品</button></div>`;
+    ? `<p>你的商品裡沒有符合這個分類的。</p><button class="btn" data-act="reset">重設篩選</button>`
+    : `<p>從下面的特價清單按「加入追蹤」，或自己新增商品。設好目標價，到價時這裡會標示出來。</p><button class="btn" data-act="add">${ic('plus')}自己新增商品</button>`;
   if ($('detail').open) renderDetail();
   if ($('drawer').open) renderDrawer();
 }
@@ -491,7 +514,7 @@ $('form').addEventListener('submit', e => {
   const p = clean({...(old || {id: newId(), history: [{date: today(), price}], watched: true}), name, url, ref: f.ref.value.trim(), category: f.category.value, original, sizes, image: formImg});
   if (old) items[items.indexOf(old)] = p; else items.unshift(p);
   view.id = p.id;
-  if (!old) Object.assign(view, {brand: '', cat: '全部', disc: 0, q: ''}), $('q').value = '';
+  if (!old) Object.assign(view, {type: '', brand: '', cat: '全部', disc: 0, q: ''}), $('q').value = '';
   show('detail');
   commit(old ? '已儲存修改' : '已新增並追蹤，接著可以設目標價');
 });
@@ -501,10 +524,9 @@ const actions = {
   add: () => openForm(), edit: () => openForm(find(view.id)), drawer: () => show('drawer'),
   close: el => el.closest('dialog').close(),
   open: el => { view.id = el.dataset.id; show('detail'); },
-  brand: el => { view.brand = el.dataset.v; render(); },
+  type: el => { view.type = el.dataset.v; render(); },
   cat: el => { view.cat = el.dataset.v; render(); },
-  disc: el => { view.disc = +el.dataset.v; render(); },
-  reset: () => { Object.assign(view, {brand: '', cat: '全部', disc: 0, sort: 'disc', q: ''}); $('q').value = ''; $('sort').value = 'disc'; render(); },
+  reset: () => { Object.assign(view, {type: '', brand: '', cat: '全部', disc: 0, sort: 'disc', q: ''}); $('q').value = ''; $('sort').value = 'disc'; render(); },
   watch: el => {
     const p = find(el.dataset.id), had = p.target;
     p.watched = !p.watched; if (!p.watched) p.target = null;
@@ -554,6 +576,8 @@ const actions = {
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !el.disabled) actions[el.dataset.act](el); });
 $('detail').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'newPrice') actions.addPrice(); if (e.key === 'Enter' && e.target.id === 'target') actions.target(); });
 $('q').addEventListener('input', e => { view.q = e.target.value; render(); });
+$('brands').addEventListener('change', e => { view.brand = e.target.value; render(); });
+$('discs').addEventListener('change', e => { view.disc = +e.target.value; render(); });
 $('sort').addEventListener('change', e => { view.sort = e.target.value; render(); });
 $('file').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';

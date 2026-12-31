@@ -12,7 +12,7 @@ from pathlib import Path
 
 OUT = Path(__file__).with_name("deals.json")
 TODAY = datetime.now(timezone(timedelta(hours=8))).date()
-CATS = {"女裝", "男裝", "童裝", "包袋/鞋履", "配件", "其他"}
+CATS = {"女裝", "男裝", "童裝", "嬰幼兒", "包袋/鞋履", "配件", "其他"}
 URLS = {
     "ZARA": r"https://www\.zara\.com/tw/zt/\S+-p\d{8}\.html",
     "UNIQLO": r"https://www\.uniqlo\.com/tw/zh_TW/product-detail\.html\?productCode=(u\d{13})",
