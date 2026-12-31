@@ -15,12 +15,6 @@ PER_BRAND, MIN_FOUND, KEEP_DAYS = 8, 3, 7
 
 ZARA, UNIQLO, GAP = "https://www.zara.com/tw/zt/", "https://www.uniqlo.com/tw/zh_TW/c/", "https://www.gap.tw/plp/"
 SOURCES = {
-    "ZARA": [
-        (ZARA + "man-brown-denim-jacket-l20753.html", "男裝"),
-        (ZARA + "man-knitwear-cardigans-l685.html", "男裝"),
-        (ZARA + "woman-coats-brown-l16770.html", "女裝"),
-        (ZARA + "kids-babyboy-l5.html", "童裝"),
-    ],
     "UNIQLO": [
         (UNIQLO + "feature-limited-offers.html", None),
         (UNIQLO + "feature-limited-offers-kids.html", "童裝"),
@@ -118,6 +112,9 @@ def scrape(browser, brand):
     found = {}
     for url, category in SOURCES[brand]:
         page = browser.new_page(locale="zh-TW", viewport={"width": 1280, "height": 1000})
+        bad = []
+        page.on("response", lambda r: bad.append(f"{r.status} {r.url[:110]}") if r.status >= 400 else None)
+        page.on("requestfailed", lambda r: bad.append(f"{r.failure} {r.url[:110]}"))
         try:
             res = page.goto(url, wait_until="domcontentloaded", timeout=45000)
             try:
@@ -132,6 +129,9 @@ def scrape(browser, brand):
             for it in good:
                 found.setdefault(it["url"], it)
             print(f"{brand} {url.rsplit('/', 1)[1]}: HTTP {res.status if res else '?'}，標題「{page.title()[:40]}」，商品 {len(rows)}，特價 {len(good)}")
+            if not good:
+                print("  頁面文字：", " ".join(page.inner_text("body").split())[:300])
+                print("  失敗的請求：", *bad[:12], sep="\n    ")
             if rows and not good:
                 print("  範例：", json.dumps(rows[0], ensure_ascii=False)[:600])
         except Exception as e:
