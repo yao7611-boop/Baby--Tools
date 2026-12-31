@@ -51,8 +51,15 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 10px;font-size:16
 .visual>svg{width:100%;height:100%;display:block}
 .tag{position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;font-size:11px;font-weight:500;padding:2px 7px;letter-spacing:.05em}
 .tag.hit{background:var(--accent)}
-.demo{position:absolute;bottom:7px;left:10px;font-size:11px;color:var(--gray)}
 .pic{position:relative}
+.visual.photo{aspect-ratio:3/4;padding:0;background:var(--light)}
+.visual img,.dimg{width:100%;height:100%;object-fit:cover;display:block}
+.dimg{height:auto;max-height:420px;object-fit:contain;background:var(--light)}
+.info .btn{min-height:40px;padding:6px 8px;margin-top:2px;width:100%}
+.deals{margin-top:44px;padding-top:26px;border-top:1px solid var(--ink)}
+.deals h2{font-size:20px}
+.deals>p{margin-bottom:18px}
+.preview{width:84px;height:112px;object-fit:cover;background:var(--light)}
 .heart{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center}
 .heart i{width:30px;height:30px;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}
 .heart[aria-pressed=true] i{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -66,7 +73,7 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 10px;font-size:16
 .sizes{display:flex;flex-wrap:wrap;gap:5px}
 .sizes span{font-size:11px;border:1px solid var(--line);padding:0 6px}
 .sizes .out{text-decoration:line-through;color:#767676;background:var(--light)}
-.empty{text-align:center;padding:56px 0;display:grid;gap:12px;justify-items:center}
+.empty{text-align:center;padding:24px 0 8px;display:grid;gap:12px;justify-items:center}
 .empty h2{font-size:20px}
 .empty p{max-width:32em;color:var(--gray)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -153,13 +160,15 @@ form label{display:grid;gap:5px;min-width:0}
   </section>
   <section class="grid" id="grid"></section>
   <section class="empty" id="empty" hidden></section>
+  <section class="deals" id="deals" hidden><h2>官網特價中</h2><p class="muted" id="dealsNote"></p><div class="grid" id="dealGrid"></div></section>
 </main>
 
 <footer><div class="wrap">
   <div><h2>資料存在哪裡</h2><p>商品、價格紀錄和目標價都只存在這台裝置的瀏覽器裡，不會上傳，也不會自動同步到其他裝置。清除瀏覽器資料會一併刪除，建議偶爾匯出備份。</p></div>
-  <div class="acts"><button class="btn" data-act="export">匯出備份</button><button class="btn" data-act="import">匯入備份</button><button class="btn" data-act="clearDemo" id="clearDemo" hidden>清除示範商品</button></div>
+  <div class="acts"><button class="btn" data-act="export">匯出備份</button><button class="btn" data-act="import">匯入備份</button></div>
+  <input type="file" id="photo" accept="image/*" hidden>
   <input type="file" id="file" accept=".json,application/json" hidden>
-  <p>金額單位為新台幣。非官方個人工具，商品名稱與商標屬於各自的權利人。</p>
+  <p>金額單位為新台幣。非官方個人工具，商品圖片由各品牌官網載入，商品名稱與商標屬於各自的權利人。</p>
 </div></footer>
 
 <dialog id="detail" aria-labelledby="dTitle"></dialog>
@@ -178,6 +187,10 @@ form label{display:grid;gap:5px;min-width:0}
       <label><span class="lab">原價（選填）</span><input class="f" name="original" type="number" inputmode="numeric" min="1" step="1"></label>
     </div>
     <label><span class="lab">尺寸（選填，用逗號分隔）</span><input class="f" name="sizes" autocomplete="off" placeholder="S, M, L"></label>
+    <div class="sec"><span class="lab">商品圖片（選填）</span>
+      <div class="inline" style="align-items:center"><img class="preview" id="preview" alt="商品圖片預覽" hidden>
+        <button class="btn" type="button" data-act="pick">選照片或截圖</button><button class="btn" type="button" data-act="noImg" id="noImg" hidden>移除</button></div>
+      <p class="muted">UNIQLO 貼上連結會自動帶出圖片。</p></div>
     <p class="err" id="formErr" role="alert" hidden></p>
     <button class="btn dark" type="submit">儲存</button>
   </form>
@@ -200,23 +213,6 @@ const KEY = 'sale_tracker_v2';
 const CATS = ['女裝', '男裝', '童裝', '包袋/鞋履', '配件', '其他'];
 const DISCS = [[0, '不限折扣'], [30, '7 折以下'], [50, '5 折以下'], [70, '3 折以下']];
 const TONES = ['#ECE9E2', '#E9E9E7', '#EBEDF0', '#EFE9E4', '#E8EBE5'];
-// 示範商品：名稱, 貨號, 類別, 尺寸（前面加 - 表示缺貨）, 價格紀錄；第一筆即原價
-const DEMO = [
-  ['雙排扣羊毛混紡長版大衣', '3046/244', '女裝', '-XS,S,M,-L,-XL', '10-01:5490,11-15:4290,12-05:3290,12-28:2490'],
-  ['結構感俐落西裝外套', '2753/132', '女裝', 'XS,S,-M,L', '09-20:3490,11-10:2490,12-12:1790,12-30:1290'],
-  ['高領粗針織毛衣', '6895/008', '女裝', 'S,M,L', '10-10:1990,11-25:1490,12-22:990'],
-  ['真皮極簡托特包', '6018/310', '包袋/鞋履', 'ONE SIZE', '09-01:4490,11-01:3490,12-08:2490,12-29:1790'],
-  ['人造麂皮切爾西短靴', '1120/210', '包袋/鞋履', '-36,37,38,-39,40', '10-05:2990,11-20:1990,12-26:1190'],
-  ['男裝修身羊毛混紡大衣', '0706/355', '男裝', '-S,M,L,XL', '10-01:4990,11-18:3490,12-15:2790,12-31:1990'],
-  ['男裝極簡立領羽絨外套', '4391/411', '男裝', 'S,-M,-L,XL', '10-12:3990,11-28:2490,12-18:1690,12-30:1190'],
-  ['男裝重磅棉質寬鬆衛衣', '0962/301', '男裝', 'S,M,L,-XL', '09-25:1490,11-11:1190,12-20:790'],
-  ['羊絨混紡寬版圍巾', '3920/204', '配件', 'ONE SIZE', '10-15:1790,11-30:1190,12-14:790,12-29:490'],
-  ['復古方框醋酸纖維太陽眼鏡', '2727/012', '配件', 'ONE SIZE', '09-10:1290,11-05:890,12-24:590'],
-  ['真皮極簡金屬釦腰帶', '1736/301', '配件', '-80,85,90', '09-18:990,11-12:690,12-27:390'],
-  ['緞面剪裁垂墜長洋裝', '8741/233', '女裝', 'XS,-S,M,-L', '09-05:2490,10-28:1790,12-01:1190,12-31:690'],
-  ['皺褶設計肩背迷你包', '6315/210', '包袋/鞋履', 'ONE SIZE', '10-01:1590,11-20:990,12-25:490'],
-  ['男裝直筒水洗丹寧長褲', '6688/420', '男裝', '30,32,-34,36', '09-15:1990,11-08:1490,12-23:890']
-];
 
 /* ---------- 工具 ---------- */
 const $ = id => document.getElementById(id);
@@ -242,6 +238,20 @@ function brandOf(p) { // 由商品連結判斷品牌
   return (BRANDS.find(b => b[1].test(host)) || ['其他品牌'])[0];
 }
 
+const safeImg = v => typeof v === 'string' && (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v)) ? v : '';
+function autoImg(url) { // UNIQLO 的圖片網址可由商品代碼推得
+  const m = /uniqlo\.com\/tw\//i.test(url) && url.match(/productCode=(u\d{13})/);
+  return m ? `https://www.uniqlo.com/tw/hmall/test/${m[1]}/main/first/561/1.jpg` : '';
+}
+const broken = new Set(); // 載不出來的圖片，改顯示走勢圖
+document.addEventListener('error', e => {
+  if (e.target.tagName !== 'IMG' || !e.target.src) return;
+  if (e.target.id === 'preview') { e.target.hidden = true; return; }
+  if (!broken.has(e.target.src)) { broken.add(e.target.src); render(); }
+}, true);
+const photo = p => p.image && !broken.has(p.image) ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : '';
+const buy = p => p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">去官網買${ic('out')}</a>` : '';
+
 /* ---------- 商品計算 ---------- */
 const last = p => p.history[p.history.length - 1];
 const now = p => last(p).price;
@@ -259,7 +269,7 @@ function ago(p) {
 
 /* ---------- 儲存 ---------- */
 function clean(r) {
-  if (!r || typeof r !== 'object' || typeof r.name !== 'string' || !r.name.trim() || !Array.isArray(r.history)) return null;
+  if (!r || typeof r !== 'object' || r.demo || typeof r.name !== 'string' || !r.name.trim() || !Array.isArray(r.history)) return null;
   const map = new Map();
   r.history.forEach(h => { if (h && isDate(h.date) && toPrice(h.price)) map.set(h.date, toPrice(h.price)); });
   if (!map.size) return null;
@@ -267,11 +277,11 @@ function clean(r) {
   const watched = r.watched === true;
   return {
     id: typeof r.id === 'string' && /^[\w-]{1,60}$/.test(r.id) ? r.id : newId(),
-    name: r.name.trim().slice(0, 80), ref: String(r.ref || '').slice(0, 30), url: safeUrl(r.url),
+    name: r.name.trim().slice(0, 80), ref: String(r.ref || '').slice(0, 30), url: safeUrl(r.url), image: safeImg(r.image) || autoImg(safeUrl(r.url)),
     category: CATS.includes(r.category) ? r.category : '其他',
     original: toPrice(r.original) || Math.max(...history.map(h => h.price)),
     sizes: (Array.isArray(r.sizes) ? r.sizes : []).filter(s => s && s.label).slice(0, 30).map(s => ({label: String(s.label).slice(0, 12), inStock: s.inStock !== false})),
-    history, watched, target: watched ? toPrice(r.target) : null, demo: r.demo === true
+    history, watched, target: watched ? toPrice(r.target) : null
   };
 }
 function load() {
@@ -327,15 +337,31 @@ function card(p) {
   const tone = TONES[[...p.id].reduce((n, c) => n + c.charCodeAt(0), 0) % TONES.length];
   const tag = isHit(p) ? '<span class="tag hit">已到價</span>' : disc(p) ? `<span class="tag">-${disc(p)}%</span>` : '';
   return `<article class="card"><div class="pic">
-    <button class="visual" style="background:${tone}" data-act="open" data-id="${p.id}" aria-label="查看 ${esc(p.name)}">${tag}${chart(p, true)}${p.demo ? '<span class="demo">示範資料</span>' : ''}</button>
+    <button class="visual ${photo(p) ? 'photo' : ''}" style="background:${tone}" data-act="open" data-id="${p.id}" aria-label="查看 ${esc(p.name)}">${photo(p) || chart(p, true)}${tag}</button>
     <button class="heart" data-act="watch" data-id="${p.id}" aria-pressed="${p.watched}" aria-label="追蹤 ${esc(p.name)}"><i>${ic('heart')}</i></button></div>
     <div class="info"><h3><button data-act="open" data-id="${p.id}">${esc(p.name)}</button></h3>
       <div class="prices">${pricesHtml(p)}</div>
       <p class="muted">${brandOf(p) ? brandOf(p) + '｜' : ''}${ago(p)}</p>
       ${p.sizes.length ? `<div class="sizes">${p.sizes.map(s => `<span class="${s.inStock ? '' : 'out'}">${esc(s.label)}</span>`).join('')}</div>` : ''}
+      ${buy(p)}
     </div></article>`;
 }
+let deals = {checked: '', items: []};
+function dealCard(d, i) {
+  const off = Math.floor((d.original - d.price) / d.original * 100), had = items.some(p => p.url === safeUrl(d.url));
+  return `<article class="card"><a class="visual photo" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="到官網看 ${esc(d.name)}">${photo(d)}<span class="tag">-${off}%</span></a>
+    <div class="info"><h3>${esc(d.name)}</h3><div class="prices"><span class="now">${money(d.price)}</span><span class="was">${money(d.original)}</span></div>
+      <p class="muted">${brandOf(d)}${d.until ? `｜優惠到 ${short(d.until)}` : ''}</p>${buy(d)}
+      <button class="btn dark" data-act="track" data-v="${i}">${had ? '已追蹤，查看' : '加入追蹤'}</button></div></article>`;
+}
+function renderDeals() {
+  const list = deals.items.map((d, i) => [d, i]).filter(([d]) => !d.until || d.until >= today());
+  $('deals').hidden = !list.length;
+  $('dealsNote').textContent = `${deals.checked.replace(/-/g, '/')} 查到的價格，之後可能變動，以官網為準。`;
+  $('dealGrid').innerHTML = list.map(([d, i]) => dealCard(d, i)).join('');
+}
 function render() {
+  renderDeals();
   const list = filtered(), watched = items.filter(p => p.watched), hits = watched.filter(isHit);
   const brands = [...BRANDS.map(b => b[0]), '其他品牌'].filter(b => items.some(p => brandOf(p) === b));
   if (view.brand && !brands.includes(view.brand)) { view.brand = ''; return render(); }
@@ -350,12 +376,11 @@ function render() {
   $('badge').classList.toggle('hit', hits.length > 0);
   $('alert').hidden = !hits.length;
   $('alert').innerHTML = `${ic('bell')}<span>${hits.length} 件商品已到目標價</span>查看`;
-  $('clearDemo').hidden = !items.some(p => p.demo);
   $('empty').hidden = list.length > 0;
   $('empty').innerHTML = items.length
     ? `<h2>找不到符合條件的商品</h2><p>換個關鍵字，或放寬類別和折扣。</p><div class="acts"><button class="btn" data-act="reset">重設篩選</button></div>`
     : `<h2>新增第一件想等特價的商品</h2><p>貼上商品連結、填現在價格，再設一個目標價。之後看到新價格就記一筆，到價時這裡會標示出來。</p>
-       <div class="acts"><button class="btn dark" data-act="add">${ic('plus')}新增商品</button><button class="btn" data-act="demo">先看示範商品</button></div>`;
+       <div class="acts"><button class="btn dark" data-act="add">${ic('plus')}新增商品</button></div>`;
   if ($('detail').open) renderDetail();
   if ($('drawer').open) renderDrawer();
 }
@@ -364,10 +389,11 @@ function renderDetail() {
   if (!p) return $('detail').close();
   const drop = lastDrop(p);
   $('detail').innerHTML = `
-  <div class="head"><div><h2 id="dTitle">${esc(p.name)}</h2><p class="muted">${brandOf(p) ? brandOf(p) + '｜' : ''}${esc(p.category)}${p.ref ? '｜' + esc(p.ref) : ''}${p.demo ? '｜示範資料' : ''}</p></div>
+  <div class="head"><div><h2 id="dTitle">${esc(p.name)}</h2><p class="muted">${brandOf(p) ? brandOf(p) + '｜' : ''}${esc(p.category)}${p.ref ? '｜' + esc(p.ref) : ''}</p></div>
     <button class="x" data-act="close" aria-label="關閉">${ic('x')}</button></div>
   <div class="body cols">
     <div class="sec">
+      ${photo(p) ? photo(p).replace('<img', '<img class="dimg"') : ''}
       <div class="prices"><span class="now big">${money(now(p))}</span>${p.original > now(p) ? `<span class="was">${money(p.original)}</span><span>省 ${money(p.original - now(p))}</span>` : ''}</div>
       <p class="muted">${ago(p)}${drop ? `｜最近降價 ${drop.replace(/-/g, '/')}` : ''}</p>
       <div class="chart">${chart(p)}</div>
@@ -379,7 +405,7 @@ function renderDetail() {
     </div>
     <div class="sec" style="gap:22px">
       <div class="sec"><h3>記錄新價格</h3>
-        ${p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${ic('out')}開啟商品頁看現在價格</a>` : ''}
+        ${p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${ic('out')}去官網看價格或購買</a>` : ''}
         <div class="inline"><input class="f" id="newDate" type="date" max="${today()}" value="${today()}" aria-label="日期"><input class="f" id="newPrice" type="number" inputmode="numeric" min="1" placeholder="價格" aria-label="價格"></div>
         <button class="btn dark" data-act="addPrice">記錄價格</button>
         <p class="err" id="priceErr" role="alert" hidden></p></div>
@@ -406,6 +432,8 @@ function renderDrawer() {
 }
 
 /* ---------- 視窗與訊息 ---------- */
+let formImg = '';
+function setImg(v) { formImg = v; $('preview').hidden = $('noImg').hidden = !v; if (v) $('preview').src = v; else $('preview').removeAttribute('src'); }
 let toastTimer;
 function toast(msg) {
   const t = $('toast');
@@ -436,11 +464,13 @@ function openForm(p) {
   f.category.innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
   if (p) { f.url.value = p.url; f.elements.name.value = p.name; f.category.value = p.category; f.ref.value = p.ref; f.original.value = p.original; f.sizes.value = p.sizes.map(s => s.label).join(', '); }
   else if (CATS.includes(view.cat)) f.category.value = view.cat;
+  setImg(p ? p.image : '');
   show('formDlg');
 }
 // 從連結帶出貨號：ZARA …-p03046244.html → 3046/244；Gap …/pdp/000678782/… → 000678782
 $('form').url.addEventListener('input', e => {
   const v = e.target.value, ref = $('form').ref;
+  if (autoImg(v) && !formImg.startsWith('data:')) setImg(autoImg(v));
   if (ref.value) return;
   const z = v.match(/zara\.com\S*-p\d(\d{4})(\d{3})\.html/i), g = v.match(/gap\.tw\/pdp\/(\d+)/i);
   if (z) ref.value = `${z[1]}/${z[2]}`; else if (g) ref.value = g[1];
@@ -456,7 +486,7 @@ $('form').addEventListener('submit', e => {
   if (!old && original < price) return fail('formErr', '原價比現在價格低，請確認是否填反。');
   const labels = [...new Set(f.sizes.value.split(/[,，、]/).map(s => s.trim()).filter(Boolean))];
   const sizes = labels.map(label => ({label, inStock: old?.sizes.find(s => s.label === label)?.inStock ?? true}));
-  const p = clean({...(old || {id: newId(), history: [{date: today(), price}], watched: true}), name, url, ref: f.ref.value.trim(), category: f.category.value, original, sizes});
+  const p = clean({...(old || {id: newId(), history: [{date: today(), price}], watched: true}), name, url, ref: f.ref.value.trim(), category: f.category.value, original, sizes, image: formImg});
   if (old) items[items.indexOf(old)] = p; else items.unshift(p);
   view.id = p.id;
   if (!old) Object.assign(view, {brand: '', cat: '全部', disc: 0, q: ''}), $('q').value = '';
@@ -480,11 +510,18 @@ const actions = {
   },
   unwatchAll: () => { if (confirm('取消追蹤全部商品？目標價會清除，商品和價格紀錄會保留。')) { items.forEach(p => { p.watched = false; p.target = null; }); commit('已全部取消追蹤'); } },
   copy: async () => {
-    const all = items.filter(p => p.watched && !p.demo), list = all.filter(p => p.url), skip = all.length - list.length;
+    const all = items.filter(p => p.watched), list = all.filter(p => p.url), skip = all.length - list.length;
     if (!list.length) return toast('追蹤的商品都還沒有連結，請先按「編輯」補上');
     const text = '每日查價清單\n' + list.map((p, i) => `${i + 1}. ${brandOf(p)}｜${p.name}${p.ref ? `（${p.ref}）` : ''}｜上次 ${money(now(p))}｜${p.target ? `目標 ${money(p.target)}` : '降價就通知'}\n${p.url}`).join('\n');
     try { await navigator.clipboard.writeText(text); toast(`已複製 ${list.length} 件${skip ? `，另有 ${skip} 件沒有連結` : ''}`); }
     catch { prompt('請長按全選後複製', text); }
+  },
+  pick: () => $('photo').click(), noImg: () => setImg(''),
+  track: el => {
+    const d = deals.items[+el.dataset.v], old = items.find(p => p.url === safeUrl(d.url));
+    if (old) { view.id = old.id; return show('detail'); }
+    const p = clean({...d, id: newId(), history: [{date: deals.checked, price: d.price}], watched: true});
+    items.unshift(p); view.id = p.id; show('detail'); commit('已加入追蹤，可以設目標價');
   },
   addPrice: () => {
     const p = find(view.id), date = $('newDate').value, price = toPrice($('newPrice').value);
@@ -504,15 +541,6 @@ const actions = {
   },
   stock: el => { const s = find(view.id).sizes[+el.dataset.v]; s.inStock = !s.inStock; commit(`${s.label} 已改為${s.inStock ? '有貨' : '缺貨'}`); },
   delete: () => { const p = find(view.id); if (confirm(`刪除「${p.name}」和所有價格紀錄？刪除後無法復原。`)) { items = items.filter(x => x !== p); $('detail').close(); commit('已刪除商品'); } },
-  demo: () => {
-    const y = new Date().getFullYear(), base = today() >= y + '-12-31' ? y : y - 1;
-    items = items.concat(DEMO.map(([name, ref, category, sizes, hist], i) => {
-      const history = hist.split(',').map(h => { const [d, v] = h.split(':'); return {date: `${base}-${d}`, price: +v}; });
-      return clean({id: 'demo-' + i, name, ref, category, history, original: history[0].price, demo: true, sizes: sizes.split(',').map(s => ({label: s.replace(/^-/, ''), inStock: s[0] !== '-'}))});
-    }));
-    commit('已載入示範商品，頁尾可以一次清除');
-  },
-  clearDemo: () => { items = items.filter(p => !p.demo); commit('已清除示範商品'); },
   export: () => {
     if (!items.length) return toast('還沒有商品可以匯出');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(items, null, 1)], {type: 'application/json'}));
@@ -536,6 +564,20 @@ $('file').addEventListener('change', async e => {
     commit(`已匯入 ${list.length} 件商品`);
   } catch { toast('這個檔案不是可用的備份'); }
 });
+$('photo').addEventListener('change', async e => { // 縮小後存在瀏覽器，不上傳
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const src = URL.createObjectURL(file), im = new Image(); im.src = src; await im.decode();
+    const k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(src); setImg(c.toDataURL('image/jpeg', .72));
+  } catch { fail('formErr', '這張圖片讀不到，請換一張。'); }
+});
+fetch('deals.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(d => {
+  if (d && isDate(d.checked) && Array.isArray(d.items)) { deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price) && toPrice(x.original)).map(x => ({...x, image: safeImg(x.image)}))}; render(); }
+}).catch(() => {});
 window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } }); // 其他分頁有修改時同步
 render();
 </script>
