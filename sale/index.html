@@ -138,7 +138,7 @@ form label{display:grid;gap:5px;min-width:0}
 </style>
 </head>
 <body>
-<div class="notice">非官方個人工具，與任何品牌無關｜價格由你手動記錄，不會自動更新</div>
+<div class="notice">非官方個人工具，與任何品牌無關｜價格以官網為準</div>
 <header>
   <div class="wrap bar">
     <button class="brand" data-act="reset" aria-label="特價追蹤站，重設篩選"><h1>特價追蹤站</h1><span>SALE TRACKER</span></button>
@@ -352,14 +352,14 @@ function dealCard(d, i) {
   const off = Math.floor((d.original - d.price) / d.original * 100), had = items.some(p => p.url === safeUrl(d.url));
   return `<article class="card"><a class="visual photo" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="到官網看 ${esc(d.name)}">${photo(d)}<span class="tag">-${off}%</span></a>
     <div class="info"><h3>${esc(d.name)}</h3><div class="prices"><span class="now">${money(d.price)}</span><span class="was">${money(d.original)}</span></div>
-      <p class="muted">${brandOf(d)}${d.until ? `｜優惠到 ${short(d.until)}` : ''}</p>${buy(d)}
+      <p class="muted">${brandOf(d)}${d.until ? `｜優惠到 ${short(d.until)}` : ''}</p><p class="muted">${short(d.checked)} 查價</p>${buy(d)}
       <button class="btn dark" data-act="track" data-v="${i}">${had ? '已追蹤，查看' : '加入追蹤'}</button></div></article>`;
 }
 function renderDeals() {
   const list = deals.items.map((d, i) => [d, i]).filter(([d]) => !d.until || d.until >= today());
   if (!deals.checked) return;
   $('deals').hidden = !list.length;
-  $('dealsNote').textContent = `${deals.checked.replace(/-/g, '/')} 查到的價格，之後可能變動，以官網為準。`;
+  $('dealsNote').textContent = 'Gap 每天早上自動更新；ZARA、UNIQLO 不定期更新。每件都標有查價日期，實際以官網為準。';
   $('dealGrid').innerHTML = list.map(([d, i]) => dealCard(d, i)).join('');
 }
 function render() {
@@ -523,7 +523,7 @@ const actions = {
   track: el => {
     const d = deals.items[+el.dataset.v], old = items.find(p => p.url === safeUrl(d.url));
     if (old) { view.id = old.id; return show('detail'); }
-    const p = clean({...d, id: newId(), history: [{date: deals.checked, price: d.price}], watched: true});
+    const p = clean({...d, id: newId(), history: [{date: d.checked, price: d.price}], watched: true});
     items.unshift(p); view.id = p.id; show('detail'); commit('已加入追蹤，可以設目標價');
   },
   addPrice: () => {
@@ -578,6 +578,16 @@ $('photo').addEventListener('change', async e => { // 縮小後存在瀏覽器�
     URL.revokeObjectURL(src); setImg(c.toDataURL('image/jpeg', .72));
   } catch { fail('formErr', '這張圖片讀不到，請換一張。'); }
 });
+// 追蹤中的商品若在每日查價結果裡，自動記一筆（當天或之後已有紀錄就不覆蓋）
+function autoRecord(prices, date) {
+  if (!prices || !isDate(date) || date > today()) return 0;
+  let n = 0;
+  items.forEach(p => {
+    const v = p.url && toPrice(prices[p.url.split('?')[0]]);
+    if (v && last(p).date < date) { p.history.push({date, price: v}); n++; }
+  });
+  return n;
+}
 async function loadDeals() { // 讀不到時重試兩次，仍失敗就顯示訊息
   $('dealsRetry').hidden = true;
   for (let n = 0; n < 3; n++) {
@@ -586,8 +596,9 @@ async function loadDeals() { // 讀不到時重試兩次，仍失敗就顯示訊
       if (!r.ok) throw 0;
       const d = await r.json();
       if (!isDate(d.checked) || !Array.isArray(d.items)) throw 0;
-      deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price) && toPrice(x.original)).map(x => ({...x, image: safeImg(x.image)}))};
-      return render();
+      deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price) && toPrice(x.original)).map(x => ({...x, image: safeImg(x.image), checked: isDate(x.checked) ? x.checked : d.checked}))};
+      const n = autoRecord(d.prices, d.pricesChecked);
+      return n ? commit(`已自動更新 ${n} 件追蹤商品的價格`) : render();
     } catch { if (n < 2) await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); }
   }
   $('deals').hidden = false; $('dealsRetry').hidden = false; $('dealsNote').textContent = '特價清單暫時讀不到。';
