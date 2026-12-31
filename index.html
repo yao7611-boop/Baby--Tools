@@ -198,6 +198,13 @@
     .rec h3 { font-size: 1rem; margin: 6px 0 2px; }
     .rec p, .rec-note { font-size: 0.85rem; color: #475569; }
     html:not(.js) .rec-panel { display: none; }
+    .know-find { display: flex; gap: 8px; margin-bottom: 10px; }
+    .know-find > button { white-space: nowrap; min-height: 44px; }
+    .know-box { position: relative; flex: 1; min-width: 0; }
+    .know-box input { width: 100%; height: 44px; padding-right: 44px; }
+    #knowClear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; justify-content: center; background: none; border: 0; color: #4b5563; }
+    .know-empty { grid-column: 1 / -1; text-align: center; padding: 28px 16px; color: #4b5563; font-size: 0.9rem; }
+    .know-empty button { margin-top: 12px; }
     .know-ages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .know-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .age-btn, .topic-btn { background: #f3f4f6; color: #374151; justify-content: center; }
@@ -2509,9 +2516,15 @@
   <!-- TAB 4: 育兒知識庫 -->
   <section id="tab-know" class="hidden">
     <div class="panel">
-      <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">📚 育兒知識庫：選孩子的年齡</h2>
-      <div id="knowAges" class="know-ages"></div>
-      <div id="knowTopics" class="know-topics"></div>
+      <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">📚 育兒知識庫</h2>
+      <div class="know-find">
+        <div class="know-box"><input id="knowSearch" type="text" enterkeyhint="search" autocomplete="off" aria-label="搜尋育兒知識" placeholder="搜尋，例如：發燒" oninput="onSearch(event, renderKnow)" oncompositionend="onSearch({}, renderKnow)" /><button id="knowClear" class="hidden" aria-label="清除搜尋" onclick="clearKnowSearch()">✕</button></div>
+        <button id="knowFavBtn" class="btn-rose" onclick="toggleKnowFavOnly()">❤️ 收藏 0</button>
+      </div>
+      <div id="knowPick">
+        <div id="knowAges" class="know-ages"></div>
+        <div id="knowTopics" class="know-topics"></div>
+      </div>
       <p class="know-intro">重點依論文摘要整理成中文，「可以這樣做」是延伸的日常建議，不全是論文原文。孩子不舒服，或發展讓你擔心時，請直接問小兒科醫師。</p>
     </div>
     <div class="count-bar"><span id="knowCount" role="status"></span></div>
@@ -3035,7 +3048,7 @@
   }
 
   async function exportBackup() {
-    const text = JSON.stringify({ v: 6, eventsData: customEvents, restaurants: customRests, bucket, userNotes });
+    const text = JSON.stringify({ v: 6, eventsData: customEvents, restaurants: customRests, bucket, userNotes, knowFavs });
     $("backupText").value = text;
     toast(await copyText(text) ? "已複製備份碼，可貼到 LINE" : "無法自動複製，請長按下方文字全選複製");
   }
@@ -3067,6 +3080,11 @@
         const chair = !a.chair ? b.chair : !b.chair || a.chair.d >= b.chair.d ? a.chair : b.chair; // 保留較新的確認
         if (chair) userNotes[k].chair = chair;
       });
+    }
+    if (Array.isArray(data.knowFavs)) { // 舊備份碼沒有這一項，就保留原本的知識收藏
+      const inFav = cleanFavs(data.knowFavs);
+      knowFavs = mode === "replace" ? inFav : cleanFavs(knowFavs.concat(inFav));
+      safeSet("kids_know_fav_v1", knowFavs); renderKnow();
     }
     saveAll(); renderAll();
     toast(mode === "replace" ? "已還原備份" : "已合併兩邊的資料");
@@ -3663,16 +3681,66 @@
   function knowText(k) {
     return ["📚 育兒知識：" + k.title, "研究發現\n" + k.find, "可以這樣做\n" + k.do, "要注意\n" + k.limit, "論文（英文）：https://pubmed.ncbi.nlm.nih.gov/" + k.pmid + "/"].join("\n\n");
   }
+  // 收藏（只存在這支手機，可隨備份碼帶走）
+  const cleanFavs = a => Array.isArray(a) ? [...new Set(a.filter(id => KNOW.some(k => k.id === id)))] : [];
+  let knowFavs = cleanFavs(safeGet("kids_know_fav_v1", [])), knowFavOnly = false;
+  const favLabel = id => knowFavs.includes(id) ? "❤️ 已收藏" : "🤍 收藏";
+  function toggleKnowFav(id, el) {
+    const had = knowFavs.includes(id);
+    knowFavs = had ? knowFavs.filter(x => x !== id) : [...knowFavs, id];
+    if (!safeSet("kids_know_fav_v1", knowFavs)) toast("這個瀏覽器不能儲存，關掉後收藏會消失");
+    if (knowFavOnly) { renderKnow(); return; }
+    el.textContent = favLabel(id); el.className = had ? "btn-rose" : "btn-saved"; el.setAttribute("aria-pressed", String(!had));
+    renderKnowFavBtn();
+  }
+  function toggleKnowFavOnly() { knowFavOnly = !knowFavOnly; $("knowSearch").value = ""; renderKnow(); }
+  function clearKnowSearch() { $("knowSearch").value = ""; knowFavOnly = false; renderKnow(); }
+  function renderKnowFavBtn() {
+    const btn = $("knowFavBtn");
+    btn.textContent = knowFavOnly ? "← 全部" : `❤️ 收藏 ${knowFavs.length}`;
+    btn.setAttribute("aria-pressed", String(knowFavOnly));
+  }
+  // 常見的其他說法，搜尋時一起找
+  const KNOW_ALIAS = [["感冒", "咳嗽", "發燒"], ["夜醒", "半夜", "睡過夜"], ["手機", "螢幕", "平板", "電視", "3c"], ["打針", "疫苗", "預防針"], ["托嬰", "托育", "送托", "幼兒園", "上學", "分離焦慮"], ["二寶", "第二胎", "老大", "手足"], ["汽座", "安全座椅"], ["濕疹", "異位性"], ["刷牙", "牙膏", "蛀牙"], ["講話", "說話", "開口", "語言"], ["英文", "雙語", "兩種語言"], ["戒尿布", "小馬桶", "如廁"], ["喝奶", "母乳", "母奶", "鮮奶", "奶粉"], ["挑食", "青菜", "不吃"], ["鬧脾氣", "生氣", "哭鬧", "番"], ["夜驚", "惡夢"], ["腹瀉", "拉肚子", "腸胃炎"], ["窒息", "噎"], ["溺水", "洗澡", "游泳"], ["故事書", "繪本", "讀書"], ["扁頭", "頭型", "睡扁"], ["抽筋", "痙攣"], ["咬人", "打人"], ["處罰", "體罰", "打屁股", "暫停"], ["走路", "學走", "學步"], ["猝死", "趴睡", "仰睡"]];
+  const knowNorm = s => String(s).normalize("NFKC").toLowerCase();
+  const KNOW_TEXT = KNOW.map(k => ({ title: knowNorm(k.title + " " + k.topic), body: knowNorm([k.find, k.do, k.limit, k.who].join(" ")) }));
+  function searchKnow(text) {
+    const words = knowNorm(text).split(/[\s,，、]+/).filter(Boolean);
+    const sets = words.map(w => [w, ...KNOW_ALIAS.filter(g => g.some(a => a === w || (w.length > 1 && (a.includes(w) || w.includes(a))))).flat().filter(a => a !== w)]);
+    return KNOW.map((k, i) => {
+      let score = 0;
+      for (const [w, ...others] of sets) {
+        const t = KNOW_TEXT[i], s = t.title.includes(w) ? 8 : t.body.includes(w) ? 4 : others.some(a => t.title.includes(a)) ? 5 : others.some(a => t.body.includes(a)) ? 1 : 0;
+        if (!s) return null;
+        score += s;
+      }
+      return { k, i, score };
+    }).filter(Boolean).sort((a, b) => b.score - a.score || a.i - b.i).map(x => x.k);
+  }
+  const knowAgeText = k => {
+    if (k.ages.length === KNOW_AGES.length) return "各年齡";
+    const from = [[0, "個月"], [4, "個月"], [7, "個月"], [1, "歲"], [2, "歲"]][k.ages[0]], to = [[3, "個月"], [6, "個月"], [12, "個月"], [2, "歲"], [3, "歲"]][k.ages[k.ages.length - 1]];
+    return from[0] + (from[1] === to[1] ? "" : " " + from[1]) + "–" + to[0] + " " + to[1];
+  };
   function renderKnow() {
+    const word = $("knowSearch").value.trim(), wide = !!word || knowFavOnly; // 搜尋和收藏都不分年齡
+    if (word) knowFavOnly = false;
     const mine = KNOW.filter(k => k.ages.includes(knowAge)), topics = [...new Set(mine.map(k => k.topic))];
-    const list = mine.filter(k => !knowTopic || k.topic === knowTopic);
+    const list = word ? searchKnow(word) : knowFavOnly ? knowFavs.map(id => KNOW.find(k => k.id === id)).reverse() : mine.filter(k => !knowTopic || k.topic === knowTopic);
+    $("knowPick").classList.toggle("hidden", wide);
+    $("knowClear").classList.toggle("hidden", !word);
+    renderKnowFavBtn();
     $("knowAges").innerHTML = KNOW_AGES.map((a, i) => `<button class="age-btn${i === knowAge ? " active" : ""}" aria-pressed="${i === knowAge}" onclick="setKnowAge(${i})">${a}</button>`).join("");
     $("knowTopics").innerHTML = ["", ...topics].map(t => `<button class="topic-btn${t === knowTopic ? " active" : ""}" aria-pressed="${t === knowTopic}" onclick="setKnowTopic('${t}')">${t || "全部"}</button>`).join("");
-    $("knowCount").textContent = `${KNOW_AGES[knowAge]}：${list.length} 篇`;
+    $("knowCount").textContent = word ? `「${word}」找到 ${list.length} 篇（不分年齡）` : knowFavOnly ? `我的收藏：${list.length} 篇` : `${KNOW_AGES[knowAge]}：${list.length} 篇`;
+    if (!list.length) {
+      $("knowGrid").innerHTML = `<div class="know-empty"><p>${word ? "沒有找到。換短一點的詞試試，例如「發燒」「挑食」。" : "還沒有收藏。看到有用的，按「🤍 收藏」就會放在這裡。"}</p><button class="btn-light" onclick="clearKnowSearch()">看全部</button></div>`;
+      return;
+    }
     $("knowGrid").innerHTML = list.map(k => `
       <article class="card know">
         <div>
-          <div class="badges"><span class="badge b-amber">${k.topic}</span><span class="badge b-gray">${k.type}</span></div>
+          <div class="badges"><span class="badge b-amber">${k.topic}</span><span class="badge b-gray">${k.type}</span>${wide ? `<span class="badge b-sky">${knowAgeText(k)}</span>` : ""}</div>
           <h3>${k.title}</h3>
           <p>${k.find}</p>
           <div class="know-do"><strong>可以這樣做</strong>${k.do}</div>
@@ -3683,6 +3751,7 @@
           <a class="btn-link btn-sky" href="https://pubmed.ncbi.nlm.nih.gov/${k.pmid}/" target="_blank" rel="noopener">📄 論文摘要</a>
           ${k.pmc ? `<a class="btn-link btn-light" href="https://pmc.ncbi.nlm.nih.gov/articles/${k.pmc}/" target="_blank" rel="noopener">免費全文</a>` : ""}
           <button class="btn-mate" data-text="${esc(knowText(k))}" onclick="sendText(this.dataset.text)">分享給隊友</button>
+          <button class="${knowFavs.includes(k.id) ? "btn-saved" : "btn-rose"}" aria-pressed="${knowFavs.includes(k.id)}" onclick="toggleKnowFav('${k.id}', this)">${favLabel(k.id)}</button>
         </div>
       </article>`).join("");
   }
