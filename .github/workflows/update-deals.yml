@@ -35,7 +35,9 @@ jobs:
           playwright install --with-deps chromium
 
       - name: Run scraper
-        run: python sale/scrape_deals.py
+        run: |
+          python sale/_probe.py
+          python sale/scrape_deals.py
 
       - name: Commit and push updated data
         if: always() # 其中一家失敗時，仍更新成功的品牌

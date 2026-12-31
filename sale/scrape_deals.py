@@ -77,20 +77,24 @@ def scrape(browser, brand):
         page.on("requestfailed", lambda r: bad.append(f"{r.failure} {r.url[:110]}"))
         try:
             res = page.goto(url, wait_until="domcontentloaded", timeout=45000)
-            try:
-                page.wait_for_function("/NT\\$/.test(document.body.innerText)", timeout=25000)
-            except Exception:
-                pass
-            size, idle = 0, 0
-            for _ in range(MAX_SCROLL):  # 慢慢捲到底，讓後面的商品和圖片載入；連續 6 次沒變長就停
-                page.mouse.wheel(0, 900)
-                page.wait_for_timeout(700)
-                height, bottom = page.evaluate("[document.body.scrollHeight, innerHeight + scrollY >= document.body.scrollHeight - 5]")
-                idle = idle + 1 if height == size and bottom else 0
-                size = height
-                if idle >= 6:
+            page.wait_for_selector("a[href*='/pdp/']", timeout=40000)
+            seen, idle = {}, 0
+            for step in range(MAX_SCROLL):  # 每捲一段才載入 12 件，邊捲邊收；連續 10 次沒有新商品就停
+                before = len(seen)
+                for row in page.evaluate(READ, LINK[brand]):
+                    if row["url"] not in seen or not any(i.startswith("https://awsresources") for i in seen[row["url"]]["imgs"]):
+                        seen[row["url"]] = row
+                idle = 0 if len(seen) > before else idle + 1
+                if idle >= 10:
                     break
-            rows = page.evaluate(READ, LINK[brand])
+                if idle >= 3:  # 停住時往回捲一點再往下，重新觸發載入
+                    page.mouse.wheel(0, -900)
+                    page.wait_for_timeout(300)
+                page.mouse.wheel(0, 700 if idle < 3 else 1800)
+                page.wait_for_timeout(700)
+            rows = list(seen.values())
+            total = re.search(r"共\s*(\d+)\s*件", page.inner_text("body"))
+            print(f"  官網標示 {total[1] if total else '?'} 件，捲動 {step} 次")
             good = [x for x in (tidy(r, category) for r in rows) if x]
             for it in good:
                 found.setdefault(it["url"], it)
