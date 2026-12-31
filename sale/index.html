@@ -59,6 +59,7 @@ select{border:1px solid var(--ink);background:#fff;padding:8px 6px;font-size:16p
 .info .btn{min-height:40px;padding:6px 8px;margin-top:2px;width:100%}
 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mine{font-size:20px;margin-bottom:14px}
+#more{width:100%;margin-top:28px;min-height:48px}
 .none{color:var(--gray);padding:12px 0}
 .deals{margin-top:26px;padding-top:22px;border-top:1px solid var(--ink)}
 .deals h2{font-size:20px}
@@ -158,13 +159,13 @@ form label{display:grid;gap:5px;min-width:0}
     <div class="chips" id="types" role="group" aria-label="品項"></div>
     <div class="picks"><select id="brands" aria-label="品牌"></select><select id="discs" aria-label="折扣門檻"></select>
       <select id="sort" aria-label="排序方式">
-        <option value="disc">折扣高到低</option><option value="price">價格低到高</option><option value="drop">最新降價</option><option value="stale">最久未更新</option>
+        <option value="mix">品牌混合</option><option value="disc">折扣高到低</option><option value="price">價格低到高</option><option value="drop">最新降價</option><option value="stale">最久未更新</option>
       </select></div>
   </section>
   <h2 class="mine" id="mineTitle" hidden>我的商品 <span class="muted" id="resultCount"></span></h2>
   <section class="grid" id="grid"></section>
   <section class="empty" id="empty" hidden></section>
-  <section class="deals" id="deals" hidden><h2>官網特價中 <span class="muted" id="dealCount"></span></h2><p class="muted" id="dealsNote"></p><button class="btn" data-act="reloadDeals" id="dealsRetry" hidden>重新載入</button><div class="grid" id="dealGrid"></div></section>
+  <section class="deals" id="deals" hidden><h2>官網特價中 <span class="muted" id="dealCount"></span></h2><p class="muted" id="dealsNote"></p><button class="btn" data-act="reloadDeals" id="dealsRetry" hidden>重新載入</button><div class="grid" id="dealGrid"></div><button class="btn" data-act="more" id="more" hidden></button></section>
 </main>
 
 <footer><div class="wrap">
@@ -307,7 +308,7 @@ function commit(msg) {
   else if (msg) toast(msg);
 }
 let items = load();
-const view = {type: '', brand: '', cat: '全部', disc: 0, sort: 'disc', q: '', id: null, edit: null};
+const view = {limit: 24, type: '', brand: '', cat: '全部', disc: 0, sort: 'mix', q: '', id: null, edit: null};
 const find = id => items.find(p => p.id === id);
 
 /* ---------- 走勢圖：橫軸按實際天數 ---------- */
@@ -333,7 +334,8 @@ function chart(p, mini) {
 }
 
 /* ---------- 畫面 ---------- */
-const drops = d => Math.max(0, (d.original - d.price) / d.original * 100);
+const drops = d => d.original ? Math.max(0, (d.original - d.price) / d.original * 100) : 0;
+const PAGE = 24;
 function hit(o, off, skip) { // skip：計算各選項件數時，不套用自己那一組條件
   const q = view.q.trim().toLowerCase();
   return (skip === 'cat' || view.cat === '全部' || o.category === view.cat) && (skip === 'type' || !view.type || typeOf(o) === view.type) &&
@@ -341,7 +343,7 @@ function hit(o, off, skip) { // skip：計算各選項件數時，不套用自�
 }
 function filtered() {
   const by = {
-    disc: (a, b) => rawDisc(b) - rawDisc(a), price: (a, b) => now(a) - now(b),
+    mix: (a, b) => rawDisc(b) - rawDisc(a), disc: (a, b) => rawDisc(b) - rawDisc(a), price: (a, b) => now(a) - now(b),
     drop: (a, b) => lastDrop(b).localeCompare(lastDrop(a)), stale: (a, b) => last(a).date.localeCompare(last(b).date)
   };
   return items.filter(p => hit(p, rawDisc(p))).sort(by[view.sort]);
@@ -376,21 +378,27 @@ function card(p) {
 }
 let deals = {checked: '', items: []};
 function dealCard(d, i) {
-  const off = Math.floor((d.original - d.price) / d.original * 100), had = items.some(p => p.url === safeUrl(d.url));
-  return `<article class="card"><a class="visual photo" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="到官網看 ${esc(d.name)}">${photo(d)}<span class="tag">-${off}%</span></a>
-    <div class="info"><h3>${esc(d.name)}</h3><div class="prices"><span class="now">${money(d.price)}</span><span class="was">${money(d.original)}</span></div>
+  const off = Math.floor(drops(d) + 1e-9), had = items.some(p => p.url === safeUrl(d.url));
+  return `<article class="card"><a class="visual photo" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="到官網看 ${esc(d.name)}">${photo(d)}<span class="tag">${off ? `-${off}%` : '特價'}</span></a>
+    <div class="info"><h3>${esc(d.name)}</h3><div class="prices"><span class="now">${money(d.price)}</span>${d.original ? `<span class="was">${money(d.original)}</span>` : ''}</div>
       <p class="muted">${brandOf(d)}${d.until ? `｜優惠到 ${short(d.until)}` : ''}</p><p class="muted">${short(d.checked)} 查價</p>${buy(d)}
       <button class="btn dark" data-act="track" data-v="${i}">${had ? '已追蹤，查看' : '加入追蹤'}</button></div></article>`;
 }
 function renderDeals() {
   if (!deals.checked) return;
   const live = liveDeals(), list = live.filter(d => hit(d, drops(d)));
-  if (view.sort === 'disc') list.sort((a, b) => drops(b) - drops(a));
+  if (view.sort !== 'price') list.sort((a, b) => drops(b) - drops(a));
+  if (view.sort === 'mix') { // 各品牌輪流排，品牌內折扣深的在前
+    const rank = {}, turn = new Map(list.map(d => { const b = brandOf(d); rank[b] = (rank[b] || 0) + 1; return [d, rank[b]]; }));
+    list.sort((a, b) => turn.get(a) - turn.get(b));
+  }
   if (view.sort === 'price') list.sort((a, b) => a.price - b.price);
   $('deals').hidden = !live.length;
   $('dealCount').textContent = `${list.length} 件`;
   $('dealsNote').textContent = 'Gap 每天早上自動更新；ZARA、UNIQLO 每週五更新。每件都標有查價日期，實際以官網為準。';
-  $('dealGrid').innerHTML = list.map(d => dealCard(d, d.i)).join('') || '<p class="none" style="grid-column:1/-1">這個分類目前沒有特價商品。</p>';
+  $('dealGrid').innerHTML = list.slice(0, view.limit).map(d => dealCard(d, d.i)).join('') || '<p class="none" style="grid-column:1/-1">這個分類目前沒有特價商品。</p>';
+  $('more').hidden = list.length <= view.limit;
+  $('more').textContent = `再看 ${Math.min(PAGE, list.length - view.limit)} 件（還有 ${list.length - view.limit} 件）`;
 }
 function render() {
   renderFilters(); renderDeals();
@@ -524,9 +532,10 @@ const actions = {
   add: () => openForm(), edit: () => openForm(find(view.id)), drawer: () => show('drawer'),
   close: el => el.closest('dialog').close(),
   open: el => { view.id = el.dataset.id; show('detail'); },
-  type: el => { view.type = el.dataset.v; render(); },
-  cat: el => { view.cat = el.dataset.v; render(); },
-  reset: () => { Object.assign(view, {type: '', brand: '', cat: '全部', disc: 0, sort: 'disc', q: ''}); $('q').value = ''; $('sort').value = 'disc'; render(); },
+  type: el => { view.type = el.dataset.v; view.limit = PAGE; render(); },
+  more: () => { view.limit += PAGE; renderDeals(); },
+  cat: el => { view.cat = el.dataset.v; view.limit = PAGE; render(); },
+  reset: () => { Object.assign(view, {type: '', brand: '', cat: '全部', disc: 0, sort: 'mix', limit: PAGE, q: ''}); $('q').value = ''; $('sort').value = 'mix'; render(); },
   watch: el => {
     const p = find(el.dataset.id), had = p.target;
     p.watched = !p.watched; if (!p.watched) p.target = null;
@@ -575,10 +584,10 @@ const actions = {
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && !el.disabled) actions[el.dataset.act](el); });
 $('detail').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'newPrice') actions.addPrice(); if (e.key === 'Enter' && e.target.id === 'target') actions.target(); });
-$('q').addEventListener('input', e => { view.q = e.target.value; render(); });
-$('brands').addEventListener('change', e => { view.brand = e.target.value; render(); });
-$('discs').addEventListener('change', e => { view.disc = +e.target.value; render(); });
-$('sort').addEventListener('change', e => { view.sort = e.target.value; render(); });
+$('q').addEventListener('input', e => { view.q = e.target.value; view.limit = PAGE; render(); });
+$('brands').addEventListener('change', e => { view.brand = e.target.value; view.limit = PAGE; render(); });
+$('discs').addEventListener('change', e => { view.disc = +e.target.value; view.limit = PAGE; render(); });
+$('sort').addEventListener('change', e => { view.sort = e.target.value; view.limit = PAGE; render(); });
 $('file').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
@@ -622,7 +631,7 @@ async function loadDeals() { // 讀不到時重試兩次，仍失敗就顯示訊
       if (!r.ok) throw 0;
       const d = await r.json();
       if (!isDate(d.checked) || !Array.isArray(d.items)) throw 0;
-      deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price) && toPrice(x.original)).map(x => ({...x, image: safeImg(x.image), checked: isDate(x.checked) ? x.checked : d.checked}))};
+      deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price)).map(x => ({...x, image: safeImg(x.image), checked: isDate(x.checked) ? x.checked : d.checked}))};
       const added = autoRecord(d.prices, d.pricesChecked);
       return added ? commit(`已自動更新 ${added} 件追蹤商品的價格`) : render();
     } catch { if (n < 2) await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); }

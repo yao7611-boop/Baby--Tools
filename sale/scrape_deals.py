@@ -12,7 +12,7 @@ from pathlib import Path
 
 OUT = Path(__file__).with_name("deals.json")
 TODAY = datetime.now(timezone(timedelta(hours=8))).date()
-PER_BRAND, MIN_FOUND, KEEP_DAYS = 12, 3, 10
+MIN_FOUND, KEEP_DAYS, MAX_SCROLL = 3, 10, 150
 
 SOURCES = {"Gap": [
     ("https://www.gap.tw/plp/19082100002378.html?tags=PRM_MKD", "女裝"),
@@ -60,19 +60,12 @@ def tidy(raw, category):
     return dict(name=name[:80], ref=ref, category=category, original=original, price=price, url=url, image=image, checked=TODAY.isoformat())
 
 
-def pick(items):
-    """各類別輪流挑折扣最多的；同款不同色只留一件。"""
-    groups, names = {}, set()
+def dedupe(items):
+    """同對象、同名稱、同價格只留一件（不同顏色不重複列），折扣深的排前面。"""
+    out = {}
     for it in sorted(items, key=lambda x: x["price"] / x["original"]):
-        if it["name"].lower() not in names:
-            names.add(it["name"].lower())
-            groups.setdefault(it["category"], []).append(it)
-    out = []
-    while len(out) < PER_BRAND and any(groups.values()):
-        for g in groups.values():
-            if g and len(out) < PER_BRAND:
-                out.append(g.pop(0))
-    return out
+        out.setdefault((it["category"], it["name"].lower(), it["price"]), it)
+    return list(out.values())
 
 
 def scrape(browser, brand):
@@ -88,9 +81,15 @@ def scrape(browser, brand):
                 page.wait_for_function("/NT\\$/.test(document.body.innerText)", timeout=25000)
             except Exception:
                 pass
-            for _ in range(8):  # 捲動讓圖片載入
+            size, idle = 0, 0
+            for _ in range(MAX_SCROLL):  # 慢慢捲到底，讓後面的商品和圖片載入；連續 6 次沒變長就停
                 page.mouse.wheel(0, 900)
-                page.wait_for_timeout(500)
+                page.wait_for_timeout(700)
+                height, bottom = page.evaluate("[document.body.scrollHeight, innerHeight + scrollY >= document.body.scrollHeight - 5]")
+                idle = idle + 1 if height == size and bottom else 0
+                size = height
+                if idle >= 6:
+                    break
             rows = page.evaluate(READ, LINK[brand])
             good = [x for x in (tidy(r, category) for r in rows) if x]
             for it in good:
@@ -130,7 +129,7 @@ def main():
         for brand in SOURCES:
             got = scrape(browser, brand)
             if len(got) >= MIN_FOUND:
-                groups[brand] = pick([x for x in got if x["category"] != "其他"] or got)  # 分不出對象的只記價格，不展示
+                groups[brand] = dedupe(got)
                 prices, prices_date = {x["url"]: x["price"] for x in got}, TODAY.isoformat()
             else:
                 failed.append(brand)
@@ -139,7 +138,7 @@ def main():
     lists = list(groups.values())
     items = [x[i] for i in range(max(map(len, lists))) for x in lists if i < len(x)]
     data = {"checked": max((x["checked"] for x in items), default=TODAY.isoformat()), "items": items, "pricesChecked": prices_date, "prices": prices}
-    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace('{"name"', '\n{"name"') + "\n", "utf-8")
     if failed:
         sys.exit("沒有更新成功：" + "、".join(failed))
 
