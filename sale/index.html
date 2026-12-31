@@ -359,7 +359,7 @@ function renderDeals() {
   const list = deals.items.map((d, i) => [d, i]).filter(([d]) => !d.until || d.until >= today());
   if (!deals.checked) return;
   $('deals').hidden = !list.length;
-  $('dealsNote').textContent = 'Gap 每天早上自動更新；ZARA、UNIQLO 不定期更新。每件都標有查價日期，實際以官網為準。';
+  $('dealsNote').textContent = 'Gap 每天早上自動更新；ZARA、UNIQLO 每週五更新。每件都標有查價日期，實際以官網為準。';
   $('dealGrid').innerHTML = list.map(([d, i]) => dealCard(d, i)).join('');
 }
 function render() {
@@ -580,11 +580,13 @@ $('photo').addEventListener('change', async e => { // 縮小後存在瀏覽器�
 });
 // 追蹤中的商品若在每日查價結果裡，自動記一筆（當天或之後已有紀錄就不覆蓋）
 function autoRecord(prices, date) {
-  if (!prices || !isDate(date) || date > today()) return 0;
+  const key = u => (u.match(/productCode=u\d{13}/) || [u.split('?')[0]])[0], found = new Map();
+  if (prices && isDate(date)) Object.entries(prices).forEach(([u, v]) => found.set(key(u), [date, toPrice(v)]));
+  deals.items.forEach(d => found.set(key(d.url), [d.checked, d.price]));
   let n = 0;
   items.forEach(p => {
-    const v = p.url && toPrice(prices[p.url.split('?')[0]]);
-    if (v && last(p).date < date) { p.history.push({date, price: v}); n++; }
+    const [day, v] = (p.url && found.get(key(p.url))) || [];
+    if (v && day <= today() && last(p).date < day) { p.history.push({date: day, price: v}); n++; }
   });
   return n;
 }

@@ -2,7 +2,7 @@
 
 只讀公開的減價商品列表頁，一天一次。抓不到時保留上次的商品和查價日期，並讓這次執行顯示失敗。
 ZARA（403）和 UNIQLO（商品資料連線被切斷）會拒絕 GitHub 的自動程式，所以這裡不抓；
-檔案裡這兩家的商品是另外查的，保留 7 天，過期就移除，避免顯示舊價格。
+檔案裡這兩家的商品每週五另外查（merge_deals.py），保留 10 天，過期就移除，避免顯示舊價格。
 """
 import json
 import re
@@ -12,7 +12,7 @@ from pathlib import Path
 
 OUT = Path(__file__).with_name("deals.json")
 TODAY = datetime.now(timezone(timedelta(hours=8))).date()
-PER_BRAND, MIN_FOUND, KEEP_DAYS = 8, 3, 7
+PER_BRAND, MIN_FOUND, KEEP_DAYS = 8, 3, 10
 
 SOURCES = {"Gap": [("https://www.gap.tw/plp/19082100002377.html?tags=PRM_MKD", None)]}
 LINK = {"Gap": r"gap\.tw/pdp/\d+/[\w-]+"}
@@ -110,7 +110,7 @@ def brand_of(item):
 
 
 def keep(item, old):
-    """上次的商品還能不能留：查價不超過 7 天，優惠也還沒結束。"""
+    """上次的商品還能不能留：查價不超過 10 天，優惠也還沒結束。"""
     checked = item.setdefault("checked", old.get("checked", "2000-01-01"))
     return (TODAY - date.fromisoformat(checked)).days <= KEEP_DAYS and item.get("until", "9999") >= TODAY.isoformat()
 
