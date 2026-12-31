@@ -198,6 +198,22 @@
     .rec h3 { font-size: 1rem; margin: 6px 0 2px; }
     .rec p, .rec-note { font-size: 0.85rem; color: #475569; }
     html:not(.js) .rec-panel { display: none; }
+    .know-ages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .know-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .age-btn, .topic-btn { background: #f3f4f6; color: #374151; justify-content: center; }
+    .age-btn { padding: 10px 2px; font-size: 0.85rem; min-height: 44px; }
+    .topic-btn { font-size: 0.8rem; min-height: 38px; }
+    .age-btn.active { background: var(--amber); color: #fff; }
+    .topic-btn.active { background: var(--amber-bg); color: #92400e; border-color: #fcd34d; }
+    .know-intro { font-size: 0.8rem; color: #4b5563; margin-top: 10px; }
+    .card.know { contain-intrinsic-size: auto 380px; }
+    .card.know p, .know-do { font-size: 0.88rem; line-height: 1.6; color: #374151; }
+    .know-do { background: #f0fdf4; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+    .know-do strong { display: block; font-size: 0.8rem; color: #04713a; }
+    .card.know .know-limit { font-size: 0.8rem; color: #4b5563; }
+    .card.know .know-src { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 480px) { .know-ages { grid-template-columns: repeat(3, 1fr); } }
+    html:not(.js) #tab-know { display: none !important; }
     .diaper-banner { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; text-align: left; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; white-space: normal; }
     .diaper-banner.soon { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
     .diaper-banner small { display: block; font-size: 0.8rem; font-weight: 500; color: #475569; margin-top: 2px; }
@@ -234,9 +250,10 @@
 <div class="tabbar">
   <div class="wrap">
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="weather" onclick="switchTab('weather')">🌤️ 天氣與週末景點</button>
-      <button class="tab-btn" data-tab="centers" onclick="switchTab('centers')">🧸 桃園・新北親子館</button>
-      <button class="tab-btn" data-tab="restaurants" onclick="switchTab('restaurants')">🪑 兒童餐椅餐廳</button>
+      <button class="tab-btn active" data-tab="weather" onclick="switchTab('weather')">🌤️ 週末景點</button>
+      <button class="tab-btn" data-tab="centers" onclick="switchTab('centers')">🧸 親子館</button>
+      <button class="tab-btn" data-tab="restaurants" onclick="switchTab('restaurants')">🪑 餐椅餐廳</button>
+      <button class="tab-btn" data-tab="know" onclick="switchTab('know')">📚 育兒知識</button>
       <a class="btn-link tab-btn" href="trip/">✈️ 出遊規劃</a>
     </nav>
   </div>
@@ -2488,6 +2505,18 @@
         </div>
       </article></div>
   </section>
+
+  <!-- TAB 4: 育兒知識庫 -->
+  <section id="tab-know" class="hidden">
+    <div class="panel">
+      <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">📚 育兒知識庫：選孩子的年齡</h2>
+      <div id="knowAges" class="know-ages"></div>
+      <div id="knowTopics" class="know-topics"></div>
+      <p class="know-intro">重點依論文摘要整理成中文，「可以這樣做」是延伸的日常建議，不全是論文原文。孩子不舒服，或發展讓你擔心時，請直接問小兒科醫師。</p>
+    </div>
+    <div class="count-bar"><span id="knowCount" role="status"></span></div>
+    <div id="knowGrid" class="grid"></div>
+  </section>
 </main>
 
 <!-- 口袋名單 & 備份 Modal -->
@@ -2959,7 +2988,7 @@
   function switchTab(tab) {
     currentTab = tab;
     renderTab();
-    ["weather", "centers", "restaurants"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
+    ["weather", "centers", "restaurants", "know"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== tab));
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     window.scrollTo(0, 0);
   }
@@ -3622,6 +3651,42 @@
     window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("🍼 該買尿布了") + "&dates=" + f(day) + "/" + f(next) + "&details=" + encodeURIComponent("預計 " + shortDay(s.out) + " 用完"), "_blank", "noopener");
   }
   if (DIAPER_ON) { $("diaperBanner").classList.remove("hidden"); renderDiaper(); }
+
+  // 育兒知識庫：摘要都在 PubMed 核對過；新增時請附 PMID
+  const KNOW = [{"id": "kn-35726558", "ages": [0, 1, 2], "topic": "安全", "title": "怎麼睡最安全？", "find": "美國兒科醫學會建議：仰睡、睡在平坦又硬的床面、同房不同床，床上不放柔軟寢具，也不要讓寶寶過熱。", "do": "小床只留床包。枕頭、棉被、玩偶和床圍都先拿掉。", "limit": "這是專業指引，綜合多項研究寫成，不是單一實驗。美國每年約 3,500 名嬰兒在睡眠中死亡。", "type": "專業指引", "who": "1 歲以下", "src": "Pediatrics 2022", "pmid": "35726558", "pmc": ""}, {"id": "kn-28385295", "ages": [0], "topic": "情緒", "title": "寶寶一天哭多久算正常？", "find": "前 6 週平均每天哭鬧約 2 小時，到 10–12 週降到約 1 小時多。腸絞痛在 9 週後就少見了。", "do": "先記錄幾天的哭鬧時間。覺得撐不住時，把寶寶平放在小床，離開幾分鐘冷靜，千萬不要搖晃他。", "limit": "這是平均值，每個寶寶差很多。哭聲突然變得不一樣，或合併發燒、吐奶、活力差，請直接看醫師。", "type": "統合分析", "who": "0–3 個月，共 8,690 名", "src": "J Pediatr 2017", "pmid": "28385295", "pmc": ""}, {"id": "kn-32371428", "ages": [0, 1], "topic": "動作", "title": "趴著玩有什麼好處？", "find": "清醒時趴著玩，和大動作發展較好、比較會翻身和爬行有關，也能預防頭型變扁。", "do": "醒著、有大人看著的時候才趴，每次短短的就好。想睡了就翻回仰睡。", "limit": "大多是觀察研究，不能證明是趴著造成的。對說話和精細動作沒看到關聯。", "type": "系統性回顧", "who": "0–12 個月，共 4,237 名", "src": "Pediatrics 2020", "pmid": "32371428", "pmc": ""}, {"id": "kn-41120189", "ages": [0], "topic": "餵食", "title": "剛出生的肌膚接觸有用嗎？", "find": "出生後盡早和媽媽肌膚接觸，出院到滿月、6 週到 6 個月的純母乳比例都比較高。剖腹產也適用。", "do": "產前先問醫院能不能做、剖腹產怎麼安排。", "limit": "研究對象是健康的足月或晚期早產兒，不包含住新生兒加護病房的寶寶。證據強度中等。", "type": "系統性回顧", "who": "新生兒，共 7,290 對母嬰", "src": "Cochrane 2025", "pmid": "41120189", "pmc": "PMC12540017"}, {"id": "kn-25705822", "ages": [1, 2], "topic": "餵食", "title": "花生該早點吃還是晚點吃？", "find": "高風險寶寶提早吃花生製品，5 歲時花生過敏的比例是 1.9%；一直避開的是 13.7%（指原本皮膚測試陰性的寶寶）。", "do": "有嚴重濕疹或雞蛋過敏的寶寶，先問醫師再開始，可能要先做檢測。只能吃花生粉或稀釋的花生醬，整顆花生會噎到。", "limit": "研究只收高風險寶寶，一般寶寶的效果不能直接套用。", "type": "隨機試驗", "who": "4–11 個月開始，640 名", "src": "NEJM 2015", "pmid": "25705822", "pmc": "PMC4416404"}, {"id": "kn-27647715", "ages": [1, 2], "topic": "餵食", "title": "讓寶寶自己抓著吃，會比較容易噎到嗎？", "find": "有學過防噎技巧的家庭，自主進食和一般餵食的噎到次數沒有差別。剛開始乾嘔比較多，8 個月時反而比較少。", "do": "食物要軟到能用手指壓爛。避開整顆葡萄、堅果、硬的生蔬果，吃的時候大人要在旁邊。", "limit": "家長都有受過指導，沒學過就做，結果不一定一樣。兩組都有約 35% 的寶寶在 6–8 個月間噎到過。", "type": "隨機試驗", "who": "6–12 個月，206 名", "src": "Pediatrics 2016", "pmid": "27647715", "pmc": ""}, {"id": "kn-30420470", "ages": [1, 2], "topic": "睡眠", "title": "半夜還會醒，是不是有問題？", "find": "6 個月和 12 個月大時，約 28–57% 的寶寶還沒睡過夜。有沒有睡過夜，和之後的智能、動作發展都沒有關聯。", "do": "先別急著和別人比。看一整天的總睡眠夠不夠比較重要。", "limit": "睡眠時間是媽媽回報的，樣本 388 名，來自加拿大。", "type": "世代研究", "who": "6 與 12 個月，388 名", "src": "Pediatrics 2018", "pmid": "30420470", "pmc": ""}, {"id": "kn-27221288", "ages": [2, 3], "topic": "睡眠", "title": "睡眠訓練會傷害親子關係嗎？", "find": "漸進式等待和延後上床都讓寶寶更快入睡。一年後，情緒行為和親子依附跟沒訓練的寶寶沒有差別。", "do": "可以先從比較溫和的「延後上床」開始：等真的想睡再放床，再慢慢提早。", "limit": "只有 43 名寶寶，規模很小。研究只收 6 個月以上的寶寶。", "type": "隨機試驗", "who": "6–16 個月，43 名", "src": "Pediatrics 2016", "pmid": "27221288", "pmc": ""}, {"id": "kn-27707447", "ages": [1, 2, 3, 4], "topic": "睡眠", "title": "一天該睡多久？", "find": "含午睡：4–12 個月 12–16 小時，1–2 歲 11–14 小時，3–5 歲 10–13 小時。", "do": "把午睡一起加進去算，看一週的平均，不用每天都剛好。", "limit": "這是專家共識，沒有訂 4 個月以下的標準。", "type": "專業指引", "who": "4 個月以上", "src": "J Clin Sleep Med 2016", "pmid": "27707447", "pmc": "PMC5078711"}, {"id": "kn-32015127", "ages": [1, 2, 3], "topic": "語言", "title": "用誇張的娃娃音說話，好嗎？", "find": "爸媽學會用高音調、慢速、誇張的語調，並和寶寶一來一往之後，孩子到 18 個月的語言表現比較好。", "do": "句子和用詞要正確，只有語調誇張。寶寶出聲後停一下，等他「回話」。", "limit": "只有 71 個家庭，人數不多。", "type": "隨機試驗", "who": "6–18 個月，71 個家庭", "src": "PNAS 2020", "pmid": "32015127", "pmc": "PMC7035517"}, {"id": "kn-30224365", "ages": [1, 2, 3], "topic": "安全", "title": "學步車能用嗎？", "find": "美國 25 年間約有 23 萬名幼兒因學步車受傷送急診，九成傷到頭頸，四分之三是從樓梯跌下。", "do": "不要用學步車。改用固定式的遊戲桌，或讓他在安全的地板上自己爬、自己站。", "limit": "資料是美國急診統計，只算有就醫的。美國兒科醫學會主張禁止販售。", "type": "統計分析", "who": "15 個月以下", "src": "Pediatrics 2018", "pmid": "30224365", "pmc": ""}, {"id": "kn-16817682", "ages": [1, 2, 3], "topic": "動作", "title": "幾個月會坐、會爬、會走？", "find": "健康孩子的範圍很寬：自己坐 3.8–9.2 個月，手膝爬 5.2–13.5 個月，自己走 8.2–17.6 個月。約 4% 的孩子沒有手膝爬行。", "do": "在範圍內就慢慢等。超過上限還不會，請帶去給醫師評估。", "limit": "範圍是取 1% 到 99% 的孩子，用來提醒，不能用來診斷。早產兒要用矯正年齡看。", "type": "世代研究", "who": "4–24 個月，5 國 816 名", "src": "WHO 2006", "pmid": "16817682", "pmc": ""}, {"id": "kn-37603356", "ages": [3], "topic": "3C", "title": "1 歲看螢幕，影響多大？", "find": "1 歲時每天看 4 小時以上，2 歲溝通發展落後的風險是看不到 1 小時的 4.8 倍。看越久，關聯越明顯。", "do": "吃飯和睡前先不開螢幕。真的要看，就陪著看、邊看邊講。", "limit": "是觀察研究，不能證明是螢幕造成的，也沒有分看的是什麼內容。", "type": "世代研究", "who": "1 歲追到 4 歲，7,097 名", "src": "JAMA Pediatr 2023", "pmid": "37603356", "pmc": "PMC10442786"}, {"id": "kn-30201624", "ages": [3], "topic": "語言", "title": "多講話，還是多對話？", "find": "18–24 個月時親子一來一往的次數，和 10 年後的智力、詞彙表現有關。光是大人講很多話，關聯弱很多。", "do": "他指什麼你就說什麼，然後停幾秒等他回應，就算只有一個音也算。", "limit": "是相關，不是因果。樣本 146 名，部分作者任職於錄音設備的機構。", "type": "世代研究", "who": "2–36 個月追蹤 10 年，146 名", "src": "Pediatrics 2018", "pmid": "30201624", "pmc": "PMC6192025"}, {"id": "kn-30737957", "ages": [3, 4], "topic": "語言", "title": "怎麼念繪本最有用？", "find": "教爸媽怎麼陪讀之後，孩子說話和聽懂的能力都有進步，幅度小到中等。練習太少的話，幾乎沒有效果。", "do": "不用照著字念。指著圖問「這是什麼」，接著他的話多說一點。每天念一點，持續下去。", "limit": "各研究的教法和次數不同，效果不能直接換算成你家的情況。", "type": "統合分析", "who": "1–6 歲，共 2,594 名", "src": "Child Dev 2020", "pmid": "30737957", "pmc": ""}, {"id": "kn-30126932", "ages": [3, 4], "topic": "情緒", "title": "陪玩真的有幫助嗎？", "find": "美國兒科醫學會認為，和爸媽、同伴玩能培養語言、情緒調節和專注計畫的能力，也能緩和壓力。", "do": "每天留一小段時間，放下手機，跟著孩子的玩法走，不用教他什麼。", "limit": "這是整理多項研究的臨床報告，不是單一實驗，沒有說要玩幾分鐘。", "type": "專業指引", "who": "幼兒", "src": "Pediatrics 2018", "pmid": "30126932", "pmc": ""}, {"id": "kn-30397164", "ages": [3, 4], "topic": "情緒", "title": "不打不罵，那要怎麼教？", "find": "吼罵、羞辱和體罰短期效果很小，長期沒有效，還和較多的行為、情緒問題有關。", "do": "做對時馬上講出來。規則少而清楚，不能做的事就平靜地帶開，換一件能做的。", "limit": "這是專業指引，做法要依孩子的年齡調整。", "type": "專業指引", "who": "各年齡", "src": "Pediatrics 2018", "pmid": "30397164", "pmc": ""}, {"id": "kn-27055181", "ages": [3, 4], "topic": "情緒", "title": "輕輕打屁股也不行嗎？", "find": "統整約 16 萬名孩子的資料，17 項指標中有 13 項達到顯著，全都指向打屁股和較差的結果有關。", "do": "快要動手時先離開現場，深呼吸，或換另一位大人接手。", "limit": "大多是相關研究，很難完全排除「本來就比較難帶」的影響。", "type": "統合分析", "who": "兒童，共 160,927 名", "src": "J Fam Psychol 2016", "pmid": "27055181", "pmc": "PMC7992110"}, {"id": "kn-12671117", "ages": [3, 4], "topic": "生活", "title": "幾歲開始戒尿布比較好？", "find": "27 個月以前就密集訓練，並不會比較早戒掉，只是訓練期變長。早開始也沒有造成便秘或憋便。", "do": "可以先讓他認識小馬桶。等他會表達、願意坐，再開始密集練習。", "limit": "在美國郊區一間診所做的研究，家庭背景比較接近。", "type": "世代研究", "who": "17–19 個月起追蹤，378 名", "src": "Pediatrics 2003", "pmid": "12671117", "pmc": ""}, {"id": "kn-25691291", "ages": [4], "topic": "睡眠", "title": "2 歲後還需要午睡嗎？", "find": "2 歲以後有午睡的孩子，晚上比較晚睡，睡得也比較短、品質比較差。對行為和學習的影響還不清楚。", "do": "晚上很難睡的話，試著把午睡提早或縮短。白天撐不住就還是要睡。", "limit": "都是觀察研究，證據等級低，很多沒記錄孩子平常睡不睡午覺。", "type": "系統性回顧", "who": "0–5 歲，26 篇研究", "src": "Arch Dis Child 2015", "pmid": "25691291", "pmc": ""}, {"id": "kn-29702128", "ages": [4], "topic": "餵食", "title": "不吃青菜怎麼辦？", "find": "最有效的是重複嘗試。同一種菜至少試 8–10 次，吃的量會慢慢增加，原本不喜歡的菜進步更多。", "do": "每次給一小口就好，不勉強。直接給原味，不必特地沾醬或藏起來。", "limit": "研究對象是 2–5 歲，更小的孩子不一定一樣。", "type": "統合分析", "who": "2–5 歲，共 4,017 名", "src": "Appetite 2018", "pmid": "29702128", "pmc": ""}];
+  const KNOW_AGES = ["0–3 個月", "4–6 個月", "7–12 個月", "1–2 歲", "2–3 歲"];
+  let knowAge = safeGet("kids_know_age_v1", 3);
+  if (!Number.isInteger(knowAge) || !KNOW_AGES[knowAge]) knowAge = 3;
+  let knowTopic = "";
+  function setKnowAge(i) { knowAge = i; knowTopic = ""; safeSet("kids_know_age_v1", i); renderKnow(); }
+  function setKnowTopic(t) { knowTopic = t; renderKnow(); }
+  function knowText(k) {
+    return ["📚 育兒知識：" + k.title, "研究發現\n" + k.find, "可以這樣做\n" + k.do, "要注意\n" + k.limit, "論文（英文）：https://pubmed.ncbi.nlm.nih.gov/" + k.pmid + "/"].join("\n\n");
+  }
+  function renderKnow() {
+    const mine = KNOW.filter(k => k.ages.includes(knowAge)), topics = [...new Set(mine.map(k => k.topic))];
+    const list = mine.filter(k => !knowTopic || k.topic === knowTopic);
+    $("knowAges").innerHTML = KNOW_AGES.map((a, i) => `<button class="age-btn${i === knowAge ? " active" : ""}" aria-pressed="${i === knowAge}" onclick="setKnowAge(${i})">${a}</button>`).join("");
+    $("knowTopics").innerHTML = ["", ...topics].map(t => `<button class="topic-btn${t === knowTopic ? " active" : ""}" aria-pressed="${t === knowTopic}" onclick="setKnowTopic('${t}')">${t || "全部"}</button>`).join("");
+    $("knowCount").textContent = `${KNOW_AGES[knowAge]}：${list.length} 篇`;
+    $("knowGrid").innerHTML = list.map(k => `
+      <article class="card know">
+        <div>
+          <div class="badges"><span class="badge b-amber">${k.topic}</span><span class="badge b-gray">${k.type}</span></div>
+          <h3>${k.title}</h3>
+          <p>${k.find}</p>
+          <div class="know-do"><strong>可以這樣做</strong>${k.do}</div>
+          <p class="know-limit"><strong>要注意：</strong>${k.limit}</p>
+          <p class="know-src">${k.src}・${k.who}</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn-link btn-sky" href="https://pubmed.ncbi.nlm.nih.gov/${k.pmid}/" target="_blank" rel="noopener">📄 論文摘要</a>
+          ${k.pmc ? `<a class="btn-link btn-light" href="https://pmc.ncbi.nlm.nih.gov/articles/${k.pmc}/" target="_blank" rel="noopener">免費全文</a>` : ""}
+          <button class="btn-mate" data-text="${esc(knowText(k))}" onclick="sendText(this.dataset.text)">分享給隊友</button>
+        </div>
+      </article>`).join("");
+  }
+  renderKnow();
 </script>
 </body>
 </html>
