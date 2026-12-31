@@ -161,7 +161,7 @@ form label{display:grid;gap:5px;min-width:0}
   </section>
   <section class="grid" id="grid"></section>
   <section class="empty" id="empty" hidden></section>
-  <section class="deals" id="deals" hidden><h2>官網特價中</h2><p class="muted" id="dealsNote"></p><div class="grid" id="dealGrid"></div></section>
+  <section class="deals" id="deals" hidden><h2>官網特價中</h2><p class="muted" id="dealsNote"></p><button class="btn" data-act="reloadDeals" id="dealsRetry" hidden>重新載入</button><div class="grid" id="dealGrid"></div></section>
 </main>
 
 <footer><div class="wrap">
@@ -357,6 +357,7 @@ function dealCard(d, i) {
 }
 function renderDeals() {
   const list = deals.items.map((d, i) => [d, i]).filter(([d]) => !d.until || d.until >= today());
+  if (!deals.checked) return;
   $('deals').hidden = !list.length;
   $('dealsNote').textContent = `${deals.checked.replace(/-/g, '/')} 查到的價格，之後可能變動，以官網為準。`;
   $('dealGrid').innerHTML = list.map(([d, i]) => dealCard(d, i)).join('');
@@ -517,6 +518,7 @@ const actions = {
     try { await navigator.clipboard.writeText(text); toast(`已複製 ${list.length} 件${skip ? `，另有 ${skip} 件沒有連結` : ''}`); }
     catch { prompt('請長按全選後複製', text); }
   },
+  reloadDeals: () => loadDeals(),
   pick: () => $('photo').click(), noImg: () => setImg(''),
   track: el => {
     const d = deals.items[+el.dataset.v], old = items.find(p => p.url === safeUrl(d.url));
@@ -576,9 +578,21 @@ $('photo').addEventListener('change', async e => { // 縮小後存在瀏覽器�
     URL.revokeObjectURL(src); setImg(c.toDataURL('image/jpeg', .72));
   } catch { fail('formErr', '這張圖片讀不到，請換一張。'); }
 });
-fetch('deals.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(d => {
-  if (d && isDate(d.checked) && Array.isArray(d.items)) { deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price) && toPrice(x.original)).map(x => ({...x, image: safeImg(x.image)}))}; render(); }
-}).catch(() => {});
+async function loadDeals() { // 讀不到時重試兩次，仍失敗就顯示訊息
+  $('dealsRetry').hidden = true;
+  for (let n = 0; n < 3; n++) {
+    try {
+      const r = await fetch('deals.json' + (n ? `?r=${Date.now()}` : ''), {cache: 'no-cache'});
+      if (!r.ok) throw 0;
+      const d = await r.json();
+      if (!isDate(d.checked) || !Array.isArray(d.items)) throw 0;
+      deals = {checked: d.checked, items: d.items.filter(x => x && x.name && safeUrl(x.url) && toPrice(x.price) && toPrice(x.original)).map(x => ({...x, image: safeImg(x.image)}))};
+      return render();
+    } catch { if (n < 2) await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); }
+  }
+  $('deals').hidden = false; $('dealsRetry').hidden = false; $('dealsNote').textContent = '特價清單暫時讀不到。';
+}
+loadDeals();
 window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } }); // 其他分頁有修改時同步
 render();
 </script>
