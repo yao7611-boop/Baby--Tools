@@ -331,7 +331,6 @@
     }
     .status-msg.ok { display: block; background: var(--accent-soft); color: var(--accent); }
     .status-msg.err { display: block; background: var(--note-soft); color: var(--note); }
-    .soon { color: var(--muted); }
     .site-note { color: var(--muted); font-size: 13px; padding: 0 16px 24px; }
     /* 留資還沒接好之前，所有索取按鈕和表單都不顯示 */
     body:not(.leads-open) .lead-only { display: none !important; }
@@ -466,8 +465,7 @@
         <div class="expo-item">
           <h3>避坑文章：免加盟金是真的嗎？</h3>
           <p>拆解 2027 台灣早餐與手搖飲常見 5 種隱藏成本（裝潢工程、設備折舊、原物料綁約、商圈重疊與解約條款）。</p>
-          <!-- 文章上線後換回：<a class="link-btn" href="./hidden-costs.html" onclick="trackEvent('click_hidden_costs')">閱讀完整拆解 →</a> -->
-          <span class="link-btn soon">文章整理中</span>
+          <a class="link-btn" href="./hidden-costs.html" onclick="trackEvent('click_hidden_costs')">閱讀完整拆解 →</a>
         </div>
         <div class="expo-item">
           <h3>早餐品牌評估重點</h3>
