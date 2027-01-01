@@ -217,6 +217,7 @@
       cursor: pointer;
       margin-top: 12px;
     }
+    .btn-primary:disabled { opacity: 0.6; cursor: default; }
     .table-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -279,40 +280,6 @@
     .mobile-sticky-cta .btn-primary {
       margin-top: 0;
     }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      max-width: 480px;
-      width: 100%;
-      padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .modal-head h3 { margin: 0; font-size: 18px; }
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 22px;
-      cursor: pointer;
-      color: var(--muted);
-    }
     .check-row {
       display: flex;
       gap: 8px;
@@ -321,7 +288,16 @@
       color: var(--muted);
       margin-bottom: 12px;
     }
-    .check-row input { width: auto; margin-top: 3px; }
+    .check-row input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+    .check-row { font-size: 15px; color: var(--ink); min-height: 44px; }
+    .lead-lead { margin: -6px 0 16px; color: var(--muted); font-size: 15px; }
+    .lead-grid { display: grid; gap: 0 16px; }
+    @media (min-width: 680px) { .lead-grid { grid-template-columns: 1fr 1fr; } }
+    .notice { background: #f3f6f5; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+    .notice p { margin: 0 0 6px; }
+    .notice ul { margin: 0; padding-left: 20px; }
+    .hp { position: absolute; left: -9999px; }
+    #leads { scroll-margin-top: 12px; }
     .status-msg {
       font-size: 13px;
       margin-top: 10px;
@@ -342,7 +318,7 @@
     <div class="wrap">
       <div class="badge">線上加盟展 × 回本試算器 × 避坑拆解</div>
       <h1>台灣餐飲加盟回本試算器（早餐／手搖飲雙模式）</h1>
-      <p class="sub">先算清楚真實成本結構與回本週期，再評估品牌與裝潢報價。<span class="lead-only">點擊下方按鈕可索取完整損益與避坑檢核報告。</span></p>
+      <p class="sub">先算清楚真實成本結構與回本週期，再評估品牌與裝潢報價。<span class="lead-only">試算後可以留下開店條件，檢核表完成後寄給你。</span></p>
     </div>
   </header>
 
@@ -437,9 +413,67 @@
           <strong>展店提醒：</strong>實際開店時，前 1–2 個月通常處於試營運與磨合期，建議額外預留至少 3–6 個月週轉金，避免因單月營收波動被迫提前退場。
         </div>
 
-        <button type="button" class="btn-primary lead-only" onclick="openModal('calculator_cta')">索取完整損益報告與避坑檢核表</button>
+        <button type="button" class="btn-primary lead-only" onclick="goLead('calculator_cta')">留下條件，檢核表完成後寄給我</button>
       </section>
     </div>
+
+    <section class="card lead-only" id="leads" aria-labelledby="leadTitle">
+      <h2 id="leadTitle">留下開店條件，檢核表完成後寄給你</h2>
+      <p class="lead-lead">會一併附上你剛才的試算結果。</p>
+      <form id="leadForm" onsubmit="submitLead(event)">
+        <div class="notice">
+          <p><strong>個人資料蒐集告知</strong></p>
+          <ul>
+            <li>蒐集者：<span data-operator></span></li>
+            <li>目的：寄送開店檢核表；勾選媒合的人，另外用來了解需求並與你聯繫</li>
+            <li>內容：你填寫的欄位，以及這次的試算結果</li>
+            <li>使用期間與方式：自填寫日起一年，以電子方式存放在 Google 試算表，只有蒐集者使用</li>
+            <li>不會提供給加盟品牌；之後要提供前，會再個別徵求你同意</li>
+            <li>你可以隨時要求查詢、更正、停止使用或刪除，請寫信到 <span data-email></span></li>
+            <li>可以不填，只是收不到檢核表，試算器照常能用</li>
+          </ul>
+        </div>
+        <div class="lead-grid">
+          <div class="field"><label for="leadName">稱呼</label>
+            <input type="text" id="leadName" required maxlength="50" autocomplete="name" placeholder="陳先生" /></div>
+          <div class="field"><label for="leadContact">Email 或 LINE ID</label>
+            <input type="text" id="leadContact" required maxlength="120" placeholder="name@example.com" /></div>
+          <div class="field"><label for="leadBudget">總創業預算</label>
+            <select id="leadBudget" required>
+              <option value="">請選擇</option>
+              <option>100 萬元以下</option>
+              <option>100–200 萬元</option>
+              <option>200–350 萬元</option>
+              <option>350 萬元以上</option>
+            </select></div>
+          <div class="field"><label for="leadRegion">想開店地區</label>
+            <input type="text" id="leadRegion" required maxlength="60" placeholder="桃園龜山" /></div>
+          <div class="field"><label for="leadCategory">品類</label>
+            <select id="leadCategory" required>
+              <option value="">請選擇</option>
+              <option>早餐店</option>
+              <option>手搖飲</option>
+              <option>還在比較</option>
+              <option>其他餐飲</option>
+            </select></div>
+          <div class="field"><label for="leadOpen">預計開店時間</label>
+            <select id="leadOpen" required>
+              <option value="">請選擇</option>
+              <option>3 個月內</option>
+              <option>3–6 個月</option>
+              <option>6–12 個月</option>
+              <option>一年以上，先了解</option>
+            </select></div>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="leadWebsite">網站</label><input type="text" id="leadWebsite" tabindex="-1" autocomplete="off" /></div>
+        <div class="check-row"><input type="checkbox" id="leadMatch" />
+          <label for="leadMatch">希望協助媒合品牌（選填）</label></div>
+        <div class="check-row"><input type="checkbox" id="leadPrivacy" required />
+          <label for="leadPrivacy">我已閱讀上面的告知，同意提供資料</label></div>
+        <button type="submit" class="btn-primary" id="leadSubmit">送出</button>
+        <div class="status-msg" id="formStatus" role="status"></div>
+      </form>
+    </section>
 
     <section class="card" aria-label="敏感度情境對照">
       <h2>3. 營收與成本波動敏感度對照（手機可左右滑動）</h2>
@@ -470,12 +504,12 @@
         <div class="expo-item">
           <h3>早餐品牌評估重點</h3>
           <p>重點看尖峰 2 小時出餐瓶頸、早班人力穩定度、油煙／排煙與冷鏈設備配置，以及總部供貨價差。</p>
-          <a class="link-btn lead-only" href="#top" onclick="setMode('breakfast'); openModal('expo_breakfast');">索取早餐展店檢核 →</a>
+          <a class="link-btn lead-only" href="#leads" onclick="setMode('breakfast'); goLead('expo_breakfast', event);">登記早餐展店檢核表 →</a>
         </div>
         <div class="expo-item">
           <h3>手搖飲品牌評估重點</h3>
           <p>重點看茶湯與物料毛利結構、封口機與製冰機維修成本、商圈人流時段分布與續約／改裝規範。</p>
-          <a class="link-btn lead-only" href="#top" onclick="setMode('drink'); openModal('expo_drink');">索取手搖飲展店檢核 →</a>
+          <a class="link-btn lead-only" href="#leads" onclick="setMode('drink'); goLead('expo_drink', event);">登記手搖飲展店檢核表 →</a>
         </div>
       </div>
     </section>
@@ -484,57 +518,19 @@
   <footer class="wrap site-note">試算結果依你輸入的數字估算，僅供參考，不代表實際收入，也不保證回本。</footer>
 
   <div class="mobile-sticky-cta lead-only">
-    <button type="button" class="btn-primary" onclick="openModal('mobile_sticky_bar')">索取完整損益報告與避坑檢核表</button>
-  </div>
-
-  <!-- 留資彈窗 -->
-  <div class="modal-backdrop lead-only" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle">索取《專屬開店損益與避坑報告》</h3>
-        <button type="button" class="close-btn" aria-label="關閉視窗" onclick="closeModal()">×</button>
-      </div>
-      <form id="leadForm" onsubmit="submitLead(event)">
-        <div class="field">
-          <label for="leadName">稱呼</label>
-          <input type="text" id="leadName" required placeholder="例如：陳先生 / 林小姐" />
-        </div>
-        <div class="field">
-          <label for="leadContact">Email 或 LINE ID（擇一必填）</label>
-          <input type="text" id="leadContact" required placeholder="name@example.com 或 LINE ID" />
-        </div>
-        <div class="field">
-          <label for="leadBudget">預計總創業預算</label>
-          <select id="leadBudget">
-            <option value="100萬以下">100 萬元以下</option>
-            <option value="100-200萬" selected>100 – 200 萬元</option>
-            <option value="200-350萬">200 – 350 萬元</option>
-            <option value="350萬以上">350 萬元以上</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="leadRegion">預計展店區域</label>
-          <input type="text" id="leadRegion" placeholder="例如：桃園龜山／新北板橋／台中北區" />
-        </div>
-        <div class="check-row">
-          <input type="checkbox" id="leadMatch" />
-          <label for="leadMatch">（選填，預設不勾選）我已了解風險，希望幫我篩選符合預算與區域的合適加盟品牌資訊，並與我聯繫。</label>
-        </div>
-        <div class="check-row">
-          <input type="checkbox" id="leadPrivacy" required />
-          <label for="leadPrivacy">我同意依隱私權說明處理本表單資料，僅用於提供報告與您主動勾選之服務。</label>
-        </div>
-        <button type="submit" class="btn-primary">送出並取得報告</button>
-        <div class="status-msg" id="formStatus"></div>
-      </form>
-    </div>
+    <button type="button" class="btn-primary" onclick="goLead('mobile_sticky_bar')">留下條件，檢核表完成後寄給我</button>
   </div>
 
   <script>
-    // 請替換為你的 Google Apps Script Web App 部署網址
-    const GAS_ENDPOINT = "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
-    const LEADS_OPEN = !GAS_ENDPOINT.includes("REPLACE_WITH_YOUR_DEPLOYMENT_ID");
+    // 留資設定：三個都填好，表單才會出現。後端程式在 leads.gs
+    const GAS_ENDPOINT = ""; // Apps Script 部署網址，/exec 結尾
+    const OPERATOR = "";     // 個資告知的蒐集者名稱
+    const CONTACT_EMAIL = ""; // 查詢、更正、刪除個資的聯絡信箱
+    const NOTICE_VERSION = "2027-01";
+    const LEADS_OPEN = Boolean(GAS_ENDPOINT && OPERATOR && CONTACT_EMAIL);
     document.body.classList.toggle("leads-open", LEADS_OPEN);
+    document.querySelector("[data-operator]").textContent = OPERATOR;
+    document.querySelector("[data-email]").textContent = CONTACT_EMAIL;
 
     const PRESETS = {
       breakfast: {
@@ -563,7 +559,6 @@
 
     let currentMode = "breakfast";
     let currentSource = "calculator";
-    let lastSubmittedKey = "";
 
     function trackEvent(name, params = {}) {
       if (typeof gtag === "function") {
@@ -662,71 +657,49 @@
       `).join("");
     }
 
-    function openModal(source) {
-      currentSource = source;
-      document.getElementById("formStatus").className = "status-msg";
-      document.getElementById("formStatus").textContent = "";
-      document.getElementById("leadModal").classList.add("open");
-      trackEvent("open_lead_modal", { source, mode: currentMode });
-    }
+    // 看到表單時，收起手機底部的固定按鈕，免得蓋住欄位
+    new IntersectionObserver(([x]) => {
+      document.querySelector(".mobile-sticky-cta").style.visibility = x.isIntersecting ? "hidden" : "";
+    }).observe(document.getElementById("leads"));
 
-    function closeModal() {
-      document.getElementById("leadModal").classList.remove("open");
+    function goLead(source, e) {
+      if (e) e.preventDefault();
+      currentSource = source;
+      document.getElementById("leads").scrollIntoView({ behavior: "smooth" });
+      trackEvent("open_lead_form", { source, mode: currentMode });
     }
 
     async function submitLead(e) {
       e.preventDefault();
-      const statusEl = document.getElementById("formStatus");
-      const name = document.getElementById("leadName").value.trim();
-      const contact = document.getElementById("leadContact").value.trim();
-      const budget = document.getElementById("leadBudget").value;
-      const region = document.getElementById("leadRegion").value.trim();
-      const matchOptIn = document.getElementById("leadMatch").checked;
-      const privacyOk = document.getElementById("leadPrivacy").checked;
-
-      if (!name || !contact || !privacyOk) {
-        statusEl.className = "status-msg err";
-        statusEl.textContent = "請填寫稱呼與聯絡方式，並勾選同意隱私權說明。";
-        return;
-      }
-
-      const dedupKey = `${contact.toLowerCase()}|${currentMode}|${budget}|${region.toLowerCase()}`;
-      if (dedupKey === lastSubmittedKey) {
-        statusEl.className = "status-msg ok";
-        statusEl.textContent = "這組條件剛剛已送出，請留意您的 Email 或 LINE 訊息。";
-        return;
-      }
-
+      const val = id => document.getElementById(id).value.trim();
+      const btn = document.getElementById("leadSubmit");
+      const say = (cls, msg) => { const el = document.getElementById("formStatus"); el.className = "status-msg " + cls; el.textContent = msg; };
       const payload = {
-        timestamp: new Date().toISOString(),
-        mode: currentMode,
-        source: currentSource,
-        name,
-        contact,
-        budget,
-        region,
-        matchOptIn,
-        estMonthlyRevenue: document.getElementById("kpiRev").textContent,
-        estMonthlyProfit: document.getElementById("kpiProfit").textContent,
+        name: val("leadName"), contact: val("leadContact"), budget: val("leadBudget"), region: val("leadRegion"),
+        category: val("leadCategory"), openTime: val("leadOpen"), website: val("leadWebsite"),
+        matchOptIn: document.getElementById("leadMatch").checked,
+        privacyOk: document.getElementById("leadPrivacy").checked,
+        source: currentSource, noticeVersion: NOTICE_VERSION,
+        estRevenue: document.getElementById("kpiRev").textContent,
+        estProfit: document.getElementById("kpiProfit").textContent,
         estPayback: document.getElementById("kpiPayback").textContent
       };
-
+      if (!payload.name || !payload.contact || !payload.region) return say("err", "請填寫稱呼、聯絡方式和想開店地區。");
+      btn.disabled = true;
+      btn.textContent = "送出中…";
       try {
-        if (!LEADS_OPEN) throw new Error("留資後端尚未設定"); // 沒接後端就不能顯示已收到
-        await fetch(GAS_ENDPOINT, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        lastSubmittedKey = dedupKey;
-        trackEvent("submit_lead_form", { mode: currentMode, budget, match_opt_in: matchOptIn });
-        statusEl.className = "status-msg ok";
-        statusEl.textContent = "已收到您的需求！我們已記錄您的試算條件。";
+        // 不加 Content-Type 標頭，才讀得到後端回覆；後端確認寫入才顯示成功
+        const res = await fetch(GAS_ENDPOINT, { method: "POST", body: JSON.stringify(payload) });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error);
+        trackEvent("submit_lead_form", { mode: currentMode, budget: payload.budget, match_opt_in: payload.matchOptIn });
         document.getElementById("leadForm").reset();
+        say("ok", "收到了，檢核表完成後會寄給你。");
       } catch (err) {
-        statusEl.className = "status-msg err";
-        statusEl.textContent = "送出時發生網路問題，請稍後再試一次。";
+        say("err", "沒有送出成功，你填的資料還在，請再按一次送出。");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "送出";
       }
     }
 
