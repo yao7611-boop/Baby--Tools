@@ -81,7 +81,7 @@ const row = (k, v, c = '') => `<div><dt>${esc(k)}</dt><dd class="${c}">${esc(v |
 function card({ name, f }) {
   const url = /^https:\/\//.test(f['網址'] || '') ? f['網址'] : '';
   return `<article class="card"><div class="head"><h3>${esc(name)}</h3><span class="state">${esc(f['狀態'] || '待補')}</span></div>
-    <dl>${row('在誰手上', f['在誰手上'] || '待指派', 'who')}${row('下一步', f['下一步'])}</dl>
+    <dl>${row('在誰手上', f['在誰手上'] || '無', 'who')}${row('下一步', f['下一步'])}</dl>
     <details><summary>目的、版本、不能動的東西</summary><dl>${['目的', '目前版本', '不能動', '位置', '最後更新'].map(k => row(k, f[k])).join('')}</dl></details>
     ${url ? `<a class="open" href="${esc(url)}">打開${esc(name)}</a>` : ''}</article>`;
 }
@@ -89,7 +89,7 @@ function card({ name, f }) {
 const MONITOR = '<svg viewBox="0 0 64 40" aria-hidden="true"><rect x="8" y="2" width="48" height="28" rx="3" fill="#14302c"/><rect x="12" y="6" width="40" height="20" fill="#8fb3ab"/><path d="M28 30h8v5h8v3H20v-3h8z" fill="#14302c"/></svg>';
 function seat(m, projects) {
   const mine = projects.filter(p => holds(p, m));
-  return `<article class="seat"><div class="desk">${MONITOR}${mine.map(p => `<span class="folder">${esc(p.name)}</span>`).join('') || '<span class="idle">手上沒有專案</span>'}</div>
+  return `<article class="seat"><div class="desk">${MONITOR}${mine.map(p => `<span class="folder">${esc(p.name)}</span>`).join('') || '<span class="idle">目前沒有接棒</span>'}</div>
     <div class="plate"><h3>${esc(m.name)}</h3><span>${esc(m.title)}</span><p>${esc(m.duty)}</p></div></article>`;
 }
 
@@ -112,8 +112,8 @@ load().then(o => {
     main.innerHTML = '<p class="msg">可能是網路不穩，或 OFFICE.md 的格式被改到了。重新整理試試；還是不行，就檢查專案是不是用 ### 開頭、成員表格還在不在。</p>';
     return;
   }
-  const free = o.projects.filter(p => !o.members.some(m => holds(p, m))).length;
-  sum.textContent = `${o.projects.length} 個專案，${free ? `${free} 個待指派` : '都有人在做'}`;
+  const busy = o.projects.filter(p => o.members.some(m => holds(p, m))).length;
+  sum.textContent = `${o.projects.length} 個專案，${busy ? `${busy} 個有人在做` : '目前都沒有人在做'}`;
   main.innerHTML = `<section><h2>大廳</h2><div class="projects">${o.projects.map(card).join('')}</div></section>
     <section><h2>座位</h2><div class="seats">${o.members.map(m => seat(m, o.projects)).join('')}</div></section>`;
 });
