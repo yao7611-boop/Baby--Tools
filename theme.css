@@ -1,0 +1,21 @@
+/* 三站共用視覺規格 V1.0：景點頁、特價站（sale/）、辦公室（office/）。
+   顏色、圓角、間距只在這裡改；各頁自己的表情寫在各頁的 <style>。
+   折扣紅 --sale 只給特價站的折扣和到價元素用，其他地方不要用紅色。 */
+:root {
+  --brand: #14685D;
+  --brand-dark: #0E4D45;
+  --brand-soft: #E4F0ED;
+  --brand-line: #B5D3CC;
+  --warm: #B85C18;
+  --warm-dark: #8A4210;
+  --warm-soft: #FBEEE2;
+  --warm-line: #EBC7A6;
+  --sale: #B42318;
+  --r-card: 14px;
+  --r-btn: 10px;
+  --pad-card: 16px;
+  --tap: 44px;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+body { font-family: var(--font); -webkit-text-size-adjust: 100%; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

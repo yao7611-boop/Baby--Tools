@@ -5,26 +5,31 @@
   <script>document.documentElement.className = "js";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>假日帶幼兒去哪裡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
   <style>
     :root {
-      --bg: #fffbf2;
+      /* 溫暖生活指南：米白底、暖橘點綴；等號後的色碼是 theme.css 讀不到時的備用值 */
+      --bg: #fbf6ee;
       --card: #ffffff;
-      --border: #f3e5c8;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --amber: #d97706;
-      --amber-bg: #fef3c7;
-      --sky: #0284c7;
-      --sky-bg: #e0f2fe;
-      --rose: #e11d48;
-      --rose-bg: #ffe4e6;
-      --green: #059669;
-      --green-bg: #d1fae5;
-      --slate: #334155;
+      --border: #eadfce;
+      --text: #26302d;
+      --muted: #636b66;
+      --soft: #f5f1ea;
+      --green: var(--brand, #14685D);
+      --green-dark: var(--brand-dark, #0E4D45);
+      --green-bg: var(--brand-soft, #E4F0ED);
+      --green-line: var(--brand-line, #B5D3CC);
+      --orange: var(--warm, #B85C18);
+      --orange-dark: var(--warm-dark, #8A4210);
+      --orange-bg: var(--warm-soft, #FBEEE2);
+      --orange-line: var(--warm-line, #EBC7A6);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: var(--font, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -35,46 +40,46 @@
     }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 12px 16px; }
     .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    h1 { font-size: 1.25rem; font-weight: 800; color: var(--amber); }
-    .subtitle { font-size: 0.75rem; color: var(--muted); }
+    h1 { font-size: 1.35rem; font-weight: 800; color: var(--green); }
+    .subtitle { font-size: 0.8rem; color: var(--muted); }
     .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
     button, .btn-link {
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.85rem;
       font-weight: 700;
       border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 6px 11px;
-      min-height: 36px;
+      border-radius: var(--r-btn, 10px);
+      padding: 6px 12px;
+      min-height: var(--tap, 44px);
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
-    .btn-rose { background: var(--rose-bg); color: var(--rose); border-color: #fecdd3; }
-    .btn-sky { background: var(--sky); color: #fff; }
-    .btn-sky-soft { background: var(--sky-bg); color: var(--sky); border-color: #bae6fd; }
-    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-rose { background: var(--orange-bg); color: var(--orange-dark); border-color: var(--orange-line); }
+    .btn-sky { background: var(--green); color: #fff; }
+    .btn-sky-soft { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
+    .btn-amber { background: var(--orange); color: #fff; }
     .btn-green { background: var(--green); color: #fff; }
-    .btn-green-soft { background: var(--green-bg); color: var(--green); border-color: #a7f3d0; }
-    .btn-light { background: #f3f4f6; color: #374151; border-color: #e5e7eb; }
+    .btn-green-soft { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
+    .btn-light { background: #fff; color: #3d4743; border-color: #d9d3c8; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
-    .tab-btn { background: #f3f4f6; color: #4b5563; white-space: nowrap; }
-    .tab-btn.active { background: var(--amber); color: #fff; }
+    .tab-btn { background: var(--soft); color: #4a544f; white-space: nowrap; }
+    .tab-btn.active { background: var(--green); color: #fff; }
     .hidden { display: none !important; }
     .weather-box {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      background: var(--green);
       color: #fff;
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: var(--r-card, 14px);
+      padding: var(--pad-card, 16px);
       margin-bottom: 16px;
     }
     .weather-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .weather-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .weather-card {
-      background: rgba(255,255,255,0.18);
-      border-radius: 12px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px;
       padding: 12px;
       display: flex;
       justify-content: space-between;
@@ -82,39 +87,42 @@
     }
     .weather-tip {
       margin-top: 10px;
-      background: rgba(255,255,255,0.22);
+      background: var(--orange-bg);
+      color: var(--orange-dark);
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.8rem;
+      padding: 10px 12px;
+      font-size: 0.88rem;
       font-weight: 600;
     }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: var(--r-card, 14px);
+      padding: var(--pad-card, 16px);
       margin-bottom: 14px;
     }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
     input[type="text"], select, textarea {
       width: 100%;
+      min-height: var(--tap, 44px);
       padding: 8px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
+      border: 1px solid #d3ccc0;
+      border-radius: var(--r-btn, 10px);
       font-size: 16px; /* 小於 16px 時 iPhone 會自動放大畫面 */
       background: #fff;
       color: var(--text);
       font-family: inherit;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.78rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.85rem; }
     .chip-label {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid #d1d5db;
-      background: #f9fafb;
+      min-height: var(--tap, 44px);
+      padding: 5px 12px;
+      border-radius: var(--r-btn, 10px);
+      border: 1px solid #d3ccc0;
+      background: #fff;
       cursor: pointer;
       font-weight: 600;
     }
@@ -123,30 +131,31 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: var(--r-card, 14px);
+      padding: var(--pad-card, 16px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
     }
-    .card.visited { border-color: #6ee7b7; background: #f0fdf4; }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.72rem; font-weight: 700; }
+    .card.visited { border-color: var(--green-line); background: #f4f9f7; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.78rem; font-weight: 700; }
     .badge { padding: 2px 8px; border-radius: 6px; }
-    .b-sky { background: var(--sky-bg); color: var(--sky); }
+    .btn-link.badge { padding: 6px 12px; border-radius: var(--r-btn, 10px); }
+    .b-sky { background: #fff; color: var(--green); box-shadow: inset 0 0 0 1px var(--green-line); }
     .b-green { background: var(--green-bg); color: var(--green); }
-    .b-amber { background: var(--amber-bg); color: var(--amber); }
-    .b-gray { background: #f3f4f6; color: #4b5563; }
-    .card h3 { font-size: 1rem; font-weight: 800; margin: 4px 0; }
-    .card p { font-size: 0.8rem; color: #4b5563; }
-    .card-note { background: #f9fafb; padding: 6px 8px; border-radius: 8px; font-size: 0.76rem; color: #374151; }
-    .my-note { background: #fffbeb; border: 1px solid #fde68a; padding: 6px 8px; border-radius: 8px; font-size: 0.76rem; color: #92400e; margin-top: 6px; }
+    .b-amber { background: var(--orange-bg); color: var(--orange-dark); }
+    .b-gray { background: var(--soft); color: #4a544f; }
+    .card h3 { font-size: 1.08rem; line-height: 1.4; font-weight: 800; margin: 4px 0; }
+    .card p { font-size: 0.9rem; color: #46504b; }
+    .card-note { background: var(--soft); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; color: #3d4743; }
+    .my-note { background: var(--orange-bg); border: 1px solid var(--orange-line); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; color: var(--orange-dark); margin-top: 6px; }
     .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .card-foot { border-top: 1px solid #f3f4f6; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card-foot { border-top: 1px solid var(--border); padding-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15,23,42,0.45);
+      background: rgba(20,40,36,0.5);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -155,10 +164,10 @@
     }
     .modal {
       background: #fff;
-      border-radius: 16px;
+      border-radius: var(--r-card, 14px);
       width: 100%;
       max-width: 440px;
-      padding: 18px;
+      padding: var(--pad-card, 16px);
       max-height: 90vh;
       overflow-y: auto;
     }
@@ -166,37 +175,37 @@
     .form-row { margin-bottom: 10px; }
     .form-row label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .bucket-item { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .backup-box { border-top: 1px solid #e5e7eb; margin-top: 14px; padding-top: 12px; }
-    .sess { list-style: none; margin-top: 8px; border-top: 1px solid #f3f4f6; }
-    .sess li { display: grid; grid-template-columns: 88px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.78rem; }
-    .sess li.full { opacity: 0.55; }
-    .sess .day { display: block; font-weight: 800; font-size: 0.78rem; padding: 8px 0 4px; color: var(--amber); }
-    .sess .age { display: block; font-size: 0.72rem; color: var(--muted); }
+    .bucket-item { background: var(--orange-bg); border: 1px solid var(--orange-line); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .backup-box { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
+    .sess { list-style: none; margin-top: 8px; border-top: 1px solid var(--border); }
+    .sess li { display: grid; grid-template-columns: 88px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .sess li.full { color: #7b827e; }
+    .sess .day { display: block; font-weight: 800; font-size: 0.88rem; padding: 10px 0 4px; color: var(--orange); }
+    .sess .age { display: block; font-size: 0.78rem; color: var(--muted); }
     .sess .left { font-weight: 700; color: var(--green); white-space: nowrap; }
-    .sess a.left { text-decoration: none; padding: 6px 8px; border-radius: 8px; background: var(--green-bg); }
+    .sess a.left { text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap, 44px); padding: 6px 10px; border-radius: var(--r-btn, 10px); background: var(--green-bg); }
     .sess li.full .left { color: var(--muted); }
-    .btn-saved { background: var(--rose); color: #fff; }
-    .book-link { font-size: 0.8rem; font-weight: 700; color: var(--sky); text-decoration: none; padding: 8px 0; }
+    .btn-saved { background: var(--orange); color: #fff; }
+    .book-link { display: inline-flex; align-items: center; min-height: var(--tap, 44px); font-size: 0.88rem; font-weight: 700; color: var(--green); text-decoration: none; }
     .my-note { white-space: pre-line; }
     .card h3, .card p, .my-note, .bucket-item { overflow-wrap: anywhere; }
-    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1f2937; color: #fff; font-size: 0.85rem; font-weight: 600; padding: 10px 16px; border-radius: 10px; z-index: 60; width: max-content; max-width: calc(100vw - 32px); }
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--green-dark); color: #fff; font-size: 0.9rem; font-weight: 600; padding: 10px 16px; border-radius: 10px; z-index: 60; width: max-content; max-width: calc(100vw - 32px); }
     .tabbar { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border); }
     .tabbar .wrap { padding-top: 6px; padding-bottom: 8px; }
     .tabbar .tabs { margin-top: 0; }
     button, a { touch-action: manipulation; }
     .card { content-visibility: auto; contain-intrinsic-size: auto 260px; }
-    .park { font-size: 0.85rem; background: #f8fafc; border-radius: 10px; padding: 8px 10px; margin-top: 8px; color: #334155; }
-    .park a { color: var(--sky); font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-block; padding: 4px 10px 4px 0; }
-    .trip-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--sky-bg); color: var(--sky); border: 1px solid #bae6fd; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; text-decoration: none; }
-    .trip-link small { display: block; font-size: 0.8rem; color: #475569; margin-top: 2px; }
-    .rec-panel { background: #fff; border: 2px solid #fcd34d; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+    .park { font-size: 0.88rem; background: var(--soft); border-radius: 10px; padding: 10px 12px 2px; margin-top: 10px; color: #3d4743; }
+    .park a { color: var(--green); font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--tap, 44px); padding-right: 14px; }
+    .trip-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; color: var(--green); border: 1px solid var(--green-line); border-radius: var(--r-card, 14px); padding: 12px var(--pad-card, 16px); margin-bottom: 16px; text-decoration: none; }
+    .trip-link small { display: block; font-size: 0.85rem; color: #4f5954; margin-top: 2px; }
+    .rec-panel { background: #fff; border: 2px solid var(--orange-line); border-radius: var(--r-card, 14px); padding: var(--pad-card, 16px); margin-bottom: 16px; }
     .rec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .rec-head h2 { font-size: 1.1rem; font-weight: 800; }
     #recList { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; }
     .rec { padding: 12px 0; border-top: 1px solid var(--border); margin-top: 10px; }
-    .rec h3 { font-size: 1rem; margin: 6px 0 2px; }
-    .rec p, .rec-note { font-size: 0.85rem; color: #475569; }
+    .rec h3 { font-size: 1.08rem; margin: 6px 0 2px; }
+    .rec p, .rec-note { font-size: 0.9rem; color: #4f5954; }
     html:not(.js) .rec-panel { display: none; }
     .know-find { display: flex; gap: 8px; margin-bottom: 10px; }
     .know-find > button { white-space: nowrap; min-height: 44px; }
@@ -207,32 +216,39 @@
     .know-empty button { margin-top: 12px; }
     .know-ages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .know-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .age-btn, .topic-btn { background: #f3f4f6; color: #374151; justify-content: center; }
+    .age-btn, .topic-btn { background: var(--soft); color: #3d4743; justify-content: center; }
     .age-btn { padding: 10px 2px; font-size: 0.85rem; min-height: 44px; }
-    .topic-btn { font-size: 0.8rem; min-height: 38px; }
-    .age-btn.active { background: var(--amber); color: #fff; }
-    .topic-btn.active { background: var(--amber-bg); color: #92400e; border-color: #fcd34d; }
+    .topic-btn { font-size: 0.85rem; }
+    .age-btn.active { background: var(--green); color: #fff; }
+    .topic-btn.active { background: var(--orange-bg); color: var(--orange-dark); border-color: var(--orange-line); }
     .know-intro { font-size: 0.8rem; color: #4b5563; margin-top: 10px; }
     .card.know { contain-intrinsic-size: auto 380px; }
-    .card.know p, .know-do { font-size: 0.88rem; line-height: 1.6; color: #374151; }
-    .know-do { background: #f0fdf4; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
-    .know-do strong { display: block; font-size: 0.8rem; color: #04713a; }
+    .card.know p, .know-do { font-size: 0.92rem; line-height: 1.6; color: #374151; }
+    .know-do { background: var(--green-bg); border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+    .know-do strong { display: block; font-size: 0.82rem; color: var(--green); }
     .card.know .know-limit { font-size: 0.8rem; color: #4b5563; }
-    .card.know .know-src { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    .card.know .know-src { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media (max-width: 480px) { .know-ages { grid-template-columns: repeat(3, 1fr); } }
     html:not(.js) #tab-know { display: none !important; }
-    .diaper-banner { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; text-align: left; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; white-space: normal; }
-    .diaper-banner.soon { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
-    .diaper-banner small { display: block; font-size: 0.8rem; font-weight: 500; color: #475569; margin-top: 2px; }
+    .diaper-banner { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; text-align: left; background: var(--orange-bg); color: var(--orange-dark); border: 1px solid var(--orange-line); border-radius: var(--r-card, 14px); padding: 12px var(--pad-card, 16px); margin-bottom: 16px; white-space: normal; }
+    .diaper-banner.soon { border: 2px solid var(--orange); }
+    .diaper-banner small { display: block; font-size: 0.8rem; font-weight: 500; color: #4f5954; margin-top: 2px; }
     .diaper-grid { display: grid; grid-template-columns: 2.2em 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 0.85rem; }
-    .diaper-out { background: #fff7ed; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.7; }
-    .diaper-note { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    .diaper-out { background: var(--orange-bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.7; }
+    .diaper-note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     #diaperModal h4 { font-size: 0.95rem; margin-bottom: 8px; }
     html:not(.js) .diaper-banner { display: none; }
-    .btn-mate { background: #e7f8ee; color: #04713a; border-color: #a5e3bf; }
+    .btn-mate { background: #fff; color: #3d4743; border-color: #d9d3c8; }
+    @media (max-width: 480px) {
+      /* 手機：標題列的三顆鈕排成一排，篩選少佔一行 */
+      .top-bar .btn-group { width: 100%; flex-wrap: nowrap; }
+      .top-bar .btn-group button { flex: 1 1 auto; justify-content: center; padding: 6px 8px; white-space: nowrap; }
+      #tab-weather .filters { grid-template-columns: 1fr 1fr; }
+      #evSearch, #evCity { grid-column: 1 / -1; }
+    }
     /* 檔案預覽模式不執行程式：直接顯示預先放好的內容 */
     .nojs { display: none; }
-    html:not(.js) .nojs { display: block; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; border-radius: 12px; padding: 12px; margin: 12px 16px 0; font-size: 0.85rem; font-weight: 600; }
+    html:not(.js) .nojs { display: block; background: var(--orange-bg); border: 1px solid var(--orange-line); color: var(--orange-dark); border-radius: 10px; padding: 12px; margin: 12px 16px 0; font-size: 0.85rem; font-weight: 600; }
     html:not(.js) main > section.hidden { display: block !important; margin-top: 24px; }
     html:not(.js) button, html:not(.js) .tabbar, html:not(.js) .weather-box, html:not(.js) #tab-weather .panel, html:not(.js) #tab-restaurants > .panel, html:not(.js) .filters, html:not(.js) .chips, html:not(.js) .btn-group { display: none; }
   </style>
@@ -379,7 +395,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p1')">🤍 加入</button>
           </div>
         </div>
@@ -414,7 +430,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p2')">🤍 加入</button>
           </div>
         </div>
@@ -449,7 +465,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">0-12歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">0-12歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p3')">🤍 加入</button>
           </div>
         </div>
@@ -483,7 +499,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p4')">🤍 加入</button>
           </div>
         </div>
@@ -518,7 +534,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p5')">🤍 加入</button>
           </div>
         </div>
@@ -553,7 +569,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p6')">🤍 加入</button>
           </div>
         </div>
@@ -588,7 +604,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p7')">🤍 加入</button>
           </div>
         </div>
@@ -622,7 +638,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-p8')">🤍 加入</button>
           </div>
         </div>
@@ -657,7 +673,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n1')">🤍 加入</button>
           </div>
         </div>
@@ -691,7 +707,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n2')">🤍 加入</button>
           </div>
         </div>
@@ -725,7 +741,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n3')">🤍 加入</button>
           </div>
         </div>
@@ -760,7 +776,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">約2-10歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">約2-10歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n4')">🤍 加入</button>
           </div>
         </div>
@@ -795,7 +811,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">約2-8歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">約2-8歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n5')">🤍 加入</button>
           </div>
         </div>
@@ -829,7 +845,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1歲以上 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1歲以上 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n6')">🤍 加入</button>
           </div>
         </div>
@@ -864,7 +880,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">學齡前可 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">學齡前可 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n7')">🤍 加入</button>
           </div>
         </div>
@@ -899,7 +915,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">約3-8歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">約3-8歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n8')">🤍 加入</button>
           </div>
         </div>
@@ -934,7 +950,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-12歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-12歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n9')">🤍 加入</button>
           </div>
         </div>
@@ -968,7 +984,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-n10')">🤍 加入</button>
           </div>
         </div>
@@ -1003,7 +1019,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">0-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">0-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-ty3')">🤍 加入</button>
           </div>
         </div>
@@ -1038,7 +1054,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">0-6歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">0-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-ty6')">🤍 加入</button>
           </div>
         </div>
@@ -1072,7 +1088,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-nt3')">🤍 加入</button>
           </div>
         </div>
@@ -1107,7 +1123,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-tp2')">🤍 加入</button>
           </div>
         </div>
@@ -1142,7 +1158,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-ty4')">🤍 加入</button>
           </div>
         </div>
@@ -1177,7 +1193,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">0-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">0-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-nt2')">🤍 加入</button>
           </div>
         </div>
@@ -1211,7 +1227,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-ty1')">🤍 加入</button>
           </div>
         </div>
@@ -1245,7 +1261,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-ty2')">🤍 加入</button>
           </div>
         </div>
@@ -1279,7 +1295,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-ty5')">🤍 加入</button>
           </div>
         </div>
@@ -1313,7 +1329,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-ty7')">🤍 加入</button>
           </div>
         </div>
@@ -1347,7 +1363,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-nt1')">🤍 加入</button>
           </div>
         </div>
@@ -1382,7 +1398,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-nt4')">🤍 加入</button>
           </div>
         </div>
@@ -1417,7 +1433,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-nt5')">🤍 加入</button>
           </div>
         </div>
@@ -1452,7 +1468,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-nt6')">🤍 加入</button>
           </div>
         </div>
@@ -1487,7 +1503,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-tp1')">🤍 加入</button>
           </div>
         </div>
@@ -1522,7 +1538,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">2-6歲 ・ 付費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">2-6歲 ・ 付費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-tp3')">🤍 加入</button>
           </div>
         </div>
@@ -1556,7 +1572,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-tp4')">🤍 加入</button>
           </div>
         </div>
@@ -1590,7 +1606,7 @@
       
     </div>
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">1-6歲 ・ 免費</span>
+            <span style="font-size:0.82rem;color:var(--muted);">1-6歲 ・ 免費</span>
             <button class="btn-rose" onclick="toggleBucket('ev-tp5')">🤍 加入</button>
           </div>
         </div>
@@ -1603,7 +1619,7 @@
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div>
           <strong>桃園・新北親子館</strong>
-          <div style="font-size:0.75rem;color:var(--muted);"><span id="centerSource">場次來自兩市官網（2026-12-29 12:28 查詢）。名額會變動，報名前請點進官網確認。</span></div>
+          <div style="font-size:0.82rem;color:var(--muted);"><span id="centerSource">場次來自兩市官網（2026-12-29 12:28 查詢）。名額會變動，報名前請點進官網確認。</span></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <a class="btn-link badge b-amber" href="https://babycare.tycg.gov.tw/#/res-map/parent-child" target="_blank" rel="noopener">🔗 桃園育兒資源網</a>
@@ -1633,7 +1649,7 @@
         <div>
           <div class="badges"><span class="badge b-amber">桃園市・桃園區</span></div>
           <h3>桃園親子館</h3>
-          <p style="margin-bottom:6px;">有主題造景、手作、閱讀、積木車車和溜滑梯，0–2 歲另有軟墊區。部落客覺得 4 歲以下最適合。 <a href="https://dorysnsday.com/babyenergy/taoyuan-parent-child-center.html" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2025/08</a></p>
+          <p style="margin-bottom:6px;">有主題造景、手作、閱讀、積木車車和溜滑梯，0–2 歲另有軟墊區。部落客覺得 4 歲以下最適合。 <a href="https://dorysnsday.com/babyenergy/taoyuan-parent-child-center.html" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2025/08</a></p>
           <p>📍 桃園市桃園區三民路一段200號</p>
           
           <p>🕘 週二至週日 09:00–12:00、14:00–17:00（週一、國定假日休館）</p>
@@ -1663,7 +1679,7 @@
         <div>
           <div class="badges"><span class="badge b-amber">桃園市・桃園區</span></div>
           <h3>桃園龍寶貝親子館</h3>
-          <p style="margin-bottom:6px;">有小球池、溜滑梯、扮家家酒和積木，可以換消防員、醫生、廚師的衣服，0–2 歲區鋪軟墊。 <a href="https://himydream.me/2023/11/23/free-parent-child-center/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2023/11</a></p>
+          <p style="margin-bottom:6px;">有小球池、溜滑梯、扮家家酒和積木，可以換消防員、醫生、廚師的衣服，0–2 歲區鋪軟墊。 <a href="https://himydream.me/2023/11/23/free-parent-child-center/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2023/11</a></p>
           <p>📍 桃園市桃園區國豐二街6號3樓</p>
           
           <p>🕘 週二至週日 09:00–12:00、14:00–17:00（週一、國定假日休館）</p>
@@ -1692,7 +1708,7 @@
         <div>
           <div class="badges"><span class="badge b-amber">桃園市・龜山區</span></div>
           <h3>龜山親子館</h3>
-          <p style="margin-bottom:6px;">夜間森林風格，有踩了會響的琴鍵河流、會說故事的大月亮、扮家家酒、火車桌和小寶寶區。 <a href="https://mybabylionel.com/guishanchildcenter/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2025/06</a></p>
+          <p style="margin-bottom:6px;">夜間森林風格，有踩了會響的琴鍵河流、會說故事的大月亮、扮家家酒、火車桌和小寶寶區。 <a href="https://mybabylionel.com/guishanchildcenter/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2025/06</a></p>
           <p>📍 桃園市龜山區自強南路97號2樓</p>
           
           <p>🕘 週二至週日 09:00–12:00、14:00–17:00（週一、國定假日休館）</p>
@@ -1722,7 +1738,7 @@
         <div>
           <div class="badges"><span class="badge b-amber">桃園市・龜山區</span></div>
           <h3>龜山大華親子館</h3>
-          <p style="margin-bottom:6px;">空間大，有捷運車廂、交通號誌車車區、獸醫和披薩店扮演、球池，未滿 2 歲有獨立遊戲區。 <a href="https://mybabylionel.com/guishandahua" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2025/06</a></p>
+          <p style="margin-bottom:6px;">空間大，有捷運車廂、交通號誌車車區、獸醫和披薩店扮演、球池，未滿 2 歲有獨立遊戲區。 <a href="https://mybabylionel.com/guishandahua" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2025/06</a></p>
           <p>📍 桃園市龜山區文化七路118巷7號2樓</p>
           
           <p>🕘 週二至週日 09:00–12:00、14:00–17:00（週一、國定假日休館）</p>
@@ -1752,7 +1768,7 @@
         <div>
           <div class="badges"><span class="badge b-amber">桃園市・蘆竹區</span></div>
           <h3>蘆竹親子館</h3>
-          <p style="margin-bottom:6px;">獨棟兩層。1 樓給 0–3 歲，有溜滑梯和小球池；2 樓有雜貨店、牙醫、壽司店等職業體驗和軌道火車。 <a href="https://mybabylionel.com/luzhu-parentchild-center/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2024/09</a></p>
+          <p style="margin-bottom:6px;">獨棟兩層。1 樓給 0–3 歲，有溜滑梯和小球池；2 樓有雜貨店、牙醫、壽司店等職業體驗和軌道火車。 <a href="https://mybabylionel.com/luzhu-parentchild-center/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2024/09</a></p>
           <p>📍 桃園市蘆竹區大新路26號</p>
           
           <p>🕘 週二至週日 09:00–12:00、14:00–17:00（週一、國定假日休館）</p>
@@ -1782,7 +1798,7 @@
         <div>
           <div class="badges"><span class="badge b-sky">新北市・林口區</span></div>
           <h3>林口忠孝親子館</h3>
-          <p style="margin-bottom:6px;">以「遊戲與動手做」為主題，有編織、拼圖、黏土等手作玩具。 <a href="https://www.ntpc.gov.tw/ch/home.jsp?id=28&amp;parentpath=0,6,27&amp;mcustomize=news_view.jsp&amp;dataserno=201601270015&amp;mserno=201309100001" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2016/01</a></p>
+          <p style="margin-bottom:6px;">以「遊戲與動手做」為主題，有編織、拼圖、黏土等手作玩具。 <a href="https://www.ntpc.gov.tw/ch/home.jsp?id=28&amp;parentpath=0,6,27&amp;mcustomize=news_view.jsp&amp;dataserno=201601270015&amp;mserno=201309100001" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2016/01</a></p>
           <p>📍 新北市林口區忠孝二路55號</p>
           
           <p>🕘 週一、國定假日休館，各館時段不同</p>
@@ -1812,7 +1828,7 @@
         <div>
           <div class="badges"><span class="badge b-sky">新北市・林口區</span></div>
           <h3>林口麗林親子館</h3>
-          <p style="margin-bottom:6px;">分成親子共讀、角色扮演、體能和手作四區，6 歲以前都能玩。 <a href="https://mummy.com.tw/archives/38477" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2026/05</a></p>
+          <p style="margin-bottom:6px;">分成親子共讀、角色扮演、體能和手作四區，6 歲以前都能玩。 <a href="https://mummy.com.tw/archives/38477" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2026/05</a></p>
           <p>📍 新北市林口區公園路59號2樓</p>
           
           <p>🕘 週一、國定假日休館，各館時段不同</p>
@@ -1871,7 +1887,7 @@
         <div>
           <div class="badges"><span class="badge b-sky">新北市・林口區</span></div>
           <h3>林口仁愛親子館</h3>
-          <p style="margin-bottom:6px;">有免費的歡樂遊戲館，假日不定期辦親子運動、音樂律動和 DIY 活動。 <a href="https://www.abic.com.tw/place/view/id/1300" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 來源</a></p>
+          <p style="margin-bottom:6px;">有免費的歡樂遊戲館，假日不定期辦親子運動、音樂律動和 DIY 活動。 <a href="https://www.abic.com.tw/place/view/id/1300" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 來源</a></p>
           <p>📍 新北市林口區文化一路一段137號3樓</p>
           
           <p>🕘 週一、國定假日休館，各館時段不同</p>
@@ -1901,7 +1917,7 @@
         <div>
           <div class="badges"><span class="badge b-sky">新北市・新莊區</span></div>
           <h3>新莊中港親子館</h3>
-          <p style="margin-bottom:6px;">分成體能、小車釣魚、共讀、角色扮演、走廊滑行車和寶寶爬行六區，戶外還有籃球和腳踏車區。 <a href="https://vocus.cc/article/677fa4fffd897800018f3c26" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 2025/11</a></p>
+          <p style="margin-bottom:6px;">分成體能、小車釣魚、共讀、角色扮演、走廊滑行車和寶寶爬行六區，戶外還有籃球和腳踏車區。 <a href="https://vocus.cc/article/677fa4fffd897800018f3c26" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 2025/11</a></p>
           <p>📍 新北市新莊區中港一街142號</p>
           
           <p>🕘 週一、國定假日休館，各館時段不同</p>
@@ -1931,7 +1947,7 @@
         <div>
           <div class="badges"><span class="badge b-sky">新北市・新莊區</span></div>
           <h3>新莊裕民親子館</h3>
-          <p style="margin-bottom:6px;">小而舒適，遊具不多，平日人少，可以慢慢玩。 <a href="https://kidsgofun.com/explore/%E6%96%B0%E5%8C%97%E5%B8%82/kidshall" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 來源</a></p>
+          <p style="margin-bottom:6px;">小而舒適，遊具不多，平日人少，可以慢慢玩。 <a href="https://kidsgofun.com/explore/%E6%96%B0%E5%8C%97%E5%B8%82/kidshall" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 來源</a></p>
           <p>📍 新北市新莊區中正路新生巷66號</p>
           
           <p>🕘 週一、國定假日休館，各館時段不同</p>
@@ -1960,7 +1976,7 @@
         <div>
           <div class="badges"><span class="badge b-sky">新北市・新莊區</span></div>
           <h3>新莊豐年親子館</h3>
-          <p style="margin-bottom:6px;">動物派對主題，依年齡分兩館：0–2 歲有翻身軟墊和感官玩具，2–6 歲有感統器材。 <a href="https://romyfunmap.com/newtaipei/family-attractions/xinzhuang-fengnian-parent-child-center/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 來源</a></p>
+          <p style="margin-bottom:6px;">動物派對主題，依年齡分兩館：0–2 歲有翻身軟墊和感官玩具，2–6 歲有感統器材。 <a href="https://romyfunmap.com/newtaipei/family-attractions/xinzhuang-fengnian-parent-child-center/" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 來源</a></p>
           <p>📍 新北市新莊區瓊泰路116號</p>
           <p>🚪 從小北側門進入</p>
           <p>🕘 週一、國定假日休館，各館時段不同</p>
@@ -3189,7 +3205,7 @@
   function updateBucketUI() {
     $("bucketCount").textContent = bucket.length;
     $("bucketList").innerHTML = bucket.length ? bucket.map(b =>
-      `<div class="bucket-item"><div><span class="badge b-amber">${esc(b.type)}</span><div style="font-weight:700;margin-top:3px;">${esc(b.title)}</div><div style="font-size:0.75rem;color:var(--muted);">${esc(b.meta)}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><a class="btn-link btn-sky-soft" href="${esc(bucketMap(b))}" target="_blank" rel="noopener">🧭 導航</a><button class="btn-light" onclick="toggleBucket('${b.id}')">移除</button></div></div>`
+      `<div class="bucket-item"><div><span class="badge b-amber">${esc(b.type)}</span><div style="font-weight:700;margin-top:3px;">${esc(b.title)}</div><div style="font-size:0.82rem;color:var(--muted);">${esc(b.meta)}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><a class="btn-link btn-sky-soft" href="${esc(bucketMap(b))}" target="_blank" rel="noopener">🧭 導航</a><button class="btn-light" onclick="toggleBucket('${b.id}')">移除</button></div></div>`
     ).join("") : `<p style="color:var(--muted);text-align:center;padding:18px 0;">尚未收藏任何行程</p>`;
   }
   function bucketMap(b) {
@@ -3401,7 +3417,7 @@
         <div>
           ${actions(e.id, evQuery(e))}
           <div class="card-foot" style="margin-top:8px;">
-            <span style="font-size:0.75rem;color:var(--muted);">${e.age && !e.age.includes("未標示") ? esc(e.age) + " ・ " : ""}${esc(e.price)}</span>
+            <span style="font-size:0.82rem;color:var(--muted);">${e.age && !e.age.includes("未標示") ? esc(e.age) + " ・ " : ""}${esc(e.price)}</span>
             ${saveBtn(e.id)}
           </div>
         </div>
@@ -3481,7 +3497,7 @@
         <div>
           <div class="badges"><span class="badge ${v.city === "桃園市" ? "b-amber" : "b-sky"}">${v.city}・${v.area}</span>${visitedBadge(rec)}</div>
           <h3>${v.name}</h3>
-          ${cenInfo(v).intro ? `<p style="margin-bottom:6px;">${esc(cenInfo(v).intro)}${cenInfo(v).introSrc ? ` <a href="${esc(cenInfo(v).introSrc)}" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:#0284c7;font-size:0.8rem;">📄 ${cenInfo(v).introOn ? cenInfo(v).introOn.replace("-", "/") : "來源"}</a>` : ""}</p>` : ""}
+          ${cenInfo(v).intro ? `<p style="margin-bottom:6px;">${esc(cenInfo(v).intro)}${cenInfo(v).introSrc ? ` <a href="${esc(cenInfo(v).introSrc)}" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none;font-weight:700;color:var(--green);font-size:0.85rem;">📄 ${cenInfo(v).introOn ? cenInfo(v).introOn.replace("-", "/") : "來源"}</a>` : ""}</p>` : ""}
           ${cenAddr(v) ? `<p>📍 ${cenAddr(v)}</p>` : ""}
           ${cenInfo(v).enter ? `<p>🚪 ${cenInfo(v).enter}</p>` : ""}
           <p>🕘 ${v.hours}</p>
