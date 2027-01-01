@@ -318,7 +318,7 @@
     <div class="wrap">
       <div class="badge">線上加盟展 × 回本試算器 × 避坑拆解</div>
       <h1>台灣餐飲加盟回本試算器（早餐／手搖飲雙模式）</h1>
-      <p class="sub">先算清楚真實成本結構與回本週期，再評估品牌與裝潢報價。<span class="lead-only">試算後可以留下開店條件，檢核表完成後寄給你。</span></p>
+      <p class="sub">先算清楚真實成本結構與回本週期，再評估品牌與裝潢報價。<span class="lead-only">試算後可以索取簽約前 15 項隱藏成本檢核表。</span></p>
     </div>
   </header>
 
@@ -413,13 +413,13 @@
           <strong>展店提醒：</strong>實際開店時，前 1–2 個月通常處於試營運與磨合期，建議額外預留至少 3–6 個月週轉金，避免因單月營收波動被迫提前退場。
         </div>
 
-        <button type="button" class="btn-primary lead-only" onclick="goLead('calculator_cta')">留下條件，檢核表完成後寄給我</button>
+        <button type="button" class="btn-primary lead-only" onclick="goLead('calculator_cta')">索取簽約前 15 項檢核表</button>
       </section>
     </div>
 
     <section class="card lead-only" id="leads" aria-labelledby="leadTitle">
-      <h2 id="leadTitle">留下開店條件，檢核表完成後寄給你</h2>
-      <p class="lead-lead">會一併附上你剛才的試算結果。</p>
+      <h2 id="leadTitle">把簽約前檢核表寄給你</h2>
+      <p class="lead-lead">15 項簽約前要問清楚的隱藏成本，填完就寄到你的信箱。</p>
       <form id="leadForm" onsubmit="submitLead(event)">
         <div class="notice">
           <p><strong>個人資料蒐集告知</strong></p>
@@ -436,8 +436,10 @@
         <div class="lead-grid">
           <div class="field"><label for="leadName">稱呼</label>
             <input type="text" id="leadName" required maxlength="50" autocomplete="name" placeholder="陳先生" /></div>
-          <div class="field"><label for="leadContact">Email 或 LINE ID</label>
-            <input type="text" id="leadContact" required maxlength="120" placeholder="name@example.com" /></div>
+          <div class="field"><label for="leadEmail">Email<span class="hint">檢核表寄到這裡</span></label>
+            <input type="email" id="leadEmail" required maxlength="120" autocomplete="email" placeholder="name@example.com" /></div>
+          <div class="field"><label for="leadLine">LINE ID（選填）<span class="hint">方便後續聯絡</span></label>
+            <input type="text" id="leadLine" maxlength="50" autocapitalize="off" /></div>
           <div class="field"><label for="leadBudget">總創業預算</label>
             <select id="leadBudget" required>
               <option value="">請選擇</option>
@@ -504,12 +506,12 @@
         <div class="expo-item">
           <h3>早餐品牌評估重點</h3>
           <p>重點看尖峰 2 小時出餐瓶頸、早班人力穩定度、油煙／排煙與冷鏈設備配置，以及總部供貨價差。</p>
-          <a class="link-btn lead-only" href="#leads" onclick="setMode('breakfast'); goLead('expo_breakfast', event);">登記早餐展店檢核表 →</a>
+          <a class="link-btn lead-only" href="#leads" onclick="setMode('breakfast'); goLead('expo_breakfast', event);">索取簽約前檢核表 →</a>
         </div>
         <div class="expo-item">
           <h3>手搖飲品牌評估重點</h3>
           <p>重點看茶湯與物料毛利結構、封口機與製冰機維修成本、商圈人流時段分布與續約／改裝規範。</p>
-          <a class="link-btn lead-only" href="#leads" onclick="setMode('drink'); goLead('expo_drink', event);">登記手搖飲展店檢核表 →</a>
+          <a class="link-btn lead-only" href="#leads" onclick="setMode('drink'); goLead('expo_drink', event);">索取簽約前檢核表 →</a>
         </div>
       </div>
     </section>
@@ -518,11 +520,11 @@
   <footer class="wrap site-note">試算結果依你輸入的數字估算，僅供參考，不代表實際收入，也不保證回本。</footer>
 
   <div class="mobile-sticky-cta lead-only">
-    <button type="button" class="btn-primary" onclick="goLead('mobile_sticky_bar')">留下條件，檢核表完成後寄給我</button>
+    <button type="button" class="btn-primary" onclick="goLead('mobile_sticky_bar')">索取簽約前 15 項檢核表</button>
   </div>
 
   <script>
-    // 留資設定：三個都填好，表單才會出現。後端程式在 leads.gs
+    // 留資設定：三個都填好，表單才會出現。檢核表頁面（checklist.html）上線前不要填。後端程式在 leads.gs
     const GAS_ENDPOINT = ""; // Apps Script 部署網址，/exec 結尾
     const OPERATOR = "";     // 個資告知的蒐集者名稱
     const CONTACT_EMAIL = ""; // 查詢、更正、刪除個資的聯絡信箱
@@ -675,7 +677,7 @@
       const btn = document.getElementById("leadSubmit");
       const say = (cls, msg) => { const el = document.getElementById("formStatus"); el.className = "status-msg " + cls; el.textContent = msg; };
       const payload = {
-        name: val("leadName"), contact: val("leadContact"), budget: val("leadBudget"), region: val("leadRegion"),
+        name: val("leadName"), email: val("leadEmail"), lineId: val("leadLine"), budget: val("leadBudget"), region: val("leadRegion"),
         category: val("leadCategory"), openTime: val("leadOpen"), website: val("leadWebsite"),
         matchOptIn: document.getElementById("leadMatch").checked,
         privacyOk: document.getElementById("leadPrivacy").checked,
@@ -684,7 +686,7 @@
         estProfit: document.getElementById("kpiProfit").textContent,
         estPayback: document.getElementById("kpiPayback").textContent
       };
-      if (!payload.name || !payload.contact || !payload.region) return say("err", "請填寫稱呼、聯絡方式和想開店地區。");
+      if (!payload.name || !payload.email || !payload.region) return say("err", "請填寫稱呼、Email 和想開店地區。");
       btn.disabled = true;
       btn.textContent = "送出中…";
       try {
@@ -694,7 +696,7 @@
         if (!out.ok) throw new Error(out.error);
         trackEvent("submit_lead_form", { mode: currentMode, budget: payload.budget, match_opt_in: payload.matchOptIn });
         document.getElementById("leadForm").reset();
-        say("ok", "收到了，檢核表完成後會寄給你。");
+        say("ok", out.mailed ? "檢核表已經寄到你的信箱，沒看到的話請找一下垃圾郵件。" : "資料收到了，但檢核表暫時寄不出去，我們會再補寄給你。");
       } catch (err) {
         say("err", "沒有送出成功，你填的資料還在，請再按一次送出。");
       } finally {
