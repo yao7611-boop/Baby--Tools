@@ -678,6 +678,9 @@
       `;
     }
 
+    // 辦卡導流門檻：多賺不到這個金額就不推薦辦卡（切換方案提示不受限）
+    const MIN_APPLY_GAIN = 10;
+
     function renderBestTab() {
       const sceneObj = SCENES.find(s => s.id === state.scene);
       document.getElementById('currentSceneLabel').textContent = `${sceneObj.label}（${sceneObj.subLabel}）`;
@@ -713,7 +716,7 @@
           action: `switchCardPlan('${ownedOptimal.card.id}', '${ownedOptimal.planId}')`
         }));
       }
-      if (applyGain > 0) {
+      if (applyGain >= MIN_APPLY_GAIN) {
         tips.push(tipCard(bestUnowned, {
           box: 'bg-accent-light border-accent-border', badge: 'bg-accent', text: 'text-accent', icon: 'fa-fire',
           title: `辦這張更賺・可多賺 NT$ ${applyGain}`,
